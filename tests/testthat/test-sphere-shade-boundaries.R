@@ -88,3 +88,33 @@ test_that("native texture lookup rejects invalid indices before accessing memory
   }
   expect_error(construct_matrix(texture, 2L, 2L, 0L, 0L), "dimensions")
 })
+
+test_that("sphere shade preserves non-square no-data mask orientation", {
+  heightmap = matrix(1, 5, 7)
+  heightmap[2, 6] = NA_real_
+  heightmap[4, 2] = Inf
+  heightmap[5, 1] = -Inf
+  heightmap[3, 4] = .Machine$double.xmax
+  texture = array(0.5, c(4, 4, 3))
+  normals = list(
+    x = matrix(0, 9, 7),
+    y = matrix(0, 9, 7),
+    z = matrix(1, 9, 7)
+  )
+  attr(normals, "geographic_aspect") = identity_geographic_aspect()
+  alpha = matrix(1, 7, 5)
+  alpha[cbind(c(2, 6, 7), c(2, 4, 5))] = 0
+  shade = function(zscale) {
+    sphere_shade(
+      heightmap,
+      texture = texture,
+      normal_vectors = normals,
+      zscale = zscale,
+      geographic_aspect = FALSE
+    )
+  }
+
+  expect_equal(as.numeric(shade(4)[,, 4]), as.numeric(alpha))
+  alpha[4, 3] = 0
+  expect_equal(as.numeric(shade(0.25)[,, 4]), as.numeric(alpha))
+})

@@ -283,8 +283,15 @@ sphere_shade = function(
     }
   }
   center = dim(texture)[1:2] / 2
-  heightmap = flipud(t(heightmap)) / zscale
-  na_mask = !is.finite(heightmap)
+  # Transform the logical mask instead of copying the elevation matrix.
+  # A scale below one can overflow finite elevations, so mask after scaling
+  # in that case to preserve the existing transparency behavior.
+  na_mask = if (zscale < 1) {
+    !is.finite(heightmap / zscale)
+  } else {
+    !is.finite(heightmap)
+  }
+  na_mask = flipud(t(na_mask))
   distancemat = (1 - normal_vectors[["z"]]) * center[1]
   lengthmat = sqrt(1 - (normal_vectors[["z"]])^2)
   image_x_nocenter = ((-normal_vectors[["x"]] / lengthmat * distancemat))
@@ -306,25 +313,25 @@ sphere_shade = function(
   # construct_matrix() indexes the texture in C++, from zero to size - 1.
   image_x[] = pmax(0, pmin(dim(texture)[1] - 1, image_x))
   image_y[] = pmax(0, pmin(dim(texture)[2] - 1, image_y))
-  returnimage = array(1, dim = c(nrow(heightmap), ncol(heightmap), 4))
+  returnimage = array(1, dim = c(nrow(na_mask), ncol(na_mask), 4))
   returnimage[,, 1] = construct_matrix(
     texture[,, 1],
-    nrow(heightmap),
-    ncol(heightmap),
+    nrow(na_mask),
+    ncol(na_mask),
     image_x,
     image_y
   )
   returnimage[,, 2] = construct_matrix(
     texture[,, 2],
-    nrow(heightmap),
-    ncol(heightmap),
+    nrow(na_mask),
+    ncol(na_mask),
     image_x,
     image_y
   )
   returnimage[,, 3] = construct_matrix(
     texture[,, 3],
-    nrow(heightmap),
-    ncol(heightmap),
+    nrow(na_mask),
+    ncol(na_mask),
     image_x,
     image_y
   )
@@ -338,26 +345,26 @@ sphere_shade = function(
   }
   returnimage[,, 4][na_mask] = 0
   returnimageslice = array(
-    dim = c(nrow(heightmap) - 2, ncol(heightmap) - 2, 4)
+    dim = c(nrow(na_mask) - 2, ncol(na_mask) - 2, 4)
   )
   returnimageslice[,, 1] = returnimage[
-    c(-1, -nrow(heightmap)),
-    c(-1, -ncol(heightmap)),
+    c(-1, -nrow(na_mask)),
+    c(-1, -ncol(na_mask)),
     1
   ]
   returnimageslice[,, 2] = returnimage[
-    c(-1, -nrow(heightmap)),
-    c(-1, -ncol(heightmap)),
+    c(-1, -nrow(na_mask)),
+    c(-1, -ncol(na_mask)),
     2
   ]
   returnimageslice[,, 3] = returnimage[
-    c(-1, -nrow(heightmap)),
-    c(-1, -ncol(heightmap)),
+    c(-1, -nrow(na_mask)),
+    c(-1, -ncol(na_mask)),
     3
   ]
   returnimageslice[,, 4] = returnimage[
-    c(-1, -nrow(heightmap)),
-    c(-1, -ncol(heightmap)),
+    c(-1, -nrow(na_mask)),
+    c(-1, -ncol(na_mask)),
     4
   ]
   returnimage = rayimage::ray_read_image(
