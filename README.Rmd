@@ -27,11 +27,20 @@ Installation
 devtools::install_github("tylermorganwall/rayshader")
 ```
 
-On Ubuntu, the following libraries are required:
+For a source install on Ubuntu, install the system dependencies first:
 
 ```bash
-libpng-dev libjpeg-dev libfreetype6-dev libglu1-mesa-dev libgl1-mesa-dev pandoc zlib1g-dev libicu-dev libgdal-dev gdal-bin libgeos-dev libproj-dev
+sudo apt update
+sudo apt install libpng-dev libjpeg-dev libfreetype-dev libglu1-mesa-dev \
+  libgl1-mesa-dev pandoc zlib1g-dev libicu-dev libgdal-dev gdal-bin \
+  libgeos-dev libproj-dev
 ```
+
+On Ubuntu 24.04 (Noble), use `libfreetype-dev` rather than the older
+`libfreetype6-dev` package name. If you prefer a binary of the CRAN
+release, [r2u](https://eddelbuettel.github.io/r2u/) is an alternative:
+configure r2u with its R integration (bspm), then run
+`install.packages("rayshader")` in R.
 
 Functions
 ---------
