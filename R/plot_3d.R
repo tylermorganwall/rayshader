@@ -1100,7 +1100,7 @@ plot_3d = function(
   } else {
     if (shadow_depth > min_height) {
       message(sprintf(
-        "`shadow_depth` (set to %f) is greater to heightmap minimum value (%f). Shadow will appear to be intersecting 3D model.",
+        "`shadow_depth` (set to %f) exceeds the minimum heightmap value (%f). The shadow will appear to intersect the 3D model.",
         shadow_depth,
         min_height
       ))
