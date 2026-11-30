@@ -49,8 +49,8 @@ plot_gg(
   saved_shadow_matrix = NULL,
   monitor_gamma = 1.8,
   plot = TRUE,
-  ...,
-  flat_legend = FALSE
+  flat_legend = FALSE,
+  ...
 )
 }
 \arguments{

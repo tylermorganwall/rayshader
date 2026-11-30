@@ -1,3 +1,7 @@
+test_that("flat_legend comes immediately before dots in plot_gg", {
+  expect_identical(tail(names(formals(plot_gg)), 2L), c("flat_legend", "..."))
+})
+
 test_that("flat_legend removes guide relief without changing the panel", {
   skip_if_not_installed("ggplot2")
   local_rgl_use_null()
