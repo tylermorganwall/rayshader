@@ -46,6 +46,15 @@ image_annotate) corner to offset the title.}
 \description{
 A wrapper around \code{\link[rayimage:ray_write_image]{rayimage::ray_write_image()}} to write an image to file.
 }
+\details{
+For a 16-bit TIFF, pass the in-memory hillshade directly to
+\code{\link[rayimage:ray_write_image]{rayimage::ray_write_image()}} using a \code{.tiff} filename and
+\code{bits.per.sample = 16L}. Do not save an intermediate PNG.
+For example, \code{rayimage::ray_write_image(hillshade, "hillshade.tiff",
+bits.per.sample = 16L, write_linear = TRUE)} writes the linear values
+in the 0-to-1 range without applying the display transfer function.
+This writes an image, not a georeferenced raster.
+}
 \examples{
 filename_map = tempfile()
 
