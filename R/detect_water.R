@@ -148,7 +148,6 @@ detect_water = function(
       heightmap_info$geographic_aspect
     )
     zmatrix = abs(normal_vectors$z)
-    zmatrix = abs(zmatrix)
     zmatrix[zmatrix < cutoff] = 0
     zmatrix[zmatrix >= cutoff] = 1
     zmatrix[1, ] = 0
