@@ -15,7 +15,8 @@ generate_point_overlay(
   color = "black",
   size = 1,
   offset = c(0, 0),
-  data_column_width = NULL
+  data_column_width = NULL,
+  fill = NA
 )
 }
 \arguments{
@@ -49,8 +50,8 @@ in the final map.}
 \code{12} = square plus, \code{13} = circle cross, \code{14} = square and triangle down,
 \code{15} = filled square, \code{16} = filled circle, \code{17} = filled triangle point-up,
 \code{18} = filled diamond, \code{19} = solid circle, \code{20} = bullet (smaller circle),
-\code{21} = filled circle blue, \code{22} = filled square blue, \code{23} = filled diamond blue,
-\code{24} = filled triangle point-up blue, \code{25} = filled triangle point down blue}
+\code{21} = circle with border and fill, \code{22} = square with border and fill, \code{23} = diamond with border and fill,
+\code{24} = upward triangle with border and fill, \code{25} = downward triangle with border and fill}
 
 \item{color}{Default \code{black}. Color of the points.}
 
@@ -60,9 +61,12 @@ in the final map.}
 
 \item{data_column_width}{Default \code{NULL}. The numeric column to map the width to. The maximum width will be the value
 specified in \code{linewidth}.}
+
+\item{fill}{Default \code{NA}, transparent. Fill color for point symbols 21 through 25.
+\code{color} sets their outline color.}
 }
 \value{
-Semi-transparent overlay with contours.
+Semi-transparent overlay with points.
 }
 \description{
 Calculates and returns an overlay of points for the current map.
