@@ -105,7 +105,7 @@ remove_plot_gg_grob_background_line = function(grob) {
 #'@param offset_edges Default `FALSE`. If `TRUE`, inserts a small amount of space between polygons for "geom_sf", "geom_tile", "geom_hex", and "geom_polygon" layers.
 #'If you pass in a number, the space between polygons will be a line of that width. You can also specify a number to control the thickness of the offset.
 #'Note: this feature may end up removing thin polygons from the plot entirely--use with care.
-#'@param flat_substrate Default `FALSE`. If `TRUE`, render the captured ggplot texture on flat solid plot panels instead of using the panel aesthetics as the surface height. Guides and legends retain their rendered height mapping, and the resulting scene can be used as a base for later `render_*()` calls.
+#'@param flat_substrate Default `FALSE`. If `TRUE`, render the captured ggplot texture on flat solid plot panels instead of using the panel aesthetics as the surface height. Guides and legends retain their rendered height mapping unless `flat_legend = TRUE`, and the resulting scene can be used as a base for later `render_*()` calls.
 #'@param flat_plot_render Default `FALSE`. Whether to render a flat version of the ggplot above (or alongside) the 3D version.
 #'@param flat_distance Default `"auto"`. Distance to render the flat version of the plot from the 3D version.
 #'@param flat_transparent_bg Default `FALSE`. Whether to set the background of the flat version of the ggplot to transparent.
@@ -173,6 +173,8 @@ remove_plot_gg_grob_background_line = function(grob) {
 #'`raytrace = "radiance"`, pass an RGBA radiance overlay.
 #'@param monitor_gamma Default `1.8`. Undo the gamma correction applied by the png device. Ignored if `ragg` is installed or the `cairo` PNG device is available.
 #'@param plot Default `TRUE`. Whether to plot the image when `preview = TRUE`, or just return the RGBA rayimg.
+#'@param flat_legend Default `FALSE`. If `TRUE`, keep the ggplot legend visible but flat, without changing the data panel's relief.
+#'Use `solid_depth` in `...` to adjust the base independently, or `solid = FALSE` to omit it.
 #'@param ... Additional arguments to be passed to [plot_3d()].
 #' Deprecated argument spellings are accepted with a warning and forwarded to their current names.
 #'@return Opens a 3D plot in rgl.
@@ -338,7 +340,8 @@ plot_gg = function(
   saved_shadow_matrix = NULL,
   monitor_gamma = 1.8,
   plot = TRUE,
-  ...
+  ...,
+  flat_legend = FALSE
 ) {
   deprecated_call = deprecated_argument_call(
     match.call(expand.dots = FALSE),
@@ -528,6 +531,13 @@ plot_gg = function(
       is.na(flat_substrate)
   ) {
     stop("`flat_substrate` must be TRUE or FALSE.", call. = FALSE)
+  }
+  if (
+    !is.logical(flat_legend) ||
+      length(flat_legend) != 1 ||
+      is.na(flat_legend)
+  ) {
+    stop("`flat_legend` must be TRUE or FALSE.", call. = FALSE)
   }
   raytrace_mode = normalize_plot_gg_raytrace_mode(raytrace)
   reset_scene_context(
@@ -1125,6 +1135,11 @@ plot_gg = function(
         next
       }
       if (j %in% guide_box_indices) {
+        if (flat_legend) {
+          # Keep the color layout, omitting the guide only from the height image.
+          out$grobs[[j]] = grid::nullGrob()
+          next
+        }
         source_match = which(height_grob$layout$name == layout_names[j])
         if (length(source_match)) {
           out$grobs[[j]] = compose_guide_box(
