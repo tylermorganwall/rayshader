@@ -670,12 +670,14 @@ save_obj = function(
         hasnormals = FALSE
       }
 
-      indices = matrix(
-        rgl::rgl.attrib(vertex_info$id[row], "indices"),
-        ncol = 3L
-      ) +
-        vertex_info$startindex[row] -
-        1
+      indices = rgl::rgl.attrib(vertex_info$id[row], "indices")
+      if (!length(indices)) {
+        # An unindexed triangles object draws every three vertices as a face.
+        indices = seq_len(
+          vertex_info$endindex[row] - vertex_info$startindex[row] + 1L
+        )
+      }
+      indices = indices + vertex_info$startindex[row] - 1L
       if (hasnormals) {
         indices = sprintf("%d/%d/%d", indices, indices, indices)
       } else {
