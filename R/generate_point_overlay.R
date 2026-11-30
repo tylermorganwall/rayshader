@@ -28,12 +28,14 @@
 #' `12` = square plus, `13` = circle cross, `14` = square and triangle down,
 #' `15` = filled square, `16` = filled circle, `17` = filled triangle point-up,
 #' `18` = filled diamond, `19` = solid circle, `20` = bullet (smaller circle),
-#' `21` = filled circle blue, `22` = filled square blue, `23` = filled diamond blue,
-#' `24` = filled triangle point-up blue, `25` = filled triangle point down blue
+#' `21` = circle with border and fill, `22` = square with border and fill, `23` = diamond with border and fill,
+#' `24` = upward triangle with border and fill, `25` = downward triangle with border and fill
 #'@param offset Default `c(0,0)`. Horizontal and vertical offset to apply to the polygon, in units of `geometry`.
 #'@param data_column_width Default `NULL`. The numeric column to map the width to. The maximum width will be the value
 #'specified in `linewidth`.
-#'@return Semi-transparent overlay with contours.
+#'@param fill Default `NA`, transparent. Fill color for point symbols 21 through 25.
+#' `color` sets their outline color.
+#'@return Semi-transparent overlay with points.
 #'@export
 #'@examplesIf interactive() || identical(Sys.getenv("IN_PKGDOWN"), "true")
 #'#Add the included `sf` object with roads to the montereybay_spatial dataset
@@ -55,9 +57,11 @@ generate_point_overlay = function(
   color = "black",
   size = 1,
   offset = c(0, 0),
-  data_column_width = NULL
+  data_column_width = NULL,
+  fill = NA
 ) {
   color = normalize_rgb_color(color)
+  fill = normalize_rgb_color(fill)
   if (!(length(find.package("sf", quiet = TRUE)) > 0)) {
     stop("{sf} package required for generate_point_overlay()")
   }
@@ -158,7 +162,8 @@ generate_point_overlay = function(
     xaxs = "i",
     yaxs = "i",
     lwd = widthvals,
-    col = color
+    col = color,
+    bg = fill
   )
   grDevices::dev.off() #resets par
   overlay_temp = rayimage::ray_read_image(tempoverlay)
