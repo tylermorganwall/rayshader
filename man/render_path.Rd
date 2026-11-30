@@ -42,7 +42,7 @@ Can also be an \code{sf} or \code{SpatialLineDataFrame} object.}
 Ignored if \code{y} is an \code{sf} or \code{SpatialLineDataFrame} object.}
 
 \item{altitude}{Default \code{NULL}. Elevation of each point, in units of the elevation matrix (scaled by zscale).
-If left \code{NULL}, this will be just the elevation value at ths surface, offset by \code{offset}. If a single value,
+If left \code{NULL}, this will be just the elevation value at this surface, offset by \code{offset}. If a single value,
 all data will be rendered at that altitude.}
 
 \item{groups}{Default \code{NULL}. Integer vector specifying the grouping of each x/y path segment, if x/y are

@@ -175,7 +175,7 @@ units. Also prints information about the mesh triangulation if
 \item{emboss_text}{Default \code{0}, max \code{1}. Amount to emboss the text, where \code{1} is the tallest feature in the scene.}
 
 \item{emboss_grid}{Default \code{0}, max \code{1}. Amount to emboss the grid lines, where \code{1} is the tallest feature in the scene.
-By default, the minor grid lines will be half the size of the major lines. Pass a length-2 vector to specify them seperately (second value
+By default, the minor grid lines will be half the size of the major lines. Pass a length-2 vector to specify them separately (second value
 is the minor grid height).}
 
 \item{guide_bar_bleed_px}{Default \code{3L}. Number of rendered pixels to widen a continuous guide colorbar orthogonally without changing the guide layout. This ensures

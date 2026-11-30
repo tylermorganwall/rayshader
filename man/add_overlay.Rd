@@ -24,7 +24,7 @@ If the array is 3D, \code{alpha_color} should also be passed to indicate transpa
 \item{alpha_layer}{Default \code{1}. Defines minimum tranparaency of layer. If transparency already exists in \code{overlay}, the way \code{\link[=add_overlay]{add_overlay()}} combines
 the two is determined in argument \code{alpha_method}.}
 
-\item{alpha_color}{Default \code{NULL}. If \code{overlay} is a 3-layer array, this argument tells which color is interpretted as completely transparent.}
+\item{alpha_color}{Default \code{NULL}. If \code{overlay} is a 3-layer array, this argument tells which color is interpreted as completely transparent.}
 
 \item{alpha_method}{Default \code{max}. Method for dealing with pre-existing transparency with \code{layeralpha}.
 If \code{max}, converts all alpha levels higher than \code{layeralpha} to the value set in \code{layeralpha}. Otherwise,

@@ -11,7 +11,7 @@
 #'@param x Default `NULL`. Vector of x coordinates (or other coordinate in the same coordinate reference system as extent).
 #'Ignored if `y` is an `sf` or `SpatialLineDataFrame` object.
 #'@param altitude Default `NULL`. Elevation of each point, in units of the elevation matrix (scaled by zscale).
-#'If left `NULL`, this will be just the elevation value at ths surface, offset by `offset`. If a single value,
+#'If left `NULL`, this will be just the elevation value at this surface, offset by `offset`. If a single value,
 #'all data will be rendered at that altitude.
 #'@param groups Default `NULL`. Integer vector specifying the grouping of each x/y path segment, if x/y are
 #'specified as numeric vectors (as opposed to `sf` or `SpatialLineDataFrame` objects, where this information

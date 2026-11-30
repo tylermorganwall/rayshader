@@ -13,7 +13,7 @@
 #'Other options are `oscillate` (sine wave around `theta` value, covering 90 degrees), or `custom` (which uses the values from the
 #'`theta`, `phi`, `zoom`, and `fov` vectors passed in by the user).
 #'@param frames Default `360`. Number of frames to render.
-#'@param fps Default `30`. Frames per second. Recommmend either 30 or 60 for web.
+#'@param fps Default `30`. Frames per second. Recommend either 30 or 60 for web.
 #'@param phi Defaults to current view. Azimuth values, in degrees.
 #'@param theta Default to current view. Theta values, in degrees.
 #'@param zoom Defaults to the current view. Zoom value, between `0` and `1`.

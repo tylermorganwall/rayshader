@@ -28,7 +28,7 @@ ambient_shade(
 
 \item{sun_breaks}{Default \code{24}. Number of rays to be sent out in a circle, evenly spaced, around the point being tested.}
 
-\item{max_search}{Default \code{30}. The maximum horizontal distance that the system should propogate rays to check for surface intersections.}
+\item{max_search}{Default \code{30}. The maximum horizontal distance that the system should propagate rays to check for surface intersections.}
 
 \item{multicore}{Default FALSE. If TRUE, multiple cores will be used to compute the shadow matrix. By default, this uses all cores available, unless the user has
 set \code{options("cores")} in which the multicore option will only use that many cores.}

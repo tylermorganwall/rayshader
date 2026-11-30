@@ -152,7 +152,7 @@ remove_plot_gg_grob_background_line = function(grob) {
 #'`triangulate = TRUE`.
 #'@param emboss_text Default `0`, max `1`. Amount to emboss the text, where `1` is the tallest feature in the scene.
 #'@param emboss_grid Default `0`, max `1`. Amount to emboss the grid lines, where `1` is the tallest feature in the scene.
-#'By default, the minor grid lines will be half the size of the major lines. Pass a length-2 vector to specify them seperately (second value
+#'By default, the minor grid lines will be half the size of the major lines. Pass a length-2 vector to specify them separately (second value
 #'is the minor grid height).
 #'@param guide_bar_bleed_px Default `3L`. Number of rendered pixels to widen a continuous guide colorbar orthogonally without changing the guide layout. This ensures
 #' either the sidewalls of the colorbar are either solid or represent the color ramp.
