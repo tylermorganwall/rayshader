@@ -153,7 +153,7 @@ tmp = tempdir()
 
 # Recreate your original example but compact, with fewer frames & smaller size.
 moss_landing_coord = c(36.806807, -121.793332)
-t = seq(0, 2 * pi, length.out = 360) # fewer frames for speed
+t = seq(0, 2 * pi, length.out = 60) # keep the examples quick
 circle_coords_lat = moss_landing_coord[1] + 0.25 * sin(t)
 circle_coords_long = moss_landing_coord[2] + 0.25 * cos(t)
 
