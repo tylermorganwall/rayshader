@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -90,7 +90,7 @@
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>Add Shadow</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/R/add_shadow.R" class="external-link"><code>R/add_shadow.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/add_shadow.R" class="external-link"><code>R/add_shadow.R</code></a></small>
     <div class="hidden name"><code>add_shadow.Rd</code></div>
     </div>
 
@@ -99,7 +99,13 @@
     </div>
 
     <div id="ref-usage">
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">add_shadow</span><span class="op">(</span><span class="va">hillshade</span>, <span class="va">shadowmap</span>, max_darken <span class="op">=</span> <span class="fl">0.7</span>, rescale_original <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">add_shadow</span><span class="op">(</span></span>
+<span>  <span class="va">hillshade</span>,</span>
+<span>  <span class="va">shadow_map</span>,</span>
+<span>  max_darken <span class="op">=</span> <span class="fl">0.7</span>,</span>
+<span>  rescale_original <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div id="arguments">
@@ -110,7 +116,7 @@
 <dd><p>A three-dimensional RGB array or 2D matrix of shadow intensities.</p></dd>
 
 
-<dt id="arg-shadowmap">shadowmap<a class="anchor" aria-label="anchor" href="#arg-shadowmap"></a></dt>
+<dt id="arg-shadow-map">shadow_map<a class="anchor" aria-label="anchor" href="#arg-shadow-map"></a></dt>
 <dd><p>A matrix that incidates the intensity of the shadow at that point. 0 is full darkness, 1 is full light.</p></dd>
 
 
@@ -120,8 +126,12 @@
 
 
 <dt id="arg-rescale-original">rescale_original<a class="anchor" aria-label="anchor" href="#arg-rescale-original"></a></dt>
-<dd><p>Default <code>FALSE</code>. If <code>TRUE</code>, <code>hillshade</code> will be scaled to match the dimensions of <code>shadowmap</code> (instead of
+<dd><p>Default <code>FALSE</code>. If <code>TRUE</code>, <code>hillshade</code> will be scaled to match the dimensions of <code>shadow_map</code> (instead of
 the other way around).</p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Deprecated argument spellings are accepted with a warning and forwarded to their current names.</p></dd>
 
 </dl></div>
     <div id="value">
@@ -131,40 +141,32 @@ the other way around).</p></dd>
 
     <div id="ref-examples">
     <h2>Examples</h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co">#First we plot the sphere_shade() hillshade of `montereybay` with no shadows</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co">#First we plot the sphere_shade() hillshade of `montereybay_spatial` with no shadows</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="va">montereybay</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span>colorintensity<span class="op">=</span><span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span><span class="va">montereybay_spatial</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span>vertical_exaggeration<span class="op">=</span><span class="fl">20</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span> <span class="fu"><a href="plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="add_shadow-1.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co">#Raytrace the `montereybay` elevation map and add that shadow to the output of sphere_shade()</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="va">montereybay</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span>colorintensity<span class="op">=</span><span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu">add_shadow</span><span class="op">(</span><span class="fu"><a href="ray_shade.html">ray_shade</a></span><span class="op">(</span><span class="va">montereybay</span>,sunaltitude<span class="op">=</span><span class="fl">20</span>,zscale<span class="op">=</span><span class="fl">50</span><span class="op">)</span>,max_darken<span class="op">=</span><span class="fl">0.3</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span><span class="co"># Raytrace the elevation map and add shadows to the sphere_shade() hillshade.</span></span></span>
+<span class="r-in"><span><span class="va">montereybay_spatial</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span>vertical_exaggeration<span class="op">=</span><span class="fl">20</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu">add_shadow</span><span class="op">(</span><span class="fu"><a href="ray_shade.html">ray_shade</a></span><span class="op">(</span>sun_altitude<span class="op">=</span><span class="fl">20</span>, vertical_exaggeration <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>,max_darken<span class="op">=</span><span class="fl">0.3</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span> <span class="fu"><a href="plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="add_shadow-2.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#Increase the intensity of the shadow map with the max_darken argument.</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="va">montereybay</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span>colorintensity<span class="op">=</span><span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu">add_shadow</span><span class="op">(</span><span class="fu"><a href="ray_shade.html">ray_shade</a></span><span class="op">(</span><span class="va">montereybay</span>,sunaltitude<span class="op">=</span><span class="fl">20</span>,zscale<span class="op">=</span><span class="fl">50</span><span class="op">)</span>,max_darken<span class="op">=</span><span class="fl">0.1</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span><span class="va">montereybay_spatial</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span>vertical_exaggeration<span class="op">=</span><span class="fl">20</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu">add_shadow</span><span class="op">(</span><span class="fu"><a href="ray_shade.html">ray_shade</a></span><span class="op">(</span>sun_altitude<span class="op">=</span><span class="fl">20</span>, vertical_exaggeration <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>,max_darken<span class="op">=</span><span class="fl">0.1</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span> <span class="fu"><a href="plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="add_shadow-3.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#Decrease the intensity of the shadow map.</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="va">montereybay</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span>colorintensity<span class="op">=</span><span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu">add_shadow</span><span class="op">(</span><span class="fu"><a href="ray_shade.html">ray_shade</a></span><span class="op">(</span><span class="va">montereybay</span>,sunaltitude<span class="op">=</span><span class="fl">20</span>,zscale<span class="op">=</span><span class="fl">50</span><span class="op">)</span>,max_darken<span class="op">=</span><span class="fl">0.7</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span><span class="va">montereybay_spatial</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span>vertical_exaggeration<span class="op">=</span><span class="fl">20</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu">add_shadow</span><span class="op">(</span><span class="fu"><a href="ray_shade.html">ray_shade</a></span><span class="op">(</span>sun_altitude<span class="op">=</span><span class="fl">20</span>, vertical_exaggeration <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>,max_darken<span class="op">=</span><span class="fl">0.7</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span> <span class="fu"><a href="plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="add_shadow-4.png" alt="" width="768" height="768"></span>
 </code></pre></div>
     </div>

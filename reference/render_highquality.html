@@ -21,7 +21,7 @@ either convert_path_to_animation_coords() or rayrender::generate_camera_motion()
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -94,7 +94,7 @@ either convert_path_to_animation_coords() or rayrender::generate_camera_motion()
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>Render High Quality</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/R/render_highquality.R" class="external-link"><code>R/render_highquality.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/render_highquality.R" class="external-link"><code>R/render_highquality.R</code></a></small>
     <div class="hidden name"><code>render_highquality.Rd</code></div>
     </div>
 
@@ -116,30 +116,47 @@ either <code><a href="convert_path_to_animation_coords.html">convert_path_to_ani
 <span>  lat <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  long <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  datetime <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  sky_sun_elevation <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  sky_sun_azimuth <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  sky_altitude <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  sky_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  lightdirection <span class="op">=</span> <span class="fl">315</span>,</span>
-<span>  lightaltitude <span class="op">=</span> <span class="fl">45</span>,</span>
-<span>  lightsize <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  lightintensity <span class="op">=</span> <span class="fl">500</span>,</span>
-<span>  lightcolor <span class="op">=</span> <span class="st">"white"</span>,</span>
+<span>  sky_haze <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  sky_query_altitude <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  light_direction <span class="op">=</span> <span class="fl">315</span>,</span>
+<span>  light_altitude <span class="op">=</span> <span class="fl">45</span>,</span>
+<span>  light_size <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>  light_intensity <span class="op">=</span> <span class="fl">500</span>,</span>
+<span>  light_color <span class="op">=</span> <span class="st">"white"</span>,</span>
 <span>  material <span class="op">=</span> <span class="fu">rayrender</span><span class="fu">::</span><span class="fu"><a href="http://www.rayrender.net/reference/diffuse.html" class="external-link">diffuse</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  water_attenuation <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  water_surface_color <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  water_ior <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  water_ior <span class="op">=</span> <span class="fl">1.33</span>,</span>
+<span>  water_material <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"glassy"</span>, <span class="st">"microfacet"</span><span class="op">)</span>,</span>
+<span>  water_roughness <span class="op">=</span> <span class="fl">0.1</span>,</span>
 <span>  override_material <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  cache_scene <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  reset_scene_cache <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  width <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  height <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ortho_dimensions <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  text_angle <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  text_size <span class="op">=</span> <span class="fl">12</span>,</span>
+<span>  text_size <span class="op">=</span> <span class="fl">16</span>,</span>
 <span>  text_offset <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">text_size</span><span class="op">/</span><span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  text_render <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"screen"</span>, <span class="st">"world"</span><span class="op">)</span>,</span>
+<span>  text_occlusion <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  text_occlusion_mode <span class="op">=</span> <span class="st">"partial"</span>,</span>
+<span>  text_occlusion_tolerance <span class="op">=</span> <span class="fl">0.001</span>,</span>
+<span>  screen_text_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  line_radius <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>  line_render <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"screen"</span>, <span class="st">"world"</span><span class="op">)</span>,</span>
+<span>  line_occlusion <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  line_occlusion_mode <span class="op">=</span> <span class="st">"partial"</span>,</span>
+<span>  line_occlusion_tolerance <span class="op">=</span> <span class="fl">0.001</span>,</span>
+<span>  screen_line_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  point_radius <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  smooth_line <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  use_extruded_paths <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  joined_stream_mesh <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  scale_text_angle <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  scale_text_size <span class="op">=</span> <span class="fl">12</span>,</span>
+<span>  scale_text_size <span class="op">=</span> <span class="fl">16</span>,</span>
 <span>  scale_text_offset <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">scale_text_size</span><span class="op">/</span><span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span>,</span>
 <span>  title_text <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  title_offset <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">20</span><span class="op">)</span>,</span>
@@ -158,15 +175,18 @@ either <code><a href="convert_path_to_animation_coords.html">convert_path_to_ani
 <span>  clear <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  return_scene <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  print_scene_info <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  clamp_value <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  clamp_value <span class="op">=</span> <span class="fl">1000</span>,</span>
 <span>  calculate_consistent_normals <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  load_normals <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  point_material <span class="op">=</span> <span class="fu">rayrender</span><span class="fu">::</span><span class="va"><a href="http://www.rayrender.net/reference/diffuse.html" class="external-link">diffuse</a></span>,</span>
-<span>  point_material_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  path_material <span class="op">=</span> <span class="fu">rayrender</span><span class="fu">::</span><span class="va"><a href="http://www.rayrender.net/reference/diffuse.html" class="external-link">diffuse</a></span>,</span>
-<span>  path_material_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  rgl_materials <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  animation_camera_coords <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  plot <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">filename</span><span class="op">)</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  parallel <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  cache_scene <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  reset_scene_cache <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  fov <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  panel <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -198,14 +218,21 @@ If this is set to zero, the adaptive sampler will be turned off and the renderer
 
 
 <dt id="arg-light">light<a class="anchor" aria-label="anchor" href="#arg-light"></a></dt>
-<dd><p>Default <code>TRUE</code>. Whether there should be a light in the scene. If not, the scene will be lit with a bluish sky.</p></dd>
+<dd><p>Default <code>TRUE</code>. Whether to illuminate the scene with an infinite disk light from <code><a href="http://www.rayrender.net/reference/disk_light.html" class="external-link">rayrender::disk_light()</a></code>, or a spherical light on older rayrender versions. If not, the scene will be lit with a bluish sky.</p></dd>
 
 
 <dt id="arg-lat">lat<a class="anchor" aria-label="anchor" href="#arg-lat"></a></dt>
 <dd><p>Default <code>NA</code>. Latitude (degrees) for automatic sky generation.
-When <code>lat</code>, <code>long</code>, <code>datetime</code>, or <code>sky_args</code> are supplied, <code>render_highquality()</code> uses
-<code><a href="https://tylermorganwall.github.io/skymodelr/reference/generate_sky_latlong.html" class="external-link">skymodelr::generate_sky_latlong()</a></code> to create an EXR environment map, disables the default light,
-and sets <code>environment_light</code> for the render.</p></dd>
+When latitude, longitude, and datetime are available, uses <code><a href="http://www.rayrender.net/reference/sky_light.html" class="external-link">rayrender::sky_light()</a></code>
+with detailed Sun and Moon disks if supported by the installed rayrender and skymodelr.
+This replaces the default scene light and uses rayrender's default integrator
+unless an integrator was supplied explicitly. The native model requires Prague data;
+install it first with <code>skymodelr::download_sky_data(sea_level = FALSE)</code>.
+Older versions, direct Sun angles, and
+image-only <code>sky_args</code> retain the cached EXR sky generated by skymodelr.
+If <code>datetime</code> is supplied and <code>lat</code>/<code>long</code> are omitted, rayshader will try to
+derive them from the center of the cached scene extent, transformed to WGS84.
+For ggplot maps, uses the selected panel's map extent and display CRS (see <code>panel</code>).</p></dd>
 
 
 <dt id="arg-long">long<a class="anchor" aria-label="anchor" href="#arg-long"></a></dt>
@@ -213,36 +240,82 @@ and sets <code>environment_light</code> for the render.</p></dd>
 
 
 <dt id="arg-datetime">datetime<a class="anchor" aria-label="anchor" href="#arg-datetime"></a></dt>
-<dd><p>Default <code>NA</code>. POSIXct or character date-time used to position the sun.</p></dd>
+<dd><p>Default <code>NA</code>. POSIXct or character date-time used to position the sun.
+If <code>lat</code>/<code>long</code> are omitted, rayshader will try to derive them from the cached
+scene extent center (converted to latitude/longitude) before generating the sky.</p></dd>
+
+
+<dt id="arg-sky-sun-elevation">sky_sun_elevation<a class="anchor" aria-label="anchor" href="#arg-sky-sun-elevation"></a></dt>
+<dd><p>Default <code>NA</code>. If supplied, uses <code><a href="https://tylermorganwall.github.io/skymodelr/reference/generate_sky.html" class="external-link">skymodelr::generate_sky()</a></code> and
+passes this value to its <code>elevation</code> argument.</p></dd>
+
+
+<dt id="arg-sky-sun-azimuth">sky_sun_azimuth<a class="anchor" aria-label="anchor" href="#arg-sky-sun-azimuth"></a></dt>
+<dd><p>Default <code>NA</code>. If supplied, uses <code><a href="https://tylermorganwall.github.io/skymodelr/reference/generate_sky.html" class="external-link">skymodelr::generate_sky()</a></code> and
+passes this value to its <code>azimuth</code> argument.</p></dd>
+
+
+<dt id="arg-sky-altitude">sky_altitude<a class="anchor" aria-label="anchor" href="#arg-sky-altitude"></a></dt>
+<dd><p>Default <code>NA</code>. Reference altitude in meters, passed to the
+selected sky model's <code>altitude</code> argument. With native altitude queries this is
+the altitude of the original scene's zero-elevation plane; terrain heights are
+added above it. Without location/time inputs, this selects the direct EXR sky.</p></dd>
 
 
 <dt id="arg-sky-args">sky_args<a class="anchor" aria-label="anchor" href="#arg-sky-args"></a></dt>
-<dd><p>Default empty <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>. Additional arguments passed to
-<code><a href="https://tylermorganwall.github.io/skymodelr/reference/generate_sky_latlong.html" class="external-link">skymodelr::generate_sky_latlong()</a></code> (except <code>filename</code>, which is managed internally).
-The EXR is cached in <code><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir()</a></code> using a filename derived from these inputs.</p></dd>
+<dd><p>Default empty <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>. Additional arguments to
+<code><a href="http://www.rayrender.net/reference/sky_light.html" class="external-link">rayrender::sky_light()</a></code>, including <code>sun</code>, <code>moon</code>, <code>sun_resolution</code>,
+<code>moon_resolution</code>, <code>visibility</code>, and <code>sampling_resolution</code>. Both celestial disks
+are enabled by default. The native sky uses cached horizontal meters per scene
+unit, or one meter when no metric metadata exists; override this with
+<code>meters_per_unit</code>. The default <code>atmosphere_origin</code> accounts for scene centering
+and keeps the original zero-elevation plane fixed. An explicit origin uses final
+rayrender scene coordinates. Altitude queries follow the rendered geometry,
+including vertical exaggeration. Explicit <code>sky_haze</code> and <code>sky_query_altitude</code>
+override <code>haze</code> and <code>query_altitude</code> entries in this list.
+Image-only options such as <code>hosek = TRUE</code> or <code>resolution</code> select the legacy
+<code><a href="https://tylermorganwall.github.io/skymodelr/reference/generate_sky_latlong.html" class="external-link">skymodelr::generate_sky_latlong()</a></code>/<code><a href="https://tylermorganwall.github.io/skymodelr/reference/generate_sky.html" class="external-link">skymodelr::generate_sky()</a></code> EXR path.
+<code>hosek = FALSE</code> alone permits the native Prague sky. Legacy EXRs are cached in
+<code><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir()</a></code>; <code>filename</code> is always managed internally.</p></dd>
 
 
-<dt id="arg-lightdirection">lightdirection<a class="anchor" aria-label="anchor" href="#arg-lightdirection"></a></dt>
-<dd><p>Default <code>315</code>. Position of the light angle around the scene.
+<dt id="arg-sky-haze">sky_haze<a class="anchor" aria-label="anchor" href="#arg-sky-haze"></a></dt>
+<dd><p>Default <code>FALSE</code>. Enable finite-distance atmospheric haze with
+the native sky. Enabling haze also enables altitude queries unless explicitly
+disabled, which is an error. Image skies do not support this option.</p></dd>
+
+
+<dt id="arg-sky-query-altitude">sky_query_altitude<a class="anchor" aria-label="anchor" href="#arg-sky-query-altitude"></a></dt>
+<dd><p>Default <code>FALSE</code>. Evaluate Sun, Moon, and sky lighting
+at each surface or volume interaction's altitude. This allows high terrain or
+clouds to receive sunlight while lower areas are dark. With <code>FALSE</code>, lighting
+uses the fixed <code>sky_altitude</code> (zero by default). Image skies do not support this
+option.</p></dd>
+
+
+<dt id="arg-light-direction">light_direction<a class="anchor" aria-label="anchor" href="#arg-light-direction"></a></dt>
+<dd><p>Default <code>315</code>. Position of the light angle around the
+scene. When omitted, rayshader interprets the default relative to true north
+using cached spatial metadata.
 If this is a vector longer than one, multiple lights will be generated (using values from
-<code>lightaltitude</code>, <code>lightintensity</code>, and <code>lightcolor</code>)</p></dd>
+<code>light_altitude</code>, <code>light_intensity</code>, and <code>light_color</code>)</p></dd>
 
 
-<dt id="arg-lightaltitude">lightaltitude<a class="anchor" aria-label="anchor" href="#arg-lightaltitude"></a></dt>
+<dt id="arg-light-altitude">light_altitude<a class="anchor" aria-label="anchor" href="#arg-light-altitude"></a></dt>
 <dd><p>Default <code>45</code>. Angle above the horizon that the light is located.
 If this is a vector longer than one, multiple lights will be generated (using values from
-<code>lightdirection</code>, <code>lightintensity</code>, and <code>lightcolor</code>)</p></dd>
+<code>light_direction</code>, <code>light_intensity</code>, and <code>light_color</code>)</p></dd>
 
 
-<dt id="arg-lightsize">lightsize<a class="anchor" aria-label="anchor" href="#arg-lightsize"></a></dt>
-<dd><p>Default <code>NULL</code>. Radius of the light(s). Automatically chosen, but can be set here by the user.</p></dd>
+<dt id="arg-light-size">light_size<a class="anchor" aria-label="anchor" href="#arg-light-size"></a></dt>
+<dd><p>Default <code>5</code>. Full angular diameter of the disk light(s), in degrees, greater than 0 and less than 180. Independent of scene size and camera position. On older rayrender versions without disk lights, this is the spherical light radius in scene units; <code>NULL</code> uses one fifth of the rgl observer radius.</p></dd>
 
 
-<dt id="arg-lightintensity">lightintensity<a class="anchor" aria-label="anchor" href="#arg-lightintensity"></a></dt>
+<dt id="arg-light-intensity">light_intensity<a class="anchor" aria-label="anchor" href="#arg-light-intensity"></a></dt>
 <dd><p>Default <code>500</code>. Intensity of the light.</p></dd>
 
 
-<dt id="arg-lightcolor">lightcolor<a class="anchor" aria-label="anchor" href="#arg-lightcolor"></a></dt>
+<dt id="arg-light-color">light_color<a class="anchor" aria-label="anchor" href="#arg-light-color"></a></dt>
 <dd><p>Default <code>white</code>. The color of the light.</p></dd>
 
 
@@ -261,20 +334,22 @@ setting a non-zero water attenuation, where the color comes from the attenuation
 
 
 <dt id="arg-water-ior">water_ior<a class="anchor" aria-label="anchor" href="#arg-water-ior"></a></dt>
-<dd><p>Default <code>1</code>. Water index of refraction.</p></dd>
+<dd><p>Default <code>1.33</code>. Water index of refraction.</p></dd>
+
+
+<dt id="arg-water-material">water_material<a class="anchor" aria-label="anchor" href="#arg-water-material"></a></dt>
+<dd><p>Default <code>"glassy"</code>. Water material used in
+<code>render_highquality()</code>. <code>"glassy"</code> renders water with
+<code><a href="http://www.rayrender.net/reference/dielectric.html" class="external-link">rayrender::dielectric()</a></code>; <code>"microfacet"</code> renders water with
+<code>rayrender::microfacet(transmission = TRUE)</code>.</p></dd>
+
+
+<dt id="arg-water-roughness">water_roughness<a class="anchor" aria-label="anchor" href="#arg-water-roughness"></a></dt>
+<dd><p>Default <code>0.1</code>. Roughness used when <code>water_material = "microfacet"</code>.</p></dd>
 
 
 <dt id="arg-override-material">override_material<a class="anchor" aria-label="anchor" href="#arg-override-material"></a></dt>
 <dd><p>Default <code>FALSE</code>. Whether to override the default diffuse material with that in argument <code>material</code>.</p></dd>
-
-
-<dt id="arg-cache-scene">cache_scene<a class="anchor" aria-label="anchor" href="#arg-cache-scene"></a></dt>
-<dd><p>Default <code>FALSE</code>. Whether to cache the current scene to memory so it does not have to be converted to a <code>raymesh</code> object
-each time <code><a href="render_snapshot.html">render_snapshot()</a></code> is called. If <code>TRUE</code> and a scene has been cached, it will be used when rendering.</p></dd>
-
-
-<dt id="arg-reset-scene-cache">reset_scene_cache<a class="anchor" aria-label="anchor" href="#arg-reset-scene-cache"></a></dt>
-<dd><p>Default <code>FALSE</code>. Resets the scene cache before rendering.</p></dd>
 
 
 <dt id="arg-width">width<a class="anchor" aria-label="anchor" href="#arg-width"></a></dt>
@@ -285,6 +360,12 @@ each time <code><a href="render_snapshot.html">render_snapshot()</a></code> is c
 <dd><p>Defaults to the height of the rgl window. Height of the rendering.</p></dd>
 
 
+<dt id="arg-ortho-dimensions">ortho_dimensions<a class="anchor" aria-label="anchor" href="#arg-ortho-dimensions"></a></dt>
+<dd><p>Default <code>NULL</code>, which uses the orthographic dimensions
+inferred from the current rgl projection when <code>fov = 0</code>. Supply a numeric
+length-2 vector to override the inferred orthographic width/height.</p></dd>
+
+
 <dt id="arg-text-angle">text_angle<a class="anchor" aria-label="anchor" href="#arg-text-angle"></a></dt>
 <dd><p>Default <code>NULL</code>, which forces the text always to face the camera. If a single angle (degrees),
 will specify the absolute angle all the labels are facing. If three angles, this will specify all three orientations
@@ -292,15 +373,71 @@ will specify the absolute angle all the labels are facing. If three angles, this
 
 
 <dt id="arg-text-size">text_size<a class="anchor" aria-label="anchor" href="#arg-text-size"></a></dt>
-<dd><p>Default <code>6</code>. Height of the text.</p></dd>
+<dd><p>Default <code>16</code>. Base height of the text.</p></dd>
 
 
 <dt id="arg-text-offset">text_offset<a class="anchor" aria-label="anchor" href="#arg-text-offset"></a></dt>
-<dd><p>Default <code>c(0,0,0)</code>. Offset to be applied to all text labels.</p></dd>
+<dd><p>Default <code>c(0,text_size/2,0)</code>. Offset to be applied to all world-space
+text labels. For screen-space text, no default offset is applied unless this is
+explicitly supplied.</p></dd>
+
+
+<dt id="arg-text-render">text_render<a class="anchor" aria-label="anchor" href="#arg-text-render"></a></dt>
+<dd><p>Default <code>"screen"</code>. Whether labels and z-axis text are rendered as screen-space
+annotations (<code>"screen"</code>) or as 3D text geometry (<code>"world"</code>).</p></dd>
+
+
+<dt id="arg-text-occlusion">text_occlusion<a class="anchor" aria-label="anchor" href="#arg-text-occlusion"></a></dt>
+<dd><p>Default <code>TRUE</code>. Whether screen-space text should be hidden when occluded by scene geometry.
+Only used when <code>text_render = "screen"</code>.</p></dd>
+
+
+<dt id="arg-text-occlusion-mode">text_occlusion_mode<a class="anchor" aria-label="anchor" href="#arg-text-occlusion-mode"></a></dt>
+<dd><p>Default <code>"partial"</code>. Occlusion mode passed to <code><a href="http://www.rayrender.net/reference/screen_text.html" class="external-link">rayrender::screen_text()</a></code>.
+Options are <code>"anchor"</code>, which hides text when the anchor point is occluded, <code>"label"</code>, which
+checks the text label area, and <code>"partial"</code>, an alias for <code>"label"</code>.</p></dd>
+
+
+<dt id="arg-text-occlusion-tolerance">text_occlusion_tolerance<a class="anchor" aria-label="anchor" href="#arg-text-occlusion-tolerance"></a></dt>
+<dd><p>Default <code>0.001</code>. Occlusion tolerance passed to <code><a href="http://www.rayrender.net/reference/screen_text.html" class="external-link">rayrender::screen_text()</a></code>.</p></dd>
+
+
+<dt id="arg-screen-text-args">screen_text_args<a class="anchor" aria-label="anchor" href="#arg-screen-text-args"></a></dt>
+<dd><p>Default empty <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>. Additional named arguments passed to
+<code><a href="http://www.rayrender.net/reference/screen_text.html" class="external-link">rayrender::screen_text()</a></code> for screen-space labels. Arguments in <code>screen_text_args</code>
+override values generated by rayshader when names overlap.</p></dd>
 
 
 <dt id="arg-line-radius">line_radius<a class="anchor" aria-label="anchor" href="#arg-line-radius"></a></dt>
 <dd><p>Default <code>0.5</code>. Radius of line/path segments.</p></dd>
+
+
+<dt id="arg-line-render">line_render<a class="anchor" aria-label="anchor" href="#arg-line-render"></a></dt>
+<dd><p>Default <code>"auto"</code>. Whether rgl line objects are rendered as screen-space annotations
+or 3D geometry. <code>"auto"</code> renders z-axis lines/ticks and <code><a href="render_label.html">render_label()</a></code> connector lines in screen
+space while keeping paths and contours as 3D geometry. Use <code>"screen"</code> for all line/path objects or
+<code>"world"</code> for the previous 3D behavior.</p></dd>
+
+
+<dt id="arg-line-occlusion">line_occlusion<a class="anchor" aria-label="anchor" href="#arg-line-occlusion"></a></dt>
+<dd><p>Default <code>TRUE</code>. Whether screen-space lines should be hidden when occluded by scene geometry.
+Only used for lines rendered in screen space.</p></dd>
+
+
+<dt id="arg-line-occlusion-mode">line_occlusion_mode<a class="anchor" aria-label="anchor" href="#arg-line-occlusion-mode"></a></dt>
+<dd><p>Default <code>"partial"</code>. Occlusion mode passed to <code><a href="http://www.rayrender.net/reference/screen_line.html" class="external-link">rayrender::screen_line()</a></code>.
+Options are <code>"anchor"</code>, which hides lines when the anchor point is occluded, <code>"line"</code>, which
+checks the line extent, and <code>"partial"</code>, an alias for <code>"line"</code>.</p></dd>
+
+
+<dt id="arg-line-occlusion-tolerance">line_occlusion_tolerance<a class="anchor" aria-label="anchor" href="#arg-line-occlusion-tolerance"></a></dt>
+<dd><p>Default <code>0.001</code>. Occlusion tolerance passed to <code><a href="http://www.rayrender.net/reference/screen_line.html" class="external-link">rayrender::screen_line()</a></code>.</p></dd>
+
+
+<dt id="arg-screen-line-args">screen_line_args<a class="anchor" aria-label="anchor" href="#arg-screen-line-args"></a></dt>
+<dd><p>Default empty <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>. Additional named arguments passed to
+<code><a href="http://www.rayrender.net/reference/screen_line.html" class="external-link">rayrender::screen_line()</a></code> for screen-space lines. Arguments in <code>screen_line_args</code>
+override values generated by rayshader when names overlap.</p></dd>
 
 
 <dt id="arg-point-radius">point_radius<a class="anchor" aria-label="anchor" href="#arg-point-radius"></a></dt>
@@ -318,16 +455,24 @@ than straight segments.</p></dd>
 of <code><a href="http://www.rayrender.net/reference/extruded_path.html" class="external-link">rayrender::extruded_path()</a></code>.</p></dd>
 
 
+<dt id="arg-joined-stream-mesh">joined_stream_mesh<a class="anchor" aria-label="anchor" href="#arg-joined-stream-mesh"></a></dt>
+<dd><p>Default <code>FALSE</code>. If <code>TRUE</code>, stream paths from
+<code><a href="render_streams.html">render_streams()</a></code> are rendered as joined terrain-clipped water meshes in
+<code>render_highquality()</code> instead of one rectangular extrusion per line.</p></dd>
+
+
 <dt id="arg-scale-text-angle">scale_text_angle<a class="anchor" aria-label="anchor" href="#arg-scale-text-angle"></a></dt>
 <dd><p>Default <code>NULL</code>. Same as <code>text_angle</code>, but for the scale bar.</p></dd>
 
 
 <dt id="arg-scale-text-size">scale_text_size<a class="anchor" aria-label="anchor" href="#arg-scale-text-size"></a></dt>
-<dd><p>Default <code>6</code>. Height of the scale bar text.</p></dd>
+<dd><p>Default <code>16</code>. Base height of the scale bar text.</p></dd>
 
 
 <dt id="arg-scale-text-offset">scale_text_offset<a class="anchor" aria-label="anchor" href="#arg-scale-text-offset"></a></dt>
-<dd><p>Default <code>c(0,0,0)</code>. Offset to be applied to all scale bar text labels.</p></dd>
+<dd><p>Default <code>c(0,scale_text_size/2,0)</code>. Offset to be applied to all
+world-space scale bar text labels. For screen-space text, no default offset is
+applied unless this is explicitly supplied.</p></dd>
 
 
 <dt id="arg-title-text">title_text<a class="anchor" aria-label="anchor" href="#arg-title-text"></a></dt>
@@ -378,12 +523,12 @@ image_annotate) corner to offset the title.</p></dd>
 
 <dt id="arg-camera-location">camera_location<a class="anchor" aria-label="anchor" href="#arg-camera-location"></a></dt>
 <dd><p>Default <code>NULL</code>. Custom position of the camera. The <code>FOV</code>, <code>width</code>, and <code>height</code> arguments will still
-be derived from the rgl window.</p></dd>
+be derived from the rgl window. By default, numeric length-3 vectors are interpreted as existing render_highquality scene-camera coordinates. To use spatial coordinates, supply a named vector such as <code>c(long = ..., lat = ..., altitude = ...)</code>, an <code>sf</code>/<code>sfc</code>/<code>sfg</code>/<code>sp</code> POINT with altitude stored in a Z coordinate or <code>altitude</code> column, or a list such as <code>list(location = point, altitude = ..., crs = ...)</code>.</p></dd>
 
 
 <dt id="arg-camera-lookat">camera_lookat<a class="anchor" aria-label="anchor" href="#arg-camera-lookat"></a></dt>
 <dd><p>Default <code>NULL</code>. Custom point at which the camera is directed. The <code>FOV</code>, <code>width</code>, and <code>height</code> arguments will still
-be derived from the rgl window.</p></dd>
+be derived from the rgl window. Spatial inputs are accepted using the same formats as <code>camera_location</code>.</p></dd>
 
 
 <dt id="arg-camera-interpolate">camera_interpolate<a class="anchor" aria-label="anchor" href="#arg-camera-interpolate"></a></dt>
@@ -396,7 +541,10 @@ and <code>camera_lookat</code> vectors.</p></dd>
 
 
 <dt id="arg-return-scene">return_scene<a class="anchor" aria-label="anchor" href="#arg-return-scene"></a></dt>
-<dd><p>Default <code>FALSE</code>. If <code>TRUE</code>, this will return the rayrender scene (instead of rendering the image).</p></dd>
+<dd><p>Default <code>FALSE</code>. If <code>TRUE</code>, returns a rayrender scene with
+its resolved camera and render defaults. Asset files are not embedded.
+Use <code><a href="http://www.rayrender.net/reference/write_usd.html" class="external-link">rayrender::write_usd()</a></code> for an explicit export that collects referenced
+assets, then restore it with <code><a href="http://www.rayrender.net/reference/read_usd.html" class="external-link">rayrender::read_usd()</a></code> in a later session.</p></dd>
 
 
 <dt id="arg-print-scene-info">print_scene_info<a class="anchor" aria-label="anchor" href="#arg-print-scene-info"></a></dt>
@@ -404,8 +552,7 @@ and <code>camera_lookat</code> vectors.</p></dd>
 
 
 <dt id="arg-clamp-value">clamp_value<a class="anchor" aria-label="anchor" href="#arg-clamp-value"></a></dt>
-<dd><p>Default <code>NA</code>. If <code>NA</code>, uses <code>100</code> when the OIDN denoiser is unavailable
-and <code>10000</code> when it is available (via <code><a href="http://www.rayrender.net/reference/has_denoiser.html" class="external-link">rayrender::has_denoiser()</a></code>).</p></dd>
+<dd><p>Default <code>1000</code>. Radiance clamp value. If <code>NA</code>, uses <code>1000</code>.</p></dd>
 
 
 <dt id="arg-calculate-consistent-normals">calculate_consistent_normals<a class="anchor" aria-label="anchor" href="#arg-calculate-consistent-normals"></a></dt>
@@ -417,26 +564,12 @@ loss at edges.</p></dd>
 <dd><p>Default <code>TRUE</code>. Whether to load the vertex normals if they exist in the OBJ file.</p></dd>
 
 
-<dt id="arg-point-material">point_material<a class="anchor" aria-label="anchor" href="#arg-point-material"></a></dt>
-<dd><p>Default <code><a href="http://www.rayrender.net/reference/diffuse.html" class="external-link">rayrender::diffuse</a></code>. The rayrender material function to be applied
-to point data.</p></dd>
-
-
-<dt id="arg-point-material-args">point_material_args<a class="anchor" aria-label="anchor" href="#arg-point-material-args"></a></dt>
-<dd><p>Default empty <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>. The function arguments to <code>point_material</code>.
-The argument <code>color</code> will be automatically extracted from the rgl scene, but all other arguments
-can be specified here.</p></dd>
-
-
-<dt id="arg-path-material">path_material<a class="anchor" aria-label="anchor" href="#arg-path-material"></a></dt>
-<dd><p>Default <code><a href="http://www.rayrender.net/reference/diffuse.html" class="external-link">rayrender::diffuse</a></code>. The rayrender material function to be applied
-to path data.</p></dd>
-
-
-<dt id="arg-path-material-args">path_material_args<a class="anchor" aria-label="anchor" href="#arg-path-material-args"></a></dt>
-<dd><p>Default empty <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>. The function arguments to <code>path_material</code>.
-The argument <code>color</code> will be automatically extracted from the rgl scene, but all other arguments
-can be specified here.</p></dd>
+<dt id="arg-rgl-materials">rgl_materials<a class="anchor" aria-label="anchor" href="#arg-rgl-materials"></a></dt>
+<dd><p>Default empty <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>. Named list of material overrides for rgl objects.
+Names must be rgl tags or rgl ids. Values can be evaluated
+rayrender materials, rayrender material functions, or lists with a <code>material</code> entry and optional
+<code>args</code>/<code>material_args</code> entry. When a material function is supplied, the rgl object color is passed
+to its <code>color</code> argument unless <code>color</code> is already supplied in <code>args</code>.</p></dd>
 
 
 <dt id="arg-animation-camera-coords">animation_camera_coords<a class="anchor" aria-label="anchor" href="#arg-animation-camera-coords"></a></dt>
@@ -448,163 +581,177 @@ or <code><a href="http://www.rayrender.net/reference/generate_camera_motion.html
 <dd><p>Default <code>is.na(filename)</code>. Whether to plot the scene, or just return the RGBA array.</p></dd>
 
 
+<dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
+<dd><p>Default <code>FALSE</code>. If <code>TRUE</code>, reports scene-conversion phase timings,
+forwards verbose construction timing to rayrender, and displays progress bars while
+converting line and stream paths into raytraced scene objects. Road meshes
+built by <code><a href="render_roads.html">render_roads()</a></code> are reused from the active scene cache.</p></dd>
+
+
+<dt id="arg-parallel">parallel<a class="anchor" aria-label="anchor" href="#arg-parallel"></a></dt>
+<dd><p>Default <code>TRUE</code>. Whether to use multiple threads for raytracing
+and for legacy uncached road-path conversion.</p></dd>
+
+
+<dt id="arg-cache-scene">cache_scene<a class="anchor" aria-label="anchor" href="#arg-cache-scene"></a></dt>
+<dd><p>Default <code>FALSE</code>. Whether to cache the current scene to memory so it does not have to be converted to a <code>raymesh</code> object
+each time <code><a href="render_snapshot.html">render_snapshot()</a></code> is called. If <code>TRUE</code> and a scene has been cached, it will be used when rendering.</p></dd>
+
+
+<dt id="arg-reset-scene-cache">reset_scene_cache<a class="anchor" aria-label="anchor" href="#arg-reset-scene-cache"></a></dt>
+<dd><p>Default <code>FALSE</code>. Resets the scene cache before rendering.</p></dd>
+
+
+<dt id="arg-fov">fov<a class="anchor" aria-label="anchor" href="#arg-fov"></a></dt>
+<dd><p>Default <code>NULL</code>. Vertical field of view in degrees. When <code>NULL</code>,
+matches the current rgl projection, including zoom. An explicit value
+overrides rgl's field of view; use <code>0</code> for an orthographic camera and
+<code>ortho_dimensions</code> to control its width and height. Animation camera paths
+continue to use their per-frame field of view.</p></dd>
+
+
+<dt id="arg-panel">panel<a class="anchor" aria-label="anchor" href="#arg-panel"></a></dt>
+<dd><p>Default <code>NULL</code>. ggplot panel ID used to infer the sky location
+from that panel's map extent and display CRS. Also supplies the default panel
+for spatial camera inputs; a camera input's own <code>panel</code> takes precedence.
+When omitted, sky inference uses <code>camera_lookat$panel</code>, then
+<code>camera_location$panel</code>. Faceted maps require a selection when inferring
+latitude or longitude. Explicit <code>lat</code> and <code>long</code> bypass this inference.</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional parameters to pass to <code><a href="http://www.rayrender.net/reference/render_scene.html" class="external-link">rayrender::render_scene</a></code>()</p></dd>
+<dd><p>Additional parameters to pass to <code><a href="http://www.rayrender.net/reference/render_scene.html" class="external-link">rayrender::render_scene()</a></code>.
+Deprecated argument spellings are accepted with a warning and forwarded to their current names.</p></dd>
 
 </dl></div>
 
     <div id="ref-examples">
     <h2>Examples</h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co">#Render the volcano dataset using pathtracing</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="va">volcano</span> <span class="op"><a href="pipe.html">%&gt;%</a></span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="pipe.html">%&gt;%</a></span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="plot_3d.html">plot_3d</a></span><span class="op">(</span><span class="va">volcano</span>,zscale <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">render_highquality</span><span class="op">(</span>min_variance <span class="op">=</span> <span class="fl">0</span>, sample_method <span class="op">=</span> <span class="st">"sobol_blue"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-in"><span><span class="va">volcano</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="plot_3d.html">plot_3d</a></span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">1</span><span class="op">/</span><span class="fl">2</span>, shadow_depth<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">volcano</span><span class="op">)</span><span class="op">*</span><span class="fl">0.8</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">render_highquality</span><span class="op">(</span>min_variance <span class="op">=</span> <span class="fl">0</span>, sample_method <span class="op">=</span> <span class="st">"sobol_blue"</span>, samples <span class="op">=</span> <span class="fl">16</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="render_highquality-1.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#Change position of light</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="fu">render_highquality</span><span class="op">(</span>lightdirection <span class="op">=</span> <span class="fl">45</span>, min_variance <span class="op">=</span> <span class="fl">0</span>, sample_method <span class="op">=</span> <span class="st">"sobol_blue"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-in"><span><span class="fu">render_highquality</span><span class="op">(</span>light_direction <span class="op">=</span> <span class="fl">45</span>, min_variance <span class="op">=</span> <span class="fl">0</span>,</span></span>
+<span class="r-in"><span>                  sample_method <span class="op">=</span> <span class="st">"sobol_blue"</span>, samples <span class="op">=</span> <span class="fl">16</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="render_highquality-2.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#Change vertical position of light</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="fu">render_highquality</span><span class="op">(</span>lightdirection <span class="op">=</span> <span class="fl">45</span>, lightaltitude <span class="op">=</span> <span class="fl">10</span>,</span></span>
+<span class="r-in"><span><span class="fu">render_highquality</span><span class="op">(</span>light_direction <span class="op">=</span> <span class="fl">45</span>, light_altitude <span class="op">=</span> <span class="fl">10</span>,</span></span>
 <span class="r-in"><span>                  min_variance <span class="op">=</span> <span class="fl">0</span>, samples <span class="op">=</span> <span class="fl">16</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="render_highquality-3.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#Change the ground material</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="fu">render_highquality</span><span class="op">(</span>lightdirection <span class="op">=</span> <span class="fl">45</span>, lightaltitude<span class="op">=</span><span class="fl">60</span>,</span></span>
+<span class="r-in"><span><span class="fu">render_highquality</span><span class="op">(</span>light_direction <span class="op">=</span> <span class="fl">45</span>, light_altitude<span class="op">=</span><span class="fl">60</span>,</span></span>
 <span class="r-in"><span>                  ground_material <span class="op">=</span> <span class="fu">rayrender</span><span class="fu">::</span><span class="fu"><a href="http://www.rayrender.net/reference/diffuse.html" class="external-link">diffuse</a></span><span class="op">(</span>checkerperiod <span class="op">=</span> <span class="fl">30</span>, checkercolor<span class="op">=</span><span class="st">"grey50"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                  min_variance <span class="op">=</span> <span class="fl">0</span>, samples <span class="op">=</span> <span class="fl">16</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="render_highquality-4.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#Add three different color lights and a title</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="fu">render_highquality</span><span class="op">(</span>lightdirection <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">120</span>,<span class="fl">240</span><span class="op">)</span>, lightaltitude<span class="op">=</span><span class="fl">45</span>,</span></span>
-<span class="r-in"><span>                  lightcolor<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"red"</span>,<span class="st">"green"</span>,<span class="st">"blue"</span><span class="op">)</span>, title_text <span class="op">=</span> <span class="st">"Red, Green, Blue"</span>,</span></span>
+<span class="r-in"><span><span class="fu">render_highquality</span><span class="op">(</span>light_direction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">120</span>,<span class="fl">240</span><span class="op">)</span>, light_altitude<span class="op">=</span><span class="fl">45</span>,</span></span>
+<span class="r-in"><span>                  light_color<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"red"</span>,<span class="st">"green"</span>,<span class="st">"blue"</span><span class="op">)</span>, title_text <span class="op">=</span> <span class="st">"Red, Green, Blue"</span>,</span></span>
 <span class="r-in"><span>                  title_bar_color<span class="op">=</span><span class="st">"white"</span>, title_bar_alpha<span class="op">=</span><span class="fl">0.8</span>,</span></span>
 <span class="r-in"><span>                  min_variance <span class="op">=</span> <span class="fl">0</span>, samples <span class="op">=</span> <span class="fl">16</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="render_highquality-5.png" alt="" width="768" height="768"></span>
 <span class="r-plt img"><img src="render_highquality-6.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#Change the camera:</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="render_camera.html">render_camera</a></span><span class="op">(</span>theta<span class="op">=</span><span class="op">-</span><span class="fl">45</span>,phi<span class="op">=</span><span class="fl">60</span>,fov<span class="op">=</span><span class="fl">60</span>,zoom<span class="op">=</span><span class="fl">0.8</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">render_highquality</span><span class="op">(</span>lightdirection <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span><span class="fu">render_highquality</span><span class="op">(</span>light_direction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                  title_bar_color<span class="op">=</span><span class="st">"white"</span>, title_bar_alpha<span class="op">=</span><span class="fl">0.8</span>,</span></span>
 <span class="r-in"><span>                  min_variance <span class="op">=</span> <span class="fl">0</span>, samples <span class="op">=</span> <span class="fl">16</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="render_highquality-7.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span><span class="co">#Add a shiny metal sphere</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="render_camera.html">render_camera</a></span><span class="op">(</span>theta<span class="op">=</span><span class="op">-</span><span class="fl">45</span>,phi<span class="op">=</span><span class="fl">60</span>,fov<span class="op">=</span><span class="fl">60</span>,zoom<span class="op">=</span><span class="fl">0.8</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">render_highquality</span><span class="op">(</span>lightdirection <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">120</span>,<span class="fl">240</span><span class="op">)</span>, lightaltitude<span class="op">=</span><span class="fl">45</span>,</span></span>
-<span class="r-in"><span>                  lightcolor<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"red"</span>,<span class="st">"green"</span>,<span class="st">"blue"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span><span class="fu">render_highquality</span><span class="op">(</span>light_direction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">120</span>,<span class="fl">240</span><span class="op">)</span>, light_altitude<span class="op">=</span><span class="fl">45</span>,</span></span>
+<span class="r-in"><span>                  light_color<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"red"</span>,<span class="st">"green"</span>,<span class="st">"blue"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                  scene_elements <span class="op">=</span> <span class="fu">rayrender</span><span class="fu">::</span><span class="fu"><a href="http://www.rayrender.net/reference/sphere.html" class="external-link">sphere</a></span><span class="op">(</span>z<span class="op">=</span><span class="op">-</span><span class="fl">60</span>,y<span class="op">=</span><span class="fl">0</span>,</span></span>
 <span class="r-in"><span>                                                     radius<span class="op">=</span><span class="fl">20</span>,material<span class="op">=</span><span class="fu">rayrender</span><span class="fu">::</span><span class="fu"><a href="http://www.rayrender.net/reference/metal.html" class="external-link">metal</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                  min_variance <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-in"><span>                  min_variance <span class="op">=</span> <span class="fl">0</span>, samples <span class="op">=</span> <span class="fl">16</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="render_highquality-8.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#Add a red light to the volcano and change the ambient light to dusk</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="render_camera.html">render_camera</a></span><span class="op">(</span>theta<span class="op">=</span><span class="fl">45</span>,phi<span class="op">=</span><span class="fl">45</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">render_highquality</span><span class="op">(</span>lightdirection <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">240</span><span class="op">)</span>, lightaltitude<span class="op">=</span><span class="fl">30</span>,</span></span>
-<span class="r-in"><span>                  lightcolor<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#5555ff"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                  scene_elements <span class="op">=</span> <span class="fu">rayrender</span><span class="fu">::</span><span class="fu"><a href="http://www.rayrender.net/reference/sphere.html" class="external-link">sphere</a></span><span class="op">(</span>z<span class="op">=</span><span class="fl">0</span>,y<span class="op">=</span><span class="fl">15</span>, x<span class="op">=</span><span class="op">-</span><span class="fl">18</span>, radius<span class="op">=</span><span class="fl">5</span>,</span></span>
-<span class="r-in"><span>                                   material<span class="op">=</span><span class="fu">rayrender</span><span class="fu">::</span><span class="fu"><a href="http://www.rayrender.net/reference/light.html" class="external-link">light</a></span><span class="op">(</span>color<span class="op">=</span><span class="st">"red"</span>,intensity<span class="op">=</span><span class="fl">10</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span><span class="fu">render_highquality</span><span class="op">(</span>light_direction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">240</span><span class="op">)</span>, light_altitude<span class="op">=</span><span class="fl">30</span>,</span></span>
+<span class="r-in"><span>                  light_color<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#5555ff"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                  scene_elements <span class="op">=</span> <span class="fu">rayrender</span><span class="fu">::</span><span class="fu"><a href="http://www.rayrender.net/reference/sphere.html" class="external-link">sphere</a></span><span class="op">(</span>z<span class="op">=</span><span class="fl">0</span>,y<span class="op">=</span><span class="fl">6</span>, x<span class="op">=</span><span class="op">-</span><span class="fl">18</span>, radius<span class="op">=</span><span class="fl">5</span>,</span></span>
+<span class="r-in"><span>                                   material<span class="op">=</span><span class="fu">rayrender</span><span class="fu">::</span><span class="fu"><a href="http://www.rayrender.net/reference/light.html" class="external-link">light</a></span><span class="op">(</span>color<span class="op">=</span><span class="st">"red"</span>,intensity<span class="op">=</span><span class="fl">100</span><span class="op">)</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                  min_variance <span class="op">=</span> <span class="fl">0</span>, samples <span class="op">=</span> <span class="fl">16</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="render_highquality-9.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span><span class="co">#Manually change the camera location and direction</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="render_camera.html">render_camera</a></span><span class="op">(</span>theta<span class="op">=</span><span class="fl">45</span>,phi<span class="op">=</span><span class="fl">45</span>,fov<span class="op">=</span><span class="fl">90</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">render_highquality</span><span class="op">(</span>lightdirection <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">240</span><span class="op">)</span>, lightaltitude<span class="op">=</span><span class="fl">30</span>, lightcolor<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#5555ff"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                  camera_location <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>,<span class="fl">10</span>,<span class="fl">10</span><span class="op">)</span>, camera_lookat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">15</span>,<span class="fl">0</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span><span class="fu"><a href="render_camera.html">render_camera</a></span><span class="op">(</span>fov<span class="op">=</span><span class="fl">111</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">render_highquality</span><span class="op">(</span>light_direction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">240</span><span class="op">)</span>, light_altitude<span class="op">=</span><span class="fl">30</span>, light_color<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#5555ff"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                  camera_location <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">8.91</span>, <span class="fl">24.36</span>, <span class="fl">6.96</span><span class="op">)</span>, camera_lookat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4.25</span>, <span class="fl">20.86</span>, <span class="fl">2.18</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                  scene_elements <span class="op">=</span> <span class="fu">rayrender</span><span class="fu">::</span><span class="fu"><a href="http://www.rayrender.net/reference/sphere.html" class="external-link">sphere</a></span><span class="op">(</span>z<span class="op">=</span><span class="fl">0</span>,y<span class="op">=</span><span class="fl">15</span>, x<span class="op">=</span><span class="op">-</span><span class="fl">18</span>, radius<span class="op">=</span><span class="fl">5</span>,</span></span>
 <span class="r-in"><span>                                   material<span class="op">=</span><span class="fu">rayrender</span><span class="fu">::</span><span class="fu"><a href="http://www.rayrender.net/reference/light.html" class="external-link">light</a></span><span class="op">(</span>color<span class="op">=</span><span class="st">"red"</span>,intensity<span class="op">=</span><span class="fl">10</span><span class="op">)</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                  min_variance <span class="op">=</span> <span class="fl">0</span>, samples <span class="op">=</span> <span class="fl">16</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="render_highquality-10.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span><span class="co"># Render the shadow of the Washington Monument with a realistic sky at that datetime</span></span></span>
 <span class="r-in"><span><span class="co"># using the `skymodelr` package.</span></span></span>
-<span class="r-in"><span><span class="va">run_examples</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/find.package.html" class="external-link">find.package</a></span><span class="op">(</span><span class="st">"sf"</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
-<span class="r-in"><span>              <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/find.package.html" class="external-link">find.package</a></span><span class="op">(</span><span class="st">"elevatr"</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
-<span class="r-in"><span>              <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/find.package.html" class="external-link">find.package</a></span><span class="op">(</span><span class="st">"raster"</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
-<span class="r-in"><span>              <span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="va">run_examples</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-spatial.github.io/sf/" class="external-link">sf</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co">#Set location of washington monument</span></span></span>
 <span class="r-in"><span><span class="va">washington_monument_location</span> <span class="op">=</span>  <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st.html" class="external-link">st_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">77.035249</span>, <span class="fl">38.889462</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">wm_point</span> <span class="op">=</span> <span class="va">washington_monument_location</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st.html" class="external-link">st_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_unary.html" class="external-link">st_buffer</a></span><span class="op">(</span><span class="fl">0.01</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/sfc.html" class="external-link">st_sfc</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="fl">4326</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">st_transform</a></span><span class="op">(</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_crs.html" class="external-link">st_crs</a></span><span class="op">(</span><span class="va">washington_monument_multipolygonz</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">elevation_data</span> <span class="op">=</span> <span class="fu">elevatr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/elevatr/man/get_elev_raster.html" class="external-link">get_elev_raster</a></span><span class="op">(</span>locations <span class="op">=</span> <span class="va">wm_point</span>, z <span class="op">=</span> <span class="fl">14</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Mosaicing &amp; Projecting</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Note: Elevation units are in meters.</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">scene_bbox</span> <span class="op">=</span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_bbox.html" class="external-link">st_bbox</a></span><span class="op">(</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_unary.html" class="external-link">st_buffer</a></span><span class="op">(</span><span class="va">wm_point</span>,<span class="fl">300</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">wash_point</span> <span class="op">=</span> <span class="va">washington_monument_location</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/sfc.html" class="external-link">st_sfc</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="fl">4326</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">st_transform</a></span><span class="op">(</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_crs.html" class="external-link">st_crs</a></span><span class="op">(</span><span class="va">washington_monument_multipolygonz</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">scene_bbox</span> <span class="op">=</span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_bbox.html" class="external-link">st_bbox</a></span><span class="op">(</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_unary.html" class="external-link">st_buffer</a></span><span class="op">(</span><span class="va">wash_point</span>,<span class="fl">500</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">cropped_data</span> <span class="op">=</span> <span class="fu">raster</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/crop.html" class="external-link">crop</a></span><span class="op">(</span><span class="va">elevation_data</span>, <span class="va">scene_bbox</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co">#Use rayshader to convert that raster data to a matrix</span></span></span>
-<span class="r-in"><span><span class="va">dc_elevation_matrix</span> <span class="op">=</span> <span class="fu"><a href="raster_to_matrix.html">raster_to_matrix</a></span><span class="op">(</span><span class="va">cropped_data</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co">#Remove negative elevation data</span></span></span>
-<span class="r-in"><span><span class="va">dc_elevation_matrix</span><span class="op">[</span><span class="va">dc_elevation_matrix</span> <span class="op">&lt;</span> <span class="fl">0</span><span class="op">]</span> <span class="op">=</span> <span class="fl">0</span></span></span>
-<span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#Plot a 3D map of the national mall</span></span></span>
-<span class="r-in"><span><span class="va">dc_elevation_matrix</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="height_shade.html">height_shade</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="lamb_shade.html">lamb_shade</a></span><span class="op">(</span><span class="va">dc_elevation_matrix</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="plot_3d.html">plot_3d</a></span><span class="op">(</span><span class="va">dc_elevation_matrix</span>, zscale<span class="op">=</span><span class="fl">3.7</span>, water <span class="op">=</span> <span class="cn">TRUE</span>, waterdepth <span class="op">=</span> <span class="fl">1</span>,</span></span>
-<span class="r-in"><span>         soliddepth<span class="op">=</span><span class="op">-</span><span class="fl">50</span>, windowsize <span class="op">=</span> <span class="fl">800</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">cropped_data</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">30</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="plot_3d.html">plot_3d</a></span><span class="op">(</span>water <span class="op">=</span> <span class="cn">TRUE</span>, water_input <span class="op">=</span> <span class="fl">1.5</span>,</span></span>
+<span class="r-in"><span>         solid_depth<span class="op">=</span><span class="op">-</span><span class="fl">50</span>, window_size <span class="op">=</span> <span class="fl">800</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co">#Zoom in on the monument</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="render_camera.html">render_camera</a></span><span class="op">(</span>theta<span class="op">=</span><span class="fl">45</span>,  phi<span class="op">=</span><span class="fl">0</span>, zoom<span class="op">=</span> <span class="fl">0.03</span>, fov<span class="op">=</span><span class="fl">130</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="render_camera.html">render_camera</a></span><span class="op">(</span>theta<span class="op">=</span><span class="fl">115</span>,  phi<span class="op">=</span><span class="fl">25</span>, zoom<span class="op">=</span> <span class="fl">0.25</span>, fov<span class="op">=</span><span class="fl">40</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co">#Render the national monument at solar noon on the solstice</span></span></span>
 <span class="r-in"><span><span class="fu">rgl</span><span class="fu">::</span><span class="fu"><a href="https://dmurdoch.github.io/rgl/dev/reference/par3d.html" class="external-link">par3d</a></span><span class="op">(</span>ignoreExtent <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="render_multipolygonz.html">render_multipolygonz</a></span><span class="op">(</span><span class="va">washington_monument_multipolygonz</span>,</span></span>
-<span class="r-in"><span>                    extent <span class="op">=</span> <span class="fu">raster</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/raster/man/extent.html" class="external-link">extent</a></span><span class="op">(</span><span class="va">cropped_data</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                    zscale <span class="op">=</span> <span class="fl">4</span>, color <span class="op">=</span> <span class="st">"grey80"</span>,</span></span>
-<span class="r-in"><span>                    heightmap <span class="op">=</span> <span class="va">dc_elevation_matrix</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="co">#Render using the built-in (but less accurate) Hosek model.</span></span></span>
-<span class="r-in"><span><span class="co"># Here's it's more yellow than it should be, but it's accurate enough for most renders.</span></span></span>
+<span class="r-in"><span>                    zscale <span class="op">=</span> <span class="fl">4</span>, color <span class="op">=</span> <span class="st">"grey80"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># Render a native Prague sky with detailed Sun and Moon disks when available.</span></span></span>
+<span class="r-in"><span><span class="co"># Haze and altitude-dependent lighting are off by default.</span></span></span>
+<span class="r-in"><span><span class="co"># Set exposure manually with iso to capture the softer morning light.</span></span></span>
 <span class="r-in"><span><span class="fu">render_highquality</span><span class="op">(</span></span></span>
 <span class="r-in"><span>min_variance <span class="op">=</span> <span class="fl">0</span>,</span></span>
 <span class="r-in"><span>samples <span class="op">=</span> <span class="fl">16</span>,</span></span>
 <span class="r-in"><span>long <span class="op">=</span> <span class="op">-</span><span class="fl">77.035249</span>,</span></span>
 <span class="r-in"><span>lat <span class="op">=</span> <span class="fl">38.889462</span>,</span></span>
 <span class="r-in"><span>iso <span class="op">=</span> <span class="fl">8</span>,</span></span>
-<span class="r-in"><span>clamp_value <span class="op">=</span> <span class="fl">10000</span>,</span></span>
-<span class="r-in"><span>datetime <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.POSIXlt.html" class="external-link">as.POSIXct</a></span><span class="op">(</span><span class="st">"2025-12-21 16:00:00"</span>, tz <span class="op">=</span> <span class="st">"EST"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>clamp_value <span class="op">=</span> <span class="fl">1000</span>,</span></span>
+<span class="r-in"><span>datetime <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.POSIXlt.html" class="external-link">as.POSIXct</a></span><span class="op">(</span><span class="st">"2025-12-21 08:00:00"</span>, tz <span class="op">=</span> <span class="st">"EST"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Render the more-accurate Praguq model (that requires</span></span></span>
-<span class="r-in"><span><span class="co"># supplemental data that will be downloaded on the first call) and</span></span></span>
-<span class="r-in"><span><span class="co"># specify a higher resolution environment map via `sky_args`</span></span></span>
-<span class="r-in"><span><span class="fu">render_highquality</span><span class="op">(</span></span></span>
-<span class="r-in"><span>min_variance <span class="op">=</span> <span class="fl">0</span>,</span></span>
-<span class="r-in"><span>samples <span class="op">=</span> <span class="fl">16</span>,</span></span>
-<span class="r-in"><span>long <span class="op">=</span> <span class="op">-</span><span class="fl">77.035249</span>,</span></span>
-<span class="r-in"><span>lat <span class="op">=</span> <span class="fl">38.889462</span>,</span></span>
-<span class="r-in"><span>sky_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>hosek <span class="op">=</span> <span class="cn">FALSE</span>,resolution<span class="op">=</span><span class="fl">4000</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>iso <span class="op">=</span> <span class="fl">8</span>,</span></span>
-<span class="r-in"><span>clamp_value <span class="op">=</span> <span class="fl">10000</span>,</span></span>
-<span class="r-in"><span>datetime <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.POSIXlt.html" class="external-link">as.POSIXct</a></span><span class="op">(</span><span class="st">"2025-12-21 16:00:00"</span>, tz <span class="op">=</span> <span class="st">"EST"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Mosaicing &amp; Projecting</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Note: Elevation units are in meters.</span>
 <span class="r-plt img"><img src="render_highquality-11.png" alt="" width="768" height="768"></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> The Prague sky model coefficient file 'SkyModelDatasetGround.dat' is not installed. Run download_sky_data(sea_level = TRUE, wide_spectrum = FALSE) explicitly to download it.</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Enable altitude-dependent illumination and atmospheric haze.</span></span></span>
+<span class="r-in"><span><span class="co"># First install the supplemental Prague data, if needed:</span></span></span>
+<span class="r-in"><span><span class="co"># skymodelr::download_sky_data(sea_level = FALSE)</span></span></span>
+<span class="r-in"><span><span class="co"># The Sun and Moon use separate detailed disks, independent of sky sampling.</span></span></span>
+<span class="r-in"><span><span class="co"># We use auto_exposure to account for the high mid-day radiance.</span></span></span>
+<span class="r-in"><span><span class="fu">render_highquality</span><span class="op">(</span></span></span>
+<span class="r-in"><span>min_variance <span class="op">=</span> <span class="fl">0</span>,</span></span>
+<span class="r-in"><span>samples <span class="op">=</span> <span class="fl">16</span>,</span></span>
+<span class="r-in"><span>long <span class="op">=</span> <span class="op">-</span><span class="fl">77.035249</span>,</span></span>
+<span class="r-in"><span>lat <span class="op">=</span> <span class="fl">38.889462</span>,</span></span>
+<span class="r-in"><span>sky_haze <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>sky_query_altitude <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>sky_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>visibility <span class="op">=</span> <span class="fl">120</span>, sun_resolution <span class="op">=</span> <span class="fl">512</span>, moon_resolution <span class="op">=</span> <span class="fl">1024</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>auto_exposure <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>clamp_value <span class="op">=</span> <span class="fl">1000</span>,</span></span>
+<span class="r-in"><span>datetime <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.POSIXlt.html" class="external-link">as.POSIXct</a></span><span class="op">(</span><span class="st">"2025-12-21 11:00:00"</span>, tz <span class="op">=</span> <span class="st">"EST"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="render_highquality-12.png" alt="" width="768" height="768"></span>
 </code></pre></div>
     </div>
   </div>

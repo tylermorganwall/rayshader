@@ -38,7 +38,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -142,14 +142,18 @@
 <code class="sourceCode R"><span><span class="co"># To install the latest version from Github:</span></span>
 <span><span class="co"># install.packages("devtools")</span></span>
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"tylermorganwall/rayshader"</span><span class="op">)</span></span></code></pre></div>
-<p>On Ubuntu, the following libraries are required:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="ex">libpng-dev</span> libjpeg-dev libfreetype6-dev libglu1-mesa-dev libgl1-mesa-dev pandoc zlib1g-dev libicu-dev libgdal-dev gdal-bin libgeos-dev libproj-dev</span></code></pre></div>
+<p>For a source install on Ubuntu, install the system dependencies first:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">sudo</span> apt update</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">sudo</span> apt install libpng-dev libjpeg-dev libfreetype-dev libglu1-mesa-dev <span class="dt">\</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  libgl1-mesa-dev pandoc zlib1g-dev libicu-dev libgdal-dev gdal-bin <span class="dt">\</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  libgeos-dev libproj-dev</span></code></pre></div>
+<p>On Ubuntu 24.04 (Noble), use <code>libfreetype-dev</code> rather than the older <code>libfreetype6-dev</code> package name. If you prefer a binary of the CRAN release, <a href="https://eddelbuettel.github.io/r2u/" class="external-link">r2u</a> is an alternative: configure r2u with its R integration (bspm), then run <code>install.packages("rayshader")</code> in R.</p>
 </div>
 <div class="section level2">
 <h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
 </h2>
 <p><img src="reference/figures/smallfeature.png"></p>
-<p>Rayshader has seven functions related to mapping:</p>
+<p>Rayshader has several functions related to mapping:</p>
 <ul>
 <li>
 <code><a href="reference/ray_shade.html">ray_shade()</a></code> uses user specified light directions to calculate a global shadow map for an elevation matrix. By default, this also scales the light intensity at each point by the dot product of the mean ray direction and the surface normal (also implemented in function <code>lamb_shade</code>, this can be turned off by setting <code>lambert=FALSE</code>.</li>
@@ -162,7 +166,15 @@
 <li>
 <code><a href="reference/height_shade.html">height_shade()</a></code> calculates a color for each point on the surface using a direct elevation-to-color mapping.</li>
 <li>
+<code><a href="reference/calculate_normal.html">calculate_normal()</a></code> calculates the normal unit vector for every point on the grid.</li>
+<li>
 <code><a href="reference/lamb_shade.html">lamb_shade()</a></code> uses a single user specified light direction to calculate a local shadow map based on the dot product between the surface normal and the light direction for an elevation matrix.</li>
+<li>
+<code><a href="reference/constant_shade.html">constant_shade()</a></code> generates a constant color layer.</li>
+<li>
+<code><a href="reference/cloud_shade.html">cloud_shade()</a></code> renders shadows from the 3D floating cloud layer on the ground, which can be added to the map with <code><a href="reference/add_shadow.html">add_shadow()</a></code>.</li>
+<li>
+<code><a href="reference/radiance_shade.html">radiance_shade()</a></code> renders a top-down radiance pass of the current 3D scene or a supplied elevation matrix, returning an overlay that can be added with <code><a href="reference/add_overlay.html">add_overlay()</a></code>.</li>
 <li>
 <code><a href="reference/add_shadow.html">add_shadow()</a></code> takes two of the shadow maps above and combines them, scaling the second one (or, if the second is an RGB array, the matrix) as specified by the user.</li>
 <li>
@@ -195,7 +207,7 @@
 <li>
 <code><a href="reference/generate_waterline_overlay.html">generate_waterline_overlay()</a></code> generates a semi-transparent waterline overlay to layer onto an existing map using a height map or a boolean matrix.</li>
 </ul>
-<p>Also included are functions to add additional effects and information to your 3D visualizations:</p>
+<p>Also included are functions to add geometry, effects, and information to your 3D visualizations:</p>
 <ul>
 <li>
 <code><a href="reference/render_highquality.html">render_highquality()</a></code> renders in the scene with a built-in pathtracer, powered by the <strong>rayrender</strong> package. Use this for high-quality maps with realistic light transport.</li>
@@ -204,39 +216,80 @@
 <li>
 <code><a href="reference/render_label.html">render_label()</a></code> adds a text label to the <code>x</code> and <code>y</code> coordinate of the map at a specified altitude <code>z</code> (in units of the matrix). The altitude can either be specified relative to the elevation at that point (the default), or absolutely.</li>
 <li>
-<code><a href="reference/render_water.html">render_water()</a></code> adds a 3D tranparent water layer to 3D maps, after the rgl device has already been created. This can either add to a map that does not already have a water layer, or replace an existing water layer on the map.</li>
+<code><a href="reference/render_contours.html">render_contours()</a></code> adds 3D contours to the current scene, using the heightmap of the 3D surface.</li>
+<li>
+<code><a href="reference/render_floating_overlay.html">render_floating_overlay()</a></code> renders a 2D floating overlay over the map.</li>
+<li>
+<code><a href="reference/render_clouds.html">render_clouds()</a></code> renders a 3D floating cloud layer over the map.</li>
+<li>
+<code><a href="reference/render_water.html">render_water()</a></code> adds a 3D transparent water layer to 3D maps, after the rgl device has already been created. This can either add to a map that does not already have a water layer, or replace an existing water layer on the map.</li>
 <li>
 <code><a href="reference/render_compass.html">render_compass()</a></code> places a compass on the map in 3D.</li>
 <li>
-<code><a href="reference/render_path.html">render_path()</a></code> adds a 3D path to the current scene, using latitude/longitude or coordinates in the reference system defined by the extent object. If no altitude is provided, the path will be elevated a constant offset above the heightmap.</li>
+<code><a href="reference/render_path.html">render_path()</a></code> adds a 3D path to the current scene, using latitude/longitude or coordinates in the cached scene CRS/extent. If no altitude is provided, the path will be elevated a constant offset above the heightmap.</li>
 <li>
-<code><a href="reference/render_points.html">render_points()</a></code> Adds 3D points to the current scene, using latitude/longitude or coordinates in the reference system defined by the extent object. If no altitude is provided, the points will be elevated a constant offset above the heightmap.</li>
+<code><a href="reference/render_points.html">render_points()</a></code> Adds 3D points to the current scene, using latitude/longitude or coordinates in the cached scene CRS/extent. If no altitude is provided, the points will be elevated a constant offset above the heightmap.</li>
 <li>
-<code><a href="reference/render_polygons.html">render_polygons()</a></code> Adds 3D polygons to the current scene, using latitude/longitude or coordinates in the reference system defined by the extent object.</li>
+<code><a href="reference/render_polygons.html">render_polygons()</a></code> Adds 3D polygons to the current scene, using latitude/longitude or coordinates in the cached scene CRS/extent.</li>
+<li>
+<code><a href="reference/render_beveled_polygons.html">render_beveled_polygons()</a></code> adds beveled polygons to the current scene using the <strong>raybevel</strong> package.</li>
+<li>
+<code><a href="reference/render_buildings.html">render_buildings()</a></code> adds 3D polygons with roofs to the current scene.</li>
+<li>
+<code><a href="reference/render_multipolygonz.html">render_multipolygonz()</a></code> adds <code>MULTIPOLYGON Z</code> geometry directly to the current scene.</li>
+<li>
+<code><a href="reference/render_obj.html">render_obj()</a></code> adds a 3D OBJ model to the current scene, using x/y coordinates in the cached scene CRS/extent.</li>
+<li>
+<code><a href="reference/render_raymesh.html">render_raymesh()</a></code> adds a 3D <code>ray_mesh</code> model to the current scene, using x/y coordinates in the cached scene CRS/extent.</li>
+<li>
+<code><a href="reference/render_tree.html">render_tree()</a></code> adds 3D representations of trees to the current scene.</li>
 <li>
 <code><a href="reference/render_scalebar.html">render_scalebar()</a></code> places a scalebar on the map in 3D.</li>
+<li>
+<code><a href="reference/render_zaxis.html">render_zaxis()</a></code> adds a standalone z-axis to the current scene.</li>
+<li>
+<code><a href="reference/render_resize_window.html">render_resize_window()</a></code> resizes the rgl window.</li>
 </ul>
-<p>And several helper functions for converting rasters to matrices:</p>
+<p>And several helper functions for working with terrain matrices:</p>
 <ul>
 <li>
 <code><a href="reference/raster_to_matrix.html">raster_to_matrix()</a></code> converts a <code>raster</code> objects into a matrix.</li>
 <li>
 <code><a href="reference/resize_matrix.html">resize_matrix()</a></code> resizes a matrix (preserving contents) by specifying the desired output dimensions or a scaling factor.</li>
 </ul>
-<p>And four functions to display and save your visualizations:</p>
+<p>And several functions to display, save, and export your visualizations:</p>
 <ul>
 <li>
 <code><a href="reference/plot_map.html">plot_map()</a></code> Plots the current map. Accepts either a matrix or an array.</li>
 <li>
-<code>write_png()</code> Writes the current map to disk with a user-specified filename.</li>
+<code><a href="reference/save_png.html">save_png()</a></code> writes an image to disk with a user-specified filename.</li>
 <li>
-<code><a href="reference/plot_3d.html">plot_3d()</a></code> Creates a 3D map, given a texture and an elevation matrix. You can customize the appearance of the map, as well as add a user-defined water level.</li>
+<code><a href="reference/plot_3d.html">plot_3d()</a></code> Creates a 3D map, given a texture and elevation matrix, or a cached heightmap from a rayshader pipe. You can customize the appearance of the map, as well as add a user-defined water level.</li>
 <li>
 <code><a href="reference/render_camera.html">render_camera()</a></code> Changes the camera orientation.</li>
 <li>
 <code><a href="reference/render_snapshot.html">render_snapshot()</a></code> Saves an image of the current 3D view to disk (if given a filename), or plots the 3D view to the current device (useful for including images in R Markdown files).</li>
 <li>
 <code><a href="reference/render_movie.html">render_movie()</a></code> Creates and saves a mp4/gif file of the camera rotating around the 3D scene by either using a built-in orbit or by using one provided by the user.</li>
+<li>
+<code><a href="reference/convert_path_to_animation_coords.html">convert_path_to_animation_coords()</a></code> transforms path coordinates into the reference system used by <code><a href="reference/render_highquality.html">render_highquality()</a></code>, so they can be passed to <code>animation_camera_coords</code>.</li>
+<li>
+<code><a href="reference/convert_rgl_to_raymesh.html">convert_rgl_to_raymesh()</a></code> converts the current rayshader RGL scene to a <code>ray_mesh</code> object.</li>
+<li>
+<code><a href="reference/save_obj.html">save_obj()</a></code> writes the textured 3D rayshader visualization to an OBJ file.</li>
+<li>
+<code><a href="reference/save_3dprint.html">save_3dprint()</a></code> writes a stereolithography (STL) file that can be used in 3D printing.</li>
+<li>
+<code><a href="reference/save_multipolygonz_to_obj.html">save_multipolygonz_to_obj()</a></code> converts <code>MULTIPOLYGON Z</code> <code>sf</code> features into a 3D OBJ file.</li>
+</ul>
+<p>Also included are helper objects and utilities for custom scene elements:</p>
+<ul>
+<li>
+<code><a href="reference/flag_full_obj.html">flag_full_obj()</a></code> returns a 3D flag OBJ model for use with <code><a href="reference/render_obj.html">render_obj()</a></code>.</li>
+<li>
+<code><a href="reference/flag_banner_obj.html">flag_banner_obj()</a></code> returns the banner portion of the built-in flag OBJ, so it can be styled separately from the pole.</li>
+<li>
+<code><a href="reference/flag_pole_obj.html">flag_pole_obj()</a></code> returns the pole portion of the built-in flag OBJ, so it can be styled separately from the banner.</li>
 </ul>
 <p>Finally, rayshader has a single function to generate 3D plots using ggplot2 objects:</p>
 <ul>
@@ -272,22 +325,22 @@
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#sphere_shade can shift the sun direction:</span></span>
 <span><span class="va">elmat</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>sunangle <span class="op">=</span> <span class="fl">45</span>, texture <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>sun_angle <span class="op">=</span> <span class="fl">45</span>, texture <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README_basicmapping-2.png"><!-- --></p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#detect_water and add_water adds a water layer to the map:</span></span>
 <span><span class="va">elmat</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>texture <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_water.html">add_water</a></span><span class="op">(</span><span class="fu"><a href="reference/detect_water.html">detect_water</a></span><span class="op">(</span><span class="va">elmat</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_water.html">add_water</a></span><span class="op">(</span><span class="fu"><a href="reference/detect_water.html">detect_water</a></span><span class="op">(</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README_basicmapping-3.png"><!-- --></p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#And we can add a raytraced layer from that sun direction as well:</span></span>
 <span><span class="va">elmat</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>texture <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_water.html">add_water</a></span><span class="op">(</span><span class="fu"><a href="reference/detect_water.html">detect_water</a></span><span class="op">(</span><span class="va">elmat</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ray_shade.html">ray_shade</a></span><span class="op">(</span><span class="va">elmat</span><span class="op">)</span>, <span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_water.html">add_water</a></span><span class="op">(</span><span class="fu"><a href="reference/detect_water.html">detect_water</a></span><span class="op">(</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ray_shade.html">ray_shade</a></span><span class="op">(</span><span class="op">)</span>, <span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README_basicmapping-4.png"><!-- --></p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
@@ -296,32 +349,47 @@
 <span></span>
 <span><span class="va">elmat</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>texture <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_water.html">add_water</a></span><span class="op">(</span><span class="fu"><a href="reference/detect_water.html">detect_water</a></span><span class="op">(</span><span class="va">elmat</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ray_shade.html">ray_shade</a></span><span class="op">(</span><span class="va">elmat</span><span class="op">)</span>, <span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ambient_shade.html">ambient_shade</a></span><span class="op">(</span><span class="va">elmat</span>, maxsearch <span class="op">=</span> <span class="fl">30</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_water.html">add_water</a></span><span class="op">(</span><span class="fu"><a href="reference/detect_water.html">detect_water</a></span><span class="op">(</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ray_shade.html">ray_shade</a></span><span class="op">(</span><span class="op">)</span>, <span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ambient_shade.html">ambient_shade</a></span><span class="op">(</span>max_search <span class="op">=</span> <span class="fl">30</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README_basicmapping-5.png"><!-- --></p>
-<p>Rayshader also supports 3D mapping by passing a texture map (either external or one produced by rayshader) into the <code>plot_3d</code> function.</p>
+<p>For a more physically-based top-down lighting pass, <code><a href="reference/radiance_shade.html">radiance_shade()</a></code> renders an orthographic radiance overlay using the same pathtracing backend as <code><a href="reference/render_highquality.html">render_highquality()</a></code>. This returns an RGBA array, so you can blend it directly into an existing 2D map with <code><a href="reference/add_overlay.html">add_overlay()</a></code>, or use it on it’s own.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">desert_water</span> <span class="op">=</span> <span class="va">elmat</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>texture <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_water.html">add_water</a></span><span class="op">(</span><span class="fu"><a href="reference/detect_water.html">detect_water</a></span><span class="op">(</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/radiance_shade.html">radiance_shade</a></span><span class="op">(</span></span>
+<span>        texture <span class="op">=</span> <span class="va">desert_water</span>,</span>
+<span>        zscale <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>        samples <span class="op">=</span> <span class="fl">16</span>, </span>
+<span>        light_direction <span class="op">=</span> <span class="fl">315</span>,</span>
+<span>        light_intensity <span class="op">=</span> <span class="fl">800</span>,</span>
+<span>        light_altitude <span class="op">=</span> <span class="fl">50</span></span>
+<span>    <span class="op">)</span> <span class="op">|&gt;</span> </span>
+<span>    <span class="fu"><a href="reference/plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README_radiance-1.png"><!-- --></p>
+<p>Rayshader also supports 3D mapping by passing a texture map (either external or one produced by rayshader) into the <code>plot_3d</code> function.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">elmat</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>texture <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_water.html">add_water</a></span><span class="op">(</span><span class="fu"><a href="reference/detect_water.html">detect_water</a></span><span class="op">(</span><span class="va">elmat</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ray_shade.html">ray_shade</a></span><span class="op">(</span><span class="va">elmat</span>, zscale <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>, <span class="fl">0.3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ambient_shade.html">ambient_shade</a></span><span class="op">(</span><span class="va">elmat</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_water.html">add_water</a></span><span class="op">(</span><span class="fu"><a href="reference/detect_water.html">detect_water</a></span><span class="op">(</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ray_shade.html">ray_shade</a></span><span class="op">(</span>zscale <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>, <span class="fl">0.3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ambient_shade.html">ambient_shade</a></span><span class="op">(</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/plot_3d.html">plot_3d</a></span><span class="op">(</span></span>
-<span>        <span class="va">elmat</span>,</span>
 <span>        zscale <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>        fov <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>        theta <span class="op">=</span> <span class="fl">135</span>,</span>
 <span>        zoom <span class="op">=</span> <span class="fl">0.75</span>,</span>
 <span>        phi <span class="op">=</span> <span class="fl">45</span>,</span>
-<span>        windowsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span></span>
+<span>        window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Sys.sleep.html" class="external-link">Sys.sleep</a></span><span class="op">(</span><span class="fl">0.2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/render_snapshot.html">render_snapshot</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README_three-d-1.png"><!-- --></p>
 <p>You can add a scale bar, as well as a compass using <code><a href="reference/render_scalebar.html">render_scalebar()</a></code> and <code><a href="reference/render_compass.html">render_compass()</a></code></p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/render_camera.html">render_camera</a></span><span class="op">(</span>fov <span class="op">=</span> <span class="fl">0</span>, theta <span class="op">=</span> <span class="fl">60</span>, zoom <span class="op">=</span> <span class="fl">0.75</span>, phi <span class="op">=</span> <span class="fl">45</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/render_scalebar.html">render_scalebar</a></span><span class="op">(</span></span>
 <span>    limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span>, <span class="fl">10</span><span class="op">)</span>,</span>
@@ -334,10 +402,10 @@
 <span><span class="fu"><a href="reference/render_snapshot.html">render_snapshot</a></span><span class="op">(</span>clear <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/scalebar-1.png"><!-- --></p>
 <p>Rayshader also includes the option to add a procedurally-generated cloud layer (and optionally, shadows):</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">elmat</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>texture <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_water.html">add_water</a></span><span class="op">(</span><span class="fu"><a href="reference/detect_water.html">detect_water</a></span><span class="op">(</span><span class="va">elmat</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"lightblue"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_water.html">add_water</a></span><span class="op">(</span><span class="fu"><a href="reference/detect_water.html">detect_water</a></span><span class="op">(</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"lightblue"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span></span>
 <span>        <span class="fu"><a href="reference/cloud_shade.html">cloud_shade</a></span><span class="op">(</span></span>
 <span>            <span class="va">elmat</span>,</span>
@@ -348,20 +416,17 @@
 <span>        <span class="fl">0</span></span>
 <span>    <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/plot_3d.html">plot_3d</a></span><span class="op">(</span></span>
-<span>        <span class="va">elmat</span>,</span>
 <span>        zscale <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>        fov <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>        theta <span class="op">=</span> <span class="fl">135</span>,</span>
 <span>        zoom <span class="op">=</span> <span class="fl">0.75</span>,</span>
 <span>        phi <span class="op">=</span> <span class="fl">45</span>,</span>
-<span>        windowsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span>,</span>
+<span>        window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span>,</span>
 <span>        background <span class="op">=</span> <span class="st">"darkred"</span></span>
 <span>    <span class="op">)</span></span>
 <span><span class="fu"><a href="reference/render_camera.html">render_camera</a></span><span class="op">(</span>theta <span class="op">=</span> <span class="fl">20</span>, phi <span class="op">=</span> <span class="fl">40</span>, zoom <span class="op">=</span> <span class="fl">0.64</span>, fov <span class="op">=</span> <span class="fl">56</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/render_clouds.html">render_clouds</a></span><span class="op">(</span></span>
-<span>    <span class="va">elmat</span>,</span>
-<span>    zscale <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>    start_altitude <span class="op">=</span> <span class="fl">800</span>,</span>
 <span>    end_altitude <span class="op">=</span> <span class="fl">1000</span>,</span>
 <span>    attenuation_coef <span class="op">=</span> <span class="fl">5</span>,</span>
@@ -370,16 +435,13 @@
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/render_snapshot.html">render_snapshot</a></span><span class="op">(</span>clear <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/clouds-1.png"><!-- --></p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">rgl</span><span class="fu">::</span><span class="fu"><a href="https://dmurdoch.github.io/rgl/dev/reference/rgl-defunct.html" class="external-link">rgl.clear</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb12"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="do">## Warning in rgl::rgl.clear(): 'rgl::rgl.clear' is deprecated.</span></span>
-<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="do">## Use 'clear3d' instead.</span></span>
-<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="do">## See help("Deprecated")</span></span></code></pre></div>
 <p>These clouds can be customized:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">elmat</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>texture <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_water.html">add_water</a></span><span class="op">(</span><span class="fu"><a href="reference/detect_water.html">detect_water</a></span><span class="op">(</span><span class="va">elmat</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"lightblue"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_water.html">add_water</a></span><span class="op">(</span><span class="fu"><a href="reference/detect_water.html">detect_water</a></span><span class="op">(</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"lightblue"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span></span>
 <span>        <span class="fu"><a href="reference/cloud_shade.html">cloud_shade</a></span><span class="op">(</span></span>
 <span>            <span class="va">elmat</span>,</span>
@@ -397,20 +459,17 @@
 <span>        <span class="fl">0</span></span>
 <span>    <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/plot_3d.html">plot_3d</a></span><span class="op">(</span></span>
-<span>        <span class="va">elmat</span>,</span>
 <span>        zscale <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>        fov <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>        theta <span class="op">=</span> <span class="fl">135</span>,</span>
 <span>        zoom <span class="op">=</span> <span class="fl">0.75</span>,</span>
 <span>        phi <span class="op">=</span> <span class="fl">45</span>,</span>
-<span>        windowsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span>,</span>
+<span>        window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span>,</span>
 <span>        background <span class="op">=</span> <span class="st">"darkred"</span></span>
 <span>    <span class="op">)</span></span>
 <span><span class="fu"><a href="reference/render_camera.html">render_camera</a></span><span class="op">(</span>theta <span class="op">=</span> <span class="fl">125</span>, phi <span class="op">=</span> <span class="fl">22</span>, zoom <span class="op">=</span> <span class="fl">0.47</span>, fov <span class="op">=</span> <span class="fl">60</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/render_clouds.html">render_clouds</a></span><span class="op">(</span></span>
-<span>    <span class="va">elmat</span>,</span>
-<span>    zscale <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>    start_altitude <span class="op">=</span> <span class="fl">500</span>,</span>
 <span>    end_altitude <span class="op">=</span> <span class="fl">700</span>,</span>
 <span>    sun_altitude <span class="op">=</span> <span class="fl">45</span>,</span>
@@ -428,17 +487,16 @@
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">elmat</span> <span class="op">|&gt;</span> </span>
 <span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>texture <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_water.html">add_water</a></span><span class="op">(</span><span class="fu"><a href="reference/detect_water.html">detect_water</a></span><span class="op">(</span><span class="va">elmat</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_water.html">add_water</a></span><span class="op">(</span><span class="fu"><a href="reference/detect_water.html">detect_water</a></span><span class="op">(</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/plot_3d.html">plot_3d</a></span><span class="op">(</span></span>
-<span>        <span class="va">elmat</span>,</span>
 <span>        zscale <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>        fov <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>        theta <span class="op">=</span> <span class="fl">72</span>,</span>
 <span>        zoom <span class="op">=</span> <span class="fl">0.68</span>,</span>
 <span>        phi <span class="op">=</span> <span class="fl">40</span>,</span>
-<span>        shadowdepth <span class="op">=</span> <span class="op">-</span><span class="fl">100</span>,</span>
-<span>        soliddepth <span class="op">=</span> <span class="op">-</span><span class="fl">100</span>,</span>
-<span>        windowsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span></span>
+<span>        shadow_depth <span class="op">=</span> <span class="op">-</span><span class="fl">100</span>,</span>
+<span>        solid_depth <span class="op">=</span> <span class="op">-</span><span class="fl">100</span>,</span>
+<span>        window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/render_scalebar.html">render_scalebar</a></span><span class="op">(</span></span>
@@ -478,67 +536,53 @@
 <span>    width<span class="op">=</span><span class="fl">1000</span>, height<span class="op">=</span><span class="fl">800</span> </span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/skymnodelr2-1.png"><!-- --></p>
-<p>You can also easily add a water layer by setting <code>water = TRUE</code> in <code><a href="reference/plot_3d.html">plot_3d()</a></code> (and setting <code>waterdepth</code> if the water level is not 0), or by using the function <code><a href="reference/render_water.html">render_water()</a></code> after the 3D map has been rendered. You can customize the appearance and transparancy of the water layer via function arguments. Here’s an example using bathymetric/topographic data of Monterey Bay, CA (included with rayshader):</p>
+<p>You can also easily add a water layer by setting <code>water = TRUE</code> in <code><a href="reference/plot_3d.html">plot_3d()</a></code> (and setting <code>water_input</code> if the water level is not 0), or by using the function <code><a href="reference/render_water.html">render_water()</a></code> after the 3D map has been rendered. You can customize the appearance and transparency of the water layer via function arguments. Here’s an example using bathymetric/topographic data of Monterey Bay, CA (included with rayshader):</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">montshadow</span> <span class="op">=</span> <span class="fu"><a href="reference/ray_shade.html">ray_shade</a></span><span class="op">(</span><span class="va">montereybay</span>, zscale <span class="op">=</span> <span class="fl">50</span>, lambert <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">montamb</span> <span class="op">=</span> <span class="fu"><a href="reference/ambient_shade.html">ambient_shade</a></span><span class="op">(</span><span class="va">montereybay</span>, zscale <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
-<span><span class="va">montereybay</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>zscale <span class="op">=</span> <span class="fl">10</span>, texture <span class="op">=</span> <span class="st">"imhof1"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="va">montshadow</span>, <span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="va">montamb</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<code class="sourceCode R"><span><span class="va">montereybay_spatial</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>texture <span class="op">=</span> <span class="st">"imhof1"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ray_shade.html">ray_shade</a></span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">4</span>, lambert <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, <span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ambient_shade.html">ambient_shade</a></span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/plot_3d.html">plot_3d</a></span><span class="op">(</span></span>
-<span>        <span class="va">montereybay</span>,</span>
-<span>        zscale <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>        vertical_exaggeration <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>        fov <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>        theta <span class="op">=</span> <span class="op">-</span><span class="fl">45</span>,</span>
 <span>        phi <span class="op">=</span> <span class="fl">45</span>,</span>
-<span>        windowsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span>,</span>
+<span>        window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span>,</span>
 <span>        zoom <span class="op">=</span> <span class="fl">0.75</span>,</span>
 <span>        water <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>        waterdepth <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>        wateralpha <span class="op">=</span> <span class="fl">0.5</span>,</span>
-<span>        watercolor <span class="op">=</span> <span class="st">"lightblue"</span>,</span>
-<span>        waterlinecolor <span class="op">=</span> <span class="st">"white"</span>,</span>
-<span>        waterlinealpha <span class="op">=</span> <span class="fl">0.5</span></span>
+<span>        water_input <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>        water_alpha <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>        water_color <span class="op">=</span> <span class="st">"lightblue"</span>,</span>
+<span>        water_line_color <span class="op">=</span> <span class="st">"white"</span>,</span>
+<span>        water_line_alpha <span class="op">=</span> <span class="fl">0.5</span></span>
 <span>    <span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Sys.sleep.html" class="external-link">Sys.sleep</a></span><span class="op">(</span><span class="fl">0.2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/render_snapshot.html">render_snapshot</a></span><span class="op">(</span>clear <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README_three-d-water-1.png"><!-- --></p>
 <p>Water is also supported in <code><a href="reference/render_highquality.html">render_highquality()</a></code>. We load the <code>rayrender</code> package to change the ground material to include a checker pattern. By default, the camera looks at the origin, but we shift it down slightly to center the map.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.rayrender.net" class="external-link">rayrender</a></span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb19"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="do">## </span></span>
-<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a><span class="do">## Attaching package: 'rayrender'</span></span>
-<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a></span>
-<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a><span class="do">## The following object is masked from 'package:rayshader':</span></span>
-<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a><span class="do">## </span></span>
-<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a><span class="do">##     run_documentation</span></span>
-<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a></span>
-<span id="cb19-8"><a href="#cb19-8" tabindex="-1"></a><span class="do">## The following object is masked from 'package:rgl':</span></span>
-<span id="cb19-9"><a href="#cb19-9" tabindex="-1"></a><span class="do">## </span></span>
-<span id="cb19-10"><a href="#cb19-10" tabindex="-1"></a><span class="do">##     text3d</span></span></code></pre></div>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">montereybay</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>zscale <span class="op">=</span> <span class="fl">10</span>, texture <span class="op">=</span> <span class="st">"imhof1"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.rayrender.net" class="external-link">rayrender</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">montereybay_spatial</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>texture <span class="op">=</span> <span class="st">"imhof1"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/plot_3d.html">plot_3d</a></span><span class="op">(</span></span>
-<span>        <span class="va">montereybay</span>,</span>
-<span>        zscale <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>        vertical_exaggeration <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>        fov <span class="op">=</span> <span class="fl">70</span>,</span>
 <span>        theta <span class="op">=</span> <span class="fl">270</span>,</span>
 <span>        phi <span class="op">=</span> <span class="fl">30</span>,</span>
-<span>        windowsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span>,</span>
+<span>        window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span>,</span>
 <span>        zoom <span class="op">=</span> <span class="fl">0.6</span>,</span>
 <span>        water <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>        waterdepth <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>        wateralpha <span class="op">=</span> <span class="fl">0.5</span>,</span>
-<span>        watercolor <span class="op">=</span> <span class="st">"#233aa1"</span>,</span>
-<span>        waterlinecolor <span class="op">=</span> <span class="st">"white"</span>,</span>
-<span>        waterlinealpha <span class="op">=</span> <span class="fl">0.5</span></span>
+<span>        water_input <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>        water_alpha <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>        water_color <span class="op">=</span> <span class="st">"#233aa1"</span>,</span>
+<span>        water_line_color <span class="op">=</span> <span class="st">"white"</span>,</span>
+<span>        water_line_alpha <span class="op">=</span> <span class="fl">0.5</span></span>
 <span>    <span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Sys.sleep.html" class="external-link">Sys.sleep</a></span><span class="op">(</span><span class="fl">0.2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/render_highquality.html">render_highquality</a></span><span class="op">(</span></span>
-<span>    lightdirection <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">45</span>, <span class="fl">45</span><span class="op">)</span>,</span>
-<span>    lightaltitude <span class="op">=</span> <span class="fl">30</span>,</span>
+<span>    light_direction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">45</span>, <span class="fl">45</span><span class="op">)</span>,</span>
+<span>    light_altitude <span class="op">=</span> <span class="fl">30</span>,</span>
 <span>    samples <span class="op">=</span> <span class="fl">16</span>,</span>
 <span>    camera_lookat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">50</span>, <span class="fl">0</span><span class="op">)</span>,</span>
 <span>    ground_material <span class="op">=</span> <span class="fu"><a href="http://www.rayrender.net/reference/diffuse.html" class="external-link">diffuse</a></span><span class="op">(</span></span>
@@ -549,147 +593,285 @@
 <span>    clear <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/hq-1.png"><!-- --></p>
-<p>Rayshader also has map shapes other than rectangular included <code>c("hex", "circle")</code>, and you can customize the map into any shape you want by setting the areas you do not want to display to <code>NA</code>.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">montereybay</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>zscale <span class="op">=</span> <span class="fl">10</span>, texture <span class="op">=</span> <span class="st">"imhof1"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="va">montshadow</span>, <span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="va">montamb</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<div class="section level3">
+<h3 id="streams-and-standing-water">Streams and standing water<a class="anchor" aria-label="anchor" href="#streams-and-standing-water"></a>
+</h3>
+<p>For a real hydrology scene, we can combine polygon water bodies, stream linework, and a DEM from public data sources. Here, <code>tigris</code> downloads TIGER/Line water features for Mono County, California, and <code>elevatr</code> downloads an AWS terrain raster for the Mammoth Lakes, June Lake, and Crowley Lake region. We transform everything to UTM zone 11N (<code>EPSG:32611</code>) so that areas, lengths, and stream widths are in meter-like projected units before cropping to the scene.</p>
+<p>The polygon water features are filtered to lakes and reservoirs, then each water body is assigned a representative elevation from the DEM. Rasterizing those elevations gives <code><a href="reference/render_water.html">render_water()</a></code> a spatially varying water surface, while <code><a href="reference/render_streams.html">render_streams()</a></code> draws the TIGER/Line stream network on the terrain. For the final path trace, <code>joined_stream_mesh = TRUE</code> renders connected stream branches as joined water meshes instead of separate capped line segments.</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-spatial.github.io/sf/" class="external-link">sf</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://rspatial.org/" class="external-link">terra</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/walkerke/tigris" class="external-link">tigris</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/usepa/elevatr/" class="external-link">elevatr</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.rayshader.com">rayshader</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>tigris_use_cache <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">target_crs</span> <span class="op">=</span> <span class="st">"EPSG:32611"</span></span>
+<span><span class="va">dem_z</span> <span class="op">=</span> <span class="fl">12</span></span>
+<span><span class="va">min_water_area_m2</span> <span class="op">=</span> <span class="fl">5000</span></span>
+<span><span class="va">min_stream_length_m</span> <span class="op">=</span> <span class="fl">1</span></span>
+<span></span>
+<span><span class="va">scene_ll</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_as_sfc.html" class="external-link">st_as_sfc</a></span><span class="op">(</span></span>
+<span>    <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_bbox.html" class="external-link">st_bbox</a></span><span class="op">(</span></span>
+<span>        <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>            xmin <span class="op">=</span> <span class="op">-</span><span class="fl">119.12</span>,</span>
+<span>            ymin <span class="op">=</span> <span class="fl">37.52</span>,</span>
+<span>            xmax <span class="op">=</span> <span class="op">-</span><span class="fl">118.68</span>,</span>
+<span>            ymax <span class="op">=</span> <span class="fl">37.86</span></span>
+<span>        <span class="op">)</span>,</span>
+<span>        crs <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_crs.html" class="external-link">st_crs</a></span><span class="op">(</span><span class="fl">4326</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_as_sf.html" class="external-link">st_as_sf</a></span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">scene</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">st_transform</a></span><span class="op">(</span><span class="va">scene_ll</span>, <span class="va">target_crs</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">water_raw</span> <span class="op">=</span> <span class="fu">tigris</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tigris/man/area_water.html" class="external-link">area_water</a></span><span class="op">(</span></span>
+<span>    state <span class="op">=</span> <span class="st">"CA"</span>,</span>
+<span>    county <span class="op">=</span> <span class="st">"Mono"</span>,</span>
+<span>    year <span class="op">=</span> <span class="fl">2024</span>,</span>
+<span>    class <span class="op">=</span> <span class="st">"sf"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">water</span> <span class="op">=</span> <span class="va">water_raw</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/valid.html" class="external-link">st_make_valid</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">st_transform</a></span><span class="op">(</span><span class="va">target_crs</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_crop.html" class="external-link">st_crop</a></span><span class="op">(</span><span class="va">scene</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">MTFCC</span> <span class="op"><a href="https://rspatial.github.io/terra/reference/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"H2030"</span>, <span class="st">"H2040"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>area_m2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_measures.html" class="external-link">st_area</a></span><span class="op">(</span><span class="va">geometry</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">area_m2</span> <span class="op">&gt;=</span> <span class="va">min_water_area_m2</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">water</span> <span class="op">=</span> <span class="va">water</span><span class="op">[</span><span class="op">!</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_query.html" class="external-link">st_is_empty</a></span><span class="op">(</span><span class="va">water</span><span class="op">)</span>, <span class="op">]</span></span>
+<span></span>
+<span><span class="va">dem_raw</span> <span class="op">=</span> <span class="fu">elevatr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/elevatr/man/get_elev_raster.html" class="external-link">get_elev_raster</a></span><span class="op">(</span></span>
+<span>    locations <span class="op">=</span> <span class="va">scene</span>,</span>
+<span>    z <span class="op">=</span> <span class="va">dem_z</span>,</span>
+<span>    src <span class="op">=</span> <span class="st">"aws"</span>,</span>
+<span>    clip <span class="op">=</span> <span class="st">"bbox"</span>,</span>
+<span>    tmp_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">dem</span> <span class="op">=</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span><span class="va">dem_raw</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rspatial.github.io/terra/reference/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">dem</span><span class="op">)</span> <span class="op">=</span> <span class="st">"elevation_m"</span></span>
+<span></span>
+<span><span class="va">water</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">st_transform</a></span><span class="op">(</span><span class="va">water</span>, <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/crs.html" class="external-link">crs</a></span><span class="op">(</span><span class="va">dem</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">water_level</span> <span class="op">=</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/extract.html" class="external-link">extract</a></span><span class="op">(</span></span>
+<span>    <span class="va">dem</span>,</span>
+<span>    <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/vect.html" class="external-link">vect</a></span><span class="op">(</span><span class="va">water</span><span class="op">)</span>,</span>
+<span>    fun <span class="op">=</span> <span class="va">median</span>,</span>
+<span>    na.rm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>    touches <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">water</span><span class="op">$</span><span class="va">water_level_m</span> <span class="op">=</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/math-generics.html" class="external-link">round</a></span><span class="op">(</span><span class="va">water_level</span><span class="op">$</span><span class="va">elevation_m</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">water</span> <span class="op">=</span> <span class="va">water</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">water</span><span class="op">$</span><span class="va">water_level_m</span><span class="op">)</span>, <span class="op">]</span></span>
+<span></span>
+<span><span class="va">streams_raw</span> <span class="op">=</span> <span class="fu">tigris</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tigris/man/linear_water.html" class="external-link">linear_water</a></span><span class="op">(</span></span>
+<span>    state <span class="op">=</span> <span class="st">"CA"</span>,</span>
+<span>    county <span class="op">=</span> <span class="st">"Mono"</span>,</span>
+<span>    year <span class="op">=</span> <span class="fl">2024</span>,</span>
+<span>    class <span class="op">=</span> <span class="st">"sf"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">streams</span> <span class="op">=</span> <span class="va">streams_raw</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/valid.html" class="external-link">st_make_valid</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">st_transform</a></span><span class="op">(</span><span class="va">target_crs</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_crop.html" class="external-link">st_crop</a></span><span class="op">(</span><span class="va">scene</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_collection_extract.html" class="external-link">st_collection_extract</a></span><span class="op">(</span><span class="st">"LINESTRING"</span>, warn <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">streams</span> <span class="op">=</span> <span class="va">streams</span><span class="op">[</span><span class="op">!</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_query.html" class="external-link">st_is_empty</a></span><span class="op">(</span><span class="va">streams</span><span class="op">)</span>, <span class="op">]</span></span>
+<span></span>
+<span><span class="va">streams</span> <span class="op">=</span> <span class="va">streams</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>length_m <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_measures.html" class="external-link">st_length</a></span><span class="op">(</span><span class="va">geometry</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">length_m</span> <span class="op">&gt;=</span> <span class="va">min_stream_length_m</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">streams</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">st_transform</a></span><span class="op">(</span><span class="va">streams</span>, <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/crs.html" class="external-link">crs</a></span><span class="op">(</span><span class="va">dem</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">water_level_rast</span> <span class="op">=</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/rasterize.html" class="external-link">rasterize</a></span><span class="op">(</span></span>
+<span>    <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/vect.html" class="external-link">vect</a></span><span class="op">(</span><span class="va">water</span><span class="op">)</span>,</span>
+<span>    <span class="va">dem</span>,</span>
+<span>    field <span class="op">=</span> <span class="st">"water_level_m"</span>,</span>
+<span>    touches <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">new_dem</span> <span class="op">=</span> <span class="va">dem</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/shift_terrain.html">shift_terrain</a></span><span class="op">(</span><span class="va">water</span>, amount <span class="op">=</span> <span class="op">-</span><span class="fl">10</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">new_dem</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/height_shade.html">height_shade</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/plot_3d.html">plot_3d</a></span><span class="op">(</span></span>
-<span>        <span class="va">montereybay</span>,</span>
-<span>        zscale <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>        phi <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>        zoom <span class="op">=</span> <span class="fl">0.15</span>,</span>
+<span>        fov <span class="op">=</span> <span class="fl">120</span></span>
+<span>    <span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/render_water.html">render_water</a></span><span class="op">(</span></span>
+<span>    water_input <span class="op">=</span> <span class="va">water_level_rast</span>,</span>
+<span>    water_edge_extension <span class="op">=</span> <span class="fl">0.25</span>,</span>
+<span>    water_color <span class="op">=</span> <span class="st">"dodgerblue"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/render_streams.html">render_streams</a></span><span class="op">(</span></span>
+<span>    streams <span class="op">=</span> <span class="va">streams</span>,</span>
+<span>    water_polygons <span class="op">=</span> <span class="va">water</span>,</span>
+<span>    water_color <span class="op">=</span> <span class="st">"dodgerblue"</span>,</span>
+<span>    width <span class="op">=</span> <span class="fl">0.35</span>,</span>
+<span>    clear_previous <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/render_highquality.html">render_highquality</a></span><span class="op">(</span></span>
+<span>    joined_stream_mesh <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>    use_extruded_paths <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>    sky_sun_elevation <span class="op">=</span> <span class="fl">30</span>,</span>
+<span>    width <span class="op">=</span> <span class="fl">800</span>,</span>
+<span>    height <span class="op">=</span> <span class="fl">800</span>,</span>
+<span>    sky_sun_azimuth <span class="op">=</span> <span class="op">-</span><span class="fl">113</span>,</span>
+<span>    sky_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>hosek <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>    camera_lookat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">183.38</span>, <span class="op">-</span><span class="fl">1.20</span>, <span class="op">-</span><span class="fl">232.91</span><span class="op">)</span>,</span>
+<span>    camera_location <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">279.37</span>, <span class="fl">49.51</span>, <span class="op">-</span><span class="fl">177.42</span><span class="op">)</span>,</span>
+<span>    water_ior <span class="op">=</span> <span class="fl">1.2</span>,</span>
+<span>    water_material <span class="op">=</span> <span class="st">"microfacet"</span>,</span>
+<span>    iso <span class="op">=</span> <span class="fl">100</span> <span class="op">/</span> <span class="fl">2</span><span class="op">^</span><span class="fl">5</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README_streams-mammoth-1.png" width="800"></p>
+<p>Rayshader also has map shapes other than rectangular included <code>c("hex", "circle")</code>, and you can customize the map into any shape you want by setting the areas you do not want to display to <code>NA</code>.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">montereybay_spatial</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>texture <span class="op">=</span> <span class="st">"imhof1"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ray_shade.html">ray_shade</a></span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">4</span>, lambert <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, <span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ambient_shade.html">ambient_shade</a></span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/plot_3d.html">plot_3d</a></span><span class="op">(</span></span>
+<span>        vertical_exaggeration <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>        fov <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>        theta <span class="op">=</span> <span class="op">-</span><span class="fl">45</span>,</span>
 <span>        phi <span class="op">=</span> <span class="fl">45</span>,</span>
-<span>        windowsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span>,</span>
+<span>        window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span>,</span>
 <span>        zoom <span class="op">=</span> <span class="fl">0.6</span>,</span>
 <span>        water <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>        waterdepth <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>        wateralpha <span class="op">=</span> <span class="fl">0.5</span>,</span>
-<span>        watercolor <span class="op">=</span> <span class="st">"lightblue"</span>,</span>
-<span>        waterlinecolor <span class="op">=</span> <span class="st">"white"</span>,</span>
-<span>        waterlinealpha <span class="op">=</span> <span class="fl">0.5</span>,</span>
-<span>        baseshape <span class="op">=</span> <span class="st">"circle"</span></span>
+<span>        water_input <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>        water_alpha <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>        water_color <span class="op">=</span> <span class="st">"lightblue"</span>,</span>
+<span>        water_line_color <span class="op">=</span> <span class="st">"white"</span>,</span>
+<span>        water_line_alpha <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>        base_shape <span class="op">=</span> <span class="st">"circle"</span></span>
 <span>    <span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/render_snapshot.html">render_snapshot</a></span><span class="op">(</span>clear <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README_three-d-shapes-1.png"><!-- --></p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">montereybay</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>zscale <span class="op">=</span> <span class="fl">10</span>, texture <span class="op">=</span> <span class="st">"imhof1"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="va">montshadow</span>, <span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="va">montamb</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">montereybay_spatial</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>texture <span class="op">=</span> <span class="st">"imhof1"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ray_shade.html">ray_shade</a></span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">4</span>, lambert <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, <span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ambient_shade.html">ambient_shade</a></span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/plot_3d.html">plot_3d</a></span><span class="op">(</span></span>
-<span>        <span class="va">montereybay</span>,</span>
-<span>        zscale <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>        vertical_exaggeration <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>        fov <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>        theta <span class="op">=</span> <span class="op">-</span><span class="fl">45</span>,</span>
 <span>        phi <span class="op">=</span> <span class="fl">45</span>,</span>
-<span>        windowsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span>,</span>
+<span>        window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span>,</span>
 <span>        zoom <span class="op">=</span> <span class="fl">0.6</span>,</span>
 <span>        water <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>        waterdepth <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>        wateralpha <span class="op">=</span> <span class="fl">0.5</span>,</span>
-<span>        watercolor <span class="op">=</span> <span class="st">"lightblue"</span>,</span>
-<span>        waterlinecolor <span class="op">=</span> <span class="st">"white"</span>,</span>
-<span>        waterlinealpha <span class="op">=</span> <span class="fl">0.5</span>,</span>
-<span>        baseshape <span class="op">=</span> <span class="st">"hex"</span></span>
+<span>        water_input <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>        water_alpha <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>        water_color <span class="op">=</span> <span class="st">"lightblue"</span>,</span>
+<span>        water_line_color <span class="op">=</span> <span class="st">"white"</span>,</span>
+<span>        water_line_alpha <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>        base_shape <span class="op">=</span> <span class="st">"hex"</span></span>
 <span>    <span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/render_snapshot.html">render_snapshot</a></span><span class="op">(</span>clear <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README_three-d-shapes-2.png"><!-- --></p>
 <p>Adding text labels is done with the <code><a href="reference/render_label.html">render_label()</a></code> function, which also allows you to customize the line type, color, and size along with the font:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">montereybay</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>zscale <span class="op">=</span> <span class="fl">10</span>, texture <span class="op">=</span> <span class="st">"imhof1"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="va">montshadow</span>, <span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="va">montamb</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">montereybay_spatial</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>texture <span class="op">=</span> <span class="st">"imhof1"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ray_shade.html">ray_shade</a></span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">4</span>, lambert <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, <span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ambient_shade.html">ambient_shade</a></span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/plot_3d.html">plot_3d</a></span><span class="op">(</span></span>
-<span>        <span class="va">montereybay</span>,</span>
-<span>        zscale <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>        vertical_exaggeration <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>        fov <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>        theta <span class="op">=</span> <span class="op">-</span><span class="fl">100</span>,</span>
 <span>        phi <span class="op">=</span> <span class="fl">30</span>,</span>
-<span>        windowsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span>,</span>
+<span>        window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span>,</span>
 <span>        zoom <span class="op">=</span> <span class="fl">0.6</span>,</span>
 <span>        water <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>        waterdepth <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>        waterlinecolor <span class="op">=</span> <span class="st">"white"</span>,</span>
-<span>        waterlinealpha <span class="op">=</span> <span class="fl">0.5</span>,</span>
-<span>        wateralpha <span class="op">=</span> <span class="fl">0.5</span>,</span>
-<span>        watercolor <span class="op">=</span> <span class="st">"lightblue"</span></span>
+<span>        water_input <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>        water_line_color <span class="op">=</span> <span class="st">"white"</span>,</span>
+<span>        water_line_alpha <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>        water_alpha <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>        water_color <span class="op">=</span> <span class="st">"lightblue"</span></span>
 <span>    <span class="op">)</span></span>
+<span><span class="va">moss_landing_coord</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">36.806807</span>, <span class="op">-</span><span class="fl">121.793332</span><span class="op">)</span></span>
+<span><span class="va">santa_cruz</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">36.962957</span>, <span class="op">-</span><span class="fl">122.021033</span><span class="op">)</span></span>
+<span><span class="va">monterey</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">36.603053</span>, <span class="op">-</span><span class="fl">121.892933</span><span class="op">)</span></span>
+<span><span class="va">canyon</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">36.621049</span>, <span class="op">-</span><span class="fl">122.333912</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/render_label.html">render_label</a></span><span class="op">(</span></span>
-<span>    <span class="va">montereybay</span>,</span>
-<span>    x <span class="op">=</span> <span class="fl">350</span>,</span>
-<span>    y <span class="op">=</span> <span class="fl">160</span>,</span>
-<span>    z <span class="op">=</span> <span class="fl">1000</span>,</span>
-<span>    zscale <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>    lat <span class="op">=</span> <span class="va">moss_landing_coord</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>    long <span class="op">=</span> <span class="va">moss_landing_coord</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
+<span>    altitude <span class="op">=</span> <span class="fl">1000</span>,</span>
 <span>    text <span class="op">=</span> <span class="st">"Moss Landing"</span>,</span>
-<span>    textsize <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>    text_size <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>    linewidth <span class="op">=</span> <span class="fl">5</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/render_label.html">render_label</a></span><span class="op">(</span></span>
-<span>    <span class="va">montereybay</span>,</span>
-<span>    x <span class="op">=</span> <span class="fl">220</span>,</span>
-<span>    y <span class="op">=</span> <span class="fl">70</span>,</span>
-<span>    z <span class="op">=</span> <span class="fl">7000</span>,</span>
-<span>    zscale <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>    lat <span class="op">=</span> <span class="va">santa_cruz</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>    long <span class="op">=</span> <span class="va">santa_cruz</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
+<span>    altitude <span class="op">=</span> <span class="fl">7000</span>,</span>
 <span>    text <span class="op">=</span> <span class="st">"Santa Cruz"</span>,</span>
-<span>    textcolor <span class="op">=</span> <span class="st">"darkred"</span>,</span>
-<span>    linecolor <span class="op">=</span> <span class="st">"darkred"</span>,</span>
-<span>    textsize <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>    text_color <span class="op">=</span> <span class="st">"darkred"</span>,</span>
+<span>    line_color <span class="op">=</span> <span class="st">"darkred"</span>,</span>
+<span>    text_size <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>    linewidth <span class="op">=</span> <span class="fl">5</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/render_label.html">render_label</a></span><span class="op">(</span></span>
-<span>    <span class="va">montereybay</span>,</span>
-<span>    x <span class="op">=</span> <span class="fl">300</span>,</span>
-<span>    y <span class="op">=</span> <span class="fl">270</span>,</span>
-<span>    z <span class="op">=</span> <span class="fl">4000</span>,</span>
-<span>    zscale <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>    lat <span class="op">=</span> <span class="va">monterey</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>    long <span class="op">=</span> <span class="va">monterey</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
+<span>    altitude <span class="op">=</span> <span class="fl">4000</span>,</span>
 <span>    text <span class="op">=</span> <span class="st">"Monterey"</span>,</span>
 <span>    dashed <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>    textsize <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>    text_size <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>    linewidth <span class="op">=</span> <span class="fl">5</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/render_label.html">render_label</a></span><span class="op">(</span></span>
-<span>    <span class="va">montereybay</span>,</span>
-<span>    x <span class="op">=</span> <span class="fl">50</span>,</span>
-<span>    y <span class="op">=</span> <span class="fl">270</span>,</span>
-<span>    z <span class="op">=</span> <span class="fl">1000</span>,</span>
-<span>    zscale <span class="op">=</span> <span class="fl">50</span>,</span>
-<span>    textcolor <span class="op">=</span> <span class="st">"white"</span>,</span>
-<span>    linecolor <span class="op">=</span> <span class="st">"white"</span>,</span>
+<span>    lat <span class="op">=</span> <span class="va">canyon</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>    long <span class="op">=</span> <span class="va">canyon</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
+<span>    altitude <span class="op">=</span> <span class="fl">1000</span>,</span>
+<span>    text_color <span class="op">=</span> <span class="st">"white"</span>,</span>
+<span>    line_color <span class="op">=</span> <span class="st">"white"</span>,</span>
 <span>    text <span class="op">=</span> <span class="st">"Monterey Canyon"</span>,</span>
-<span>    relativez <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>    textsize <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>    relative_z <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>    text_size <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>    linewidth <span class="op">=</span> <span class="fl">5</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Sys.sleep.html" class="external-link">Sys.sleep</a></span><span class="op">(</span><span class="fl">0.2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/render_snapshot.html">render_snapshot</a></span><span class="op">(</span>clear <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README_three-d-labels-1.png"><!-- --></p>
 <p>Labels are also supported in <code><a href="reference/render_highquality.html">render_highquality()</a></code>:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/render_highquality.html">render_highquality</a></span><span class="op">(</span></span>
 <span>    samples <span class="op">=</span> <span class="fl">16</span>,</span>
 <span>    line_radius <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>    text_size <span class="op">=</span> <span class="fl">36</span>,</span>
 <span>    text_offset <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">12</span>, <span class="fl">0</span><span class="op">)</span>,</span>
-<span>    clear <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>    clear <span class="op">=</span> <span class="cn">TRUE</span> </span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README_hqlabels-1.png"><!-- --></p>
 <p>3D paths, points, and polygons can be added directly from spatial objects from the <code>sf</code> library:</p>
 <p>Polygons:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">montereybay</span> <span class="op">|&gt;</span></span>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">montereybay_spatial</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>texture <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ray_shade.html">ray_shade</a></span><span class="op">(</span><span class="va">montereybay</span>, zscale <span class="op">=</span> <span class="fl">50</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ray_shade.html">ray_shade</a></span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/plot_3d.html">plot_3d</a></span><span class="op">(</span></span>
-<span>        <span class="va">montereybay</span>,</span>
+<span>        vertical_exaggeration <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>        water <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>        windowsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span>,</span>
-<span>        watercolor <span class="op">=</span> <span class="st">"dodgerblue"</span></span>
+<span>        window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span>,</span>
+<span>        water_color <span class="op">=</span> <span class="st">"dodgerblue"</span></span>
 <span>    <span class="op">)</span></span>
 <span><span class="fu"><a href="reference/render_camera.html">render_camera</a></span><span class="op">(</span>theta <span class="op">=</span> <span class="op">-</span><span class="fl">60</span>, phi <span class="op">=</span> <span class="fl">60</span>, zoom <span class="op">=</span> <span class="fl">0.85</span>, fov <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
 <span></span>
@@ -702,7 +884,6 @@
 <span></span>
 <span><span class="fu"><a href="reference/render_polygons.html">render_polygons</a></span><span class="op">(</span></span>
 <span>    <span class="va">mont_county_buff</span>,</span>
-<span>    extent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">montereybay</span>, <span class="st">"extent"</span><span class="op">)</span>,</span>
 <span>    data_column_top <span class="op">=</span> <span class="st">"ALAND"</span>,</span>
 <span>    scale_data <span class="op">=</span> <span class="fl">300</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2.6E9</span><span class="op">)</span>,</span>
 <span>    color <span class="op">=</span> <span class="st">"chartreuse4"</span>,</span>
@@ -710,11 +891,11 @@
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/render_highquality.html">render_highquality</a></span><span class="op">(</span>samples <span class="op">=</span> <span class="fl">16</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README_polygon-1.png"><!-- --></p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/render_polygons.html">render_polygons</a></span><span class="op">(</span>clear_previous <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/render_camera.html">render_camera</a></span><span class="op">(</span>theta <span class="op">=</span> <span class="fl">225</span>, phi <span class="op">=</span> <span class="fl">30</span>, zoom <span class="op">=</span> <span class="fl">0.37</span>, fov <span class="op">=</span> <span class="fl">48</span><span class="op">)</span></span></code></pre></div>
 <p>Points:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">moss_landing_coord</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">36.806807</span>, <span class="op">-</span><span class="fl">121.793332</span><span class="op">)</span></span>
 <span><span class="va">x_vel_out</span> <span class="op">=</span> <span class="op">-</span><span class="fl">0.0018</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">1000</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">300</span><span class="op">]</span> <span class="op">/</span> <span class="fl">1000</span></span>
 <span><span class="va">y_vel_out</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">1000</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">300</span><span class="op">]</span> <span class="op">/</span> <span class="fl">100</span></span>
@@ -736,27 +917,23 @@
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/render_points.html">render_points</a></span><span class="op">(</span></span>
-<span>    extent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">montereybay</span>, <span class="st">"extent"</span><span class="op">)</span>,</span>
 <span>    lat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">bird_track_lat</span><span class="op">)</span>,</span>
 <span>    long <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">bird_track_long</span><span class="op">)</span>,</span>
 <span>    altitude <span class="op">=</span> <span class="va">z_out</span>,</span>
-<span>    zscale <span class="op">=</span> <span class="fl">50</span>,</span>
 <span>    size <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>    color <span class="op">=</span> <span class="st">"red"</span>,</span>
 <span>    clear_previous <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/render_highquality.html">render_highquality</a></span><span class="op">(</span>point_radius <span class="op">=</span> <span class="fl">0.5</span>, samples <span class="op">=</span> <span class="fl">16</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README_points-1.png"><!-- --></p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/render_points.html">render_points</a></span><span class="op">(</span>clear_previous <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>Paths:</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/render_path.html">render_path</a></span><span class="op">(</span></span>
-<span>    extent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">montereybay</span>, <span class="st">"extent"</span><span class="op">)</span>,</span>
 <span>    lat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">bird_track_lat</span><span class="op">)</span>,</span>
 <span>    long <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">bird_track_long</span><span class="op">)</span>,</span>
 <span>    altitude <span class="op">=</span> <span class="va">z_out</span>,</span>
-<span>    zscale <span class="op">=</span> <span class="fl">50</span>,</span>
 <span>    linewidth <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>    color <span class="op">=</span> <span class="st">"white"</span>,</span>
 <span>    antialias <span class="op">=</span> <span class="cn">TRUE</span></span>
@@ -767,44 +944,40 @@
 <span>    clear <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>    use_extruded_paths <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb30"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a><span class="do">## Warning in mesh3d_model(mesh, x = x, y = y, z = z, override_material = TRUE, :</span></span>
-<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a><span class="do">## material set as vertex color but no texture or bump map passed--ignoring mesh3d</span></span>
-<span id="cb30-3"><a href="#cb30-3" tabindex="-1"></a><span class="do">## material.</span></span></code></pre></div>
 <p><img src="reference/figures/README_paths-1.png"><!-- --></p>
 <p>You can also apply a post-processing effect to the 3D maps to render maps with depth of field with the <code><a href="reference/render_depth.html">render_depth()</a></code> function:</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">elmat</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/sphere_shade.html">sphere_shade</a></span><span class="op">(</span>texture <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_water.html">add_water</a></span><span class="op">(</span><span class="fu"><a href="reference/detect_water.html">detect_water</a></span><span class="op">(</span><span class="va">elmat</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ray_shade.html">ray_shade</a></span><span class="op">(</span><span class="va">elmat</span>, zscale <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>, <span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ambient_shade.html">ambient_shade</a></span><span class="op">(</span><span class="va">elmat</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_water.html">add_water</a></span><span class="op">(</span><span class="fu"><a href="reference/detect_water.html">detect_water</a></span><span class="op">(</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ray_shade.html">ray_shade</a></span><span class="op">(</span>zscale <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>, <span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="reference/add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="reference/ambient_shade.html">ambient_shade</a></span><span class="op">(</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="reference/plot_3d.html">plot_3d</a></span><span class="op">(</span></span>
-<span>        <span class="va">elmat</span>,</span>
 <span>        zscale <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>        fov <span class="op">=</span> <span class="fl">30</span>,</span>
 <span>        theta <span class="op">=</span> <span class="op">-</span><span class="fl">225</span>,</span>
 <span>        phi <span class="op">=</span> <span class="fl">25</span>,</span>
-<span>        windowsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span>,</span>
+<span>        window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span>,</span>
 <span>        zoom <span class="op">=</span> <span class="fl">0.3</span></span>
 <span>    <span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Sys.sleep.html" class="external-link">Sys.sleep</a></span><span class="op">(</span><span class="fl">0.2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/render_depth.html">render_depth</a></span><span class="op">(</span>focallength <span class="op">=</span> <span class="fl">800</span>, clear <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="co">#THIS NEEDS FIXING</span></span></code></pre></div>
-<div class="sourceCode" id="cb32"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a><span class="do">## Focus distance: 1733.9</span></span></code></pre></div>
+<span><span class="fu"><a href="reference/render_depth.html">render_depth</a></span><span class="op">(</span>focal_length <span class="op">=</span> <span class="fl">800</span>, clear <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README_three-d-depth-1.png"><!-- --></p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="id_3d-plotting-with-rayshader-and-ggplot2">3D plotting with rayshader and ggplot2<a class="anchor" aria-label="anchor" href="#id_3d-plotting-with-rayshader-and-ggplot2"></a>
 </h2>
 <p>Rayshader can also be used to make 3D plots out of ggplot2 objects using the <code><a href="reference/plot_gg.html">plot_gg()</a></code> function. Here, I turn a color density plot into a 3D density plot. <code><a href="reference/plot_gg.html">plot_gg()</a></code> detects that the user mapped the <code>fill</code> aesthetic to color and uses that information to project the figure into 3D.</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb34"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a><span class="do">## </span></span>
-<span id="cb34-2"><a href="#cb34-2" tabindex="-1"></a><span class="do">## Attaching package: 'ggplot2'</span></span>
-<span id="cb34-3"><a href="#cb34-3" tabindex="-1"></a></span>
-<span id="cb34-4"><a href="#cb34-4" tabindex="-1"></a><span class="do">## The following object is masked from 'package:rayrender':</span></span>
-<span id="cb34-5"><a href="#cb34-5" tabindex="-1"></a><span class="do">## </span></span>
-<span id="cb34-6"><a href="#cb34-6" tabindex="-1"></a><span class="do">##     arrow</span></span></code></pre></div>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a><span class="do">## </span></span>
+<span id="cb31-2"><a href="#cb31-2" tabindex="-1"></a><span class="do">## Attaching package: 'ggplot2'</span></span>
+<span id="cb31-3"><a href="#cb31-3" tabindex="-1"></a></span>
+<span id="cb31-4"><a href="#cb31-4" tabindex="-1"></a><span class="do">## The following object is masked from 'package:rayrender':</span></span>
+<span id="cb31-5"><a href="#cb31-5" tabindex="-1"></a><span class="do">## </span></span>
+<span id="cb31-6"><a href="#cb31-6" tabindex="-1"></a><span class="do">##     arrow</span></span></code></pre></div>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ggdiamonds</span> <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">diamonds</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">depth</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_density_2d.html" class="external-link">stat_density_2d</a></span><span class="op">(</span></span>
 <span>        <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes_eval.html" class="external-link">after_stat</a></span><span class="op">(</span><span class="va">nlevel</span><span class="op">)</span>, color <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes_eval.html" class="external-link">after_stat</a></span><span class="op">(</span><span class="va">nlevel</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -825,7 +998,7 @@
 <span>    raytrace <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>    preview <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Plot in 3D</span></span>
 <span><span class="fu"><a href="reference/plot_gg.html">plot_gg</a></span><span class="op">(</span></span>
 <span>    <span class="va">ggdiamonds</span>,</span>
@@ -836,15 +1009,15 @@
 <span>    zoom <span class="op">=</span> <span class="fl">0.7</span>,</span>
 <span>    theta <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>    phi <span class="op">=</span> <span class="fl">30</span>,</span>
-<span>    windowsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">800</span>, <span class="fl">800</span><span class="op">)</span></span>
+<span>    window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">800</span>, <span class="fl">800</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Sys.sleep.html" class="external-link">Sys.sleep</a></span><span class="op">(</span><span class="fl">0.2</span><span class="op">)</span></span>
 <span><span class="va">gg2</span> <span class="op">=</span> <span class="fu"><a href="reference/render_snapshot.html">render_snapshot</a></span><span class="op">(</span>clear <span class="op">=</span> <span class="cn">TRUE</span>, plot <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">rayimage</span><span class="fu">::</span><span class="fu"><a href="https://www.rayimage.dev/reference/plot_image_grid.html" class="external-link">plot_image_grid</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">gg1</span>, <span class="va">gg2</span><span class="op">)</span>, dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README_ggplots_plot-1.png"><!-- --></p>
 <p>Rayshader will automatically ignore lines and other elements that should not be mapped to 3D. Here’s a contour plot of the <code>volcano</code> dataset.</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/hadley/reshape" class="external-link">reshape2</a></span><span class="op">)</span></span>
 <span><span class="co">#Contours and other lines will automatically be ignored. Here is the volcano dataset:</span></span>
 <span></span>
@@ -866,9 +1039,7 @@
 <span>    raytrace <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>    preview <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb39"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" tabindex="-1"></a><span class="do">## Warning: Removed 1861 rows containing missing values or values outside the scale range</span></span>
-<span id="cb39-2"><a href="#cb39-2" tabindex="-1"></a><span class="do">## (`geom_contour()`).</span></span></code></pre></div>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Plot in 3D</span></span>
 <span><span class="fu"><a href="reference/plot_gg.html">plot_gg</a></span><span class="op">(</span></span>
 <span>    <span class="va">ggvolcano</span>,</span>
@@ -877,53 +1048,50 @@
 <span>    width <span class="op">=</span> <span class="fl">7</span>,</span>
 <span>    height <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>    scale <span class="op">=</span> <span class="fl">300</span>,</span>
-<span>    windowsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>, <span class="fl">866</span><span class="op">)</span>,</span>
+<span>    window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>, <span class="fl">866</span><span class="op">)</span>,</span>
 <span>    zoom <span class="op">=</span> <span class="fl">0.6</span>,</span>
 <span>    phi <span class="op">=</span> <span class="fl">30</span>,</span>
 <span>    theta <span class="op">=</span> <span class="fl">30</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb41"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" tabindex="-1"></a><span class="do">## Warning: Removed 1861 rows containing missing values or values outside the scale range</span></span>
-<span id="cb41-2"><a href="#cb41-2" tabindex="-1"></a><span class="do">## (`geom_contour()`).</span></span></code></pre></div>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Sys.sleep.html" class="external-link">Sys.sleep</a></span><span class="op">(</span><span class="fl">0.2</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Sys.sleep.html" class="external-link">Sys.sleep</a></span><span class="op">(</span><span class="fl">0.2</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">gg4</span> <span class="op">=</span> <span class="fu"><a href="reference/render_snapshot.html">render_snapshot</a></span><span class="op">(</span>clear <span class="op">=</span> <span class="cn">TRUE</span>, plot <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">rayimage</span><span class="fu">::</span><span class="fu"><a href="https://www.rayimage.dev/reference/plot_image_grid.html" class="external-link">plot_image_grid</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">gg3</span>, <span class="va">gg4</span><span class="op">)</span>, dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README_ggplots_plot_2-1.png"><!-- --></p>
 <p>Rayshader also detects when the user passes the <code>color</code> aesthetic, and maps those values to 3D. If both <code>color</code> and <code>fill</code> are passed, however, rayshader will default to <code>fill</code>.</p>
-<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mtplot</span> <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">mpg</span>, y <span class="op">=</span> <span class="va">disp</span>, color <span class="op">=</span> <span class="va">cyl</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_colour_continuous.html" class="external-link">scale_color_continuous</a></span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">8</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Return a preview snapshot</span></span>
 <span><span class="va">gg5</span> <span class="op">=</span> <span class="fu"><a href="reference/plot_gg.html">plot_gg</a></span><span class="op">(</span><span class="va">mtplot</span>, width <span class="op">=</span> <span class="fl">3.5</span>, raytrace <span class="op">=</span> <span class="cn">FALSE</span>, preview <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Plot in 3D</span></span>
 <span><span class="fu"><a href="reference/plot_gg.html">plot_gg</a></span><span class="op">(</span></span>
 <span>    <span class="va">mtplot</span>,</span>
 <span>    width <span class="op">=</span> <span class="fl">3.5</span>,</span>
 <span>    multicore <span class="op">=</span> <span class="cn">TRUE</span>, </span>
-<span>    windowsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">800</span>, <span class="fl">800</span><span class="op">)</span>,</span>
+<span>    window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">800</span>, <span class="fl">800</span><span class="op">)</span>,</span>
 <span>    zoom <span class="op">=</span> <span class="fl">0.85</span>,</span>
 <span>    phi <span class="op">=</span> <span class="fl">35</span>, </span>
 <span>    theta <span class="op">=</span> <span class="fl">30</span>,</span>
-<span>    sunangle <span class="op">=</span> <span class="fl">225</span></span>
+<span>    sun_angle <span class="op">=</span> <span class="fl">225</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Sys.sleep.html" class="external-link">Sys.sleep</a></span><span class="op">(</span><span class="fl">0.2</span><span class="op">)</span></span>
 <span><span class="va">gg6</span> <span class="op">=</span> <span class="fu"><a href="reference/render_snapshot.html">render_snapshot</a></span><span class="op">(</span>clear <span class="op">=</span> <span class="cn">TRUE</span>, plot <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">rayimage</span><span class="fu">::</span><span class="fu"><a href="https://www.rayimage.dev/reference/plot_image_grid.html" class="external-link">plot_image_grid</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">gg5</span>, <span class="va">gg6</span><span class="op">)</span>, dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README_ggplots_plot_3-1.png"><!-- --></p>
 <p>Utilize combinations of line color and fill to create different effects. Here is a terraced hexbin plot, created by mapping the line colors of the hexagons to black.</p>
-<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">a</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20000</span>, <span class="fl">10</span>, <span class="fl">1.9</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20000</span>, <span class="fl">10</span>, <span class="fl">1.2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">b</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20000</span>, <span class="fl">14.5</span>, <span class="fl">1.9</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20000</span>, <span class="fl">14.5</span>, <span class="fl">1.9</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">c</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20000</span>, <span class="fl">9.5</span>, <span class="fl">1.9</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20000</span>, <span class="fl">15.5</span>, <span class="fl">1.9</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">data</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span>, <span class="va">c</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co">#Lines</span></span>
+<span><span class="co">#Lines </span></span>
 <span><span class="va">pp</span> <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, fill <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes_eval.html" class="external-link">after_stat</a></span><span class="op">(</span><span class="va">count</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_hex.html" class="external-link">geom_hex</a></span><span class="op">(</span>bins <span class="op">=</span> <span class="fl">20</span>, linewidth <span class="op">=</span> <span class="fl">0.5</span>, color <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_viridis.html" class="external-link">scale_fill_viridis_c</a></span><span class="op">(</span>option <span class="op">=</span> <span class="st">"C"</span><span class="op">)</span> <span class="op">+</span>  </span>
@@ -937,41 +1105,41 @@
 <span>    raytrace <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>    preview <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/plot_gg.html">plot_gg</a></span><span class="op">(</span></span>
-<span>    <span class="va">pp</span>,  </span>
+<span>    <span class="va">pp</span>,   </span>
 <span>    width <span class="op">=</span> <span class="fl">5</span>, </span>
 <span>    height <span class="op">=</span> <span class="fl">4</span>, </span>
 <span>    scale <span class="op">=</span> <span class="fl">300</span>, </span>
 <span>    multicore <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>    windowsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span></span>
+<span>    window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">800</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/render_camera.html">render_camera</a></span><span class="op">(</span>fov <span class="op">=</span> <span class="fl">70</span>, zoom <span class="op">=</span> <span class="fl">0.5</span>, theta <span class="op">=</span> <span class="fl">130</span>, phi <span class="op">=</span> <span class="fl">35</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Sys.sleep.html" class="external-link">Sys.sleep</a></span><span class="op">(</span><span class="fl">0.2</span><span class="op">)</span></span>
 <span><span class="va">gg8</span> <span class="op">=</span> <span class="fu"><a href="reference/render_snapshot.html">render_snapshot</a></span><span class="op">(</span>clear <span class="op">=</span> <span class="cn">TRUE</span>, plot <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">rayimage</span><span class="fu">::</span><span class="fu"><a href="https://www.rayimage.dev/reference/plot_image_grid.html" class="external-link">plot_image_grid</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">gg7</span>, <span class="va">gg8</span><span class="op">)</span>, dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span> </span></code></pre></div>
 <p><img src="reference/figures/README_ggplots_plot_4-1.png"><!-- --></p>
 <p>You can also use the <code><a href="reference/render_depth.html">render_depth()</a></code> function to direct the viewer’s focus to a important areas in the figure.</p>
-<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/plot_gg.html">plot_gg</a></span><span class="op">(</span></span>
 <span>    <span class="va">pp</span>, </span>
-<span>    width <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>    width <span class="op">=</span> <span class="fl">5</span>, </span>
 <span>    height <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>    scale <span class="op">=</span> <span class="fl">300</span>,</span>
 <span>    multicore <span class="op">=</span> <span class="cn">TRUE</span>, offset_edges <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>    windowsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1200</span>, <span class="fl">960</span><span class="op">)</span>, </span>
+<span>    window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1200</span>, <span class="fl">960</span><span class="op">)</span>,</span>
 <span>    fov <span class="op">=</span> <span class="fl">70</span>, </span>
 <span>    zoom <span class="op">=</span> <span class="fl">0.4</span>, </span>
 <span>    theta <span class="op">=</span> <span class="fl">330</span>,</span>
 <span>    phi <span class="op">=</span> <span class="fl">40</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Sys.sleep.html" class="external-link">Sys.sleep</a></span><span class="op">(</span><span class="fl">0.2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/render_depth.html">render_depth</a></span><span class="op">(</span>focallength <span class="op">=</span> <span class="fl">600</span>, focus <span class="op">=</span> <span class="fl">1700</span>, clear <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="reference/render_depth.html">render_depth</a></span><span class="op">(</span>focal_length <span class="op">=</span> <span class="fl">600</span>, focus <span class="op">=</span> <span class="fl">1700</span>, clear <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README_ggplots_5-1.png"><!-- --></p>
 <p>Finally, you can increase the allowable error in triangulating the model to vastly reduce the size. Here, we reduce the model to 1/100th of it’s raw (un-triangulated) size, while maintaining model quality. This can improve the performance when rendering 3D ggplots with <code><a href="reference/render_highquality.html">render_highquality()</a></code>, as well as improve performance on slower computers. This triangulation is powered by the {terrainmeshr} package.</p>
 <p>Here, we make a 3D ggplot out of glass, using a triangulated model and <code><a href="reference/render_highquality.html">render_highquality()</a></code>.</p>
-<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tempfilehdr</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".hdr"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/download.file.html" class="external-link">download.file</a></span><span class="op">(</span><span class="st">"https://www.tylermw.com/data/venice_sunset_2k.hdr"</span>, <span class="va">tempfilehdr</span><span class="op">)</span></span>
 <span></span>
@@ -982,7 +1150,7 @@
 <span>    height <span class="op">=</span> <span class="fl">4</span>, </span>
 <span>    scale <span class="op">=</span> <span class="fl">300</span>,</span>
 <span>    raytrace <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>    windowsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1200</span>, <span class="fl">960</span><span class="op">)</span>,</span>
+<span>    window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1200</span>, <span class="fl">960</span><span class="op">)</span>,</span>
 <span>    fov <span class="op">=</span> <span class="fl">129</span>,</span>
 <span>    zoom <span class="op">=</span> <span class="fl">0.21</span>,</span>
 <span>    theta <span class="op">=</span> <span class="op">-</span><span class="fl">25</span>,</span>

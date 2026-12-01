@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -90,7 +90,7 @@
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>Get Position from Lat/Long and heightmap/extent</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/R/transform_into_heightmap_coords.R" class="external-link"><code>R/transform_into_heightmap_coords.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/transform_into_heightmap_coords.R" class="external-link"><code>R/transform_into_heightmap_coords.R</code></a></small>
     <div class="hidden name"><code>transform_into_heightmap_coords.Rd</code></div>
     </div>
 
@@ -108,10 +108,29 @@
 <span>  offset <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  zscale <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  use_altitude <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  filter_bounds <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  filter_bounds <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  crs <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  panel <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  transform_scene <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  caller <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  missing_height_group <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  curve <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
+    <div id="arguments">
+    <h2>Arguments</h2>
+
+
+<dl><dt id="arg-missing-height-group">missing_height_group<a class="anchor" aria-label="anchor" href="#arg-missing-height-group"></a></dt>
+<dd><p>Default <code>NULL</code>. Optional grouping vector used to
+replace missing heights with the minimum height from the same path.</p></dd>
+
+
+<dt id="arg-curve">curve<a class="anchor" aria-label="anchor" href="#arg-curve"></a></dt>
+<dd><p>Default <code>TRUE</code>. Apply scene curvature to output elevations.</p></dd>
+
+</dl></div>
     <div id="value">
     <h2>Value</h2>
     <p>x/y/z</p>

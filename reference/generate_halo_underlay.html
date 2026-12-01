@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -90,7 +90,7 @@
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>Add buffer underlay</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/R/utils.R" class="external-link"><code>R/utils.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/utils.R" class="external-link"><code>R/utils.R</code></a></small>
     <div class="hidden name"><code>generate_halo_underlay.Rd</code></div>
     </div>
 
@@ -106,10 +106,55 @@
 <span>  <span class="va">halo_color</span>,</span>
 <span>  <span class="va">halo_alpha</span>,</span>
 <span>  <span class="va">halo_blur</span>,</span>
-<span>  <span class="va">halo_edge_softness</span></span>
+<span>  <span class="va">halo_edge_softness</span>,</span>
+<span>  halo_gap_fill <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  halo_gap_fill_alpha_threshold <span class="op">=</span> <span class="fl">0.25</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
+    <div id="arguments">
+    <h2>Arguments</h2>
+
+
+<dl><dt id="arg-overlay">overlay<a class="anchor" aria-label="anchor" href="#arg-overlay"></a></dt>
+<dd><p>RGBA overlay image.</p></dd>
+
+
+<dt id="arg-halo-expand">halo_expand<a class="anchor" aria-label="anchor" href="#arg-halo-expand"></a></dt>
+<dd><p>Number of pixels to expand the halo.</p></dd>
+
+
+<dt id="arg-halo-offset">halo_offset<a class="anchor" aria-label="anchor" href="#arg-halo-offset"></a></dt>
+<dd><p>Halo offset, retained for compatibility with callers that
+draw the offset into <code>overlay</code> before calling this helper.</p></dd>
+
+
+<dt id="arg-halo-color">halo_color<a class="anchor" aria-label="anchor" href="#arg-halo-color"></a></dt>
+<dd><p>Halo color.</p></dd>
+
+
+<dt id="arg-halo-alpha">halo_alpha<a class="anchor" aria-label="anchor" href="#arg-halo-alpha"></a></dt>
+<dd><p>Halo alpha multiplier.</p></dd>
+
+
+<dt id="arg-halo-blur">halo_blur<a class="anchor" aria-label="anchor" href="#arg-halo-blur"></a></dt>
+<dd><p>Gaussian blur standard deviation applied to the halo alpha.</p></dd>
+
+
+<dt id="arg-halo-edge-softness">halo_edge_softness<a class="anchor" aria-label="anchor" href="#arg-halo-edge-softness"></a></dt>
+<dd><p>Width of the softened halo edge transition, in pixels.</p></dd>
+
+
+<dt id="arg-halo-gap-fill">halo_gap_fill<a class="anchor" aria-label="anchor" href="#arg-halo-gap-fill"></a></dt>
+<dd><p>Default <code>2</code>. Maximum alpha gap width, in pixels, to
+bridge in the halo outline.</p></dd>
+
+
+<dt id="arg-halo-gap-fill-alpha-threshold">halo_gap_fill_alpha_threshold<a class="anchor" aria-label="anchor" href="#arg-halo-gap-fill-alpha-threshold"></a></dt>
+<dd><p>Default <code>0.25</code>. Alpha threshold used to
+protect enclosed interior halo gaps from <code>halo_gap_fill</code>.</p></dd>
+
+</dl></div>
     <div id="value">
     <h2>Value</h2>
     <p>rayimg</p>

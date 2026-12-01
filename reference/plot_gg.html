@@ -25,7 +25,7 @@ into 3D.'><meta property="og:image" content="https://www.rayshader.com/reference
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -98,7 +98,7 @@ into 3D.'><meta property="og:image" content="https://www.rayshader.com/reference
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>Transform ggplot2 objects into 3D</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/R/plot_gg.R" class="external-link"><code>R/plot_gg.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/plot_gg.R" class="external-link"><code>R/plot_gg.R</code></a></small>
     <div class="hidden name"><code>plot_gg.Rd</code></div>
     </div>
 
@@ -116,30 +116,34 @@ into 3D.</p>
 
     <div id="ref-usage">
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">plot_gg</span><span class="op">(</span></span>
-<span>  <span class="va">ggobj</span>,</span>
-<span>  ggobj_height <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">gg_obj</span>,</span>
+<span>  gg_obj_height <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  width <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  height <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  height_aes <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  invert <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  shadow_intensity <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  units <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"in"</span>, <span class="st">"cm"</span>, <span class="st">"mm"</span><span class="op">)</span>,</span>
-<span>  scale <span class="op">=</span> <span class="fl">150</span>,</span>
-<span>  pointcontract <span class="op">=</span> <span class="fl">0.7</span>,</span>
+<span>  scale <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  zscale <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  vertical_exaggeration <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  point_contract <span class="op">=</span> <span class="fl">0.7</span>,</span>
 <span>  offset_edges <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  flat_substrate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  flat_plot_render <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  flat_distance <span class="op">=</span> <span class="st">"auto"</span>,</span>
 <span>  flat_transparent_bg <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  flat_direction <span class="op">=</span> <span class="st">"-z"</span>,</span>
 <span>  shadow <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  shadowdepth <span class="op">=</span> <span class="st">"auto"</span>,</span>
-<span>  shadowcolor <span class="op">=</span> <span class="st">"auto"</span>,</span>
+<span>  shadow_depth <span class="op">=</span> <span class="st">"auto"</span>,</span>
+<span>  shadow_color <span class="op">=</span> <span class="st">"auto"</span>,</span>
 <span>  shadow_darkness <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  background <span class="op">=</span> <span class="st">"white"</span>,</span>
 <span>  preview <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  raytrace <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  sunangle <span class="op">=</span> <span class="fl">315</span>,</span>
-<span>  anglebreaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">40</span>, <span class="fl">0.1</span><span class="op">)</span>,</span>
+<span>  radiance_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  sun_angle <span class="op">=</span> <span class="fl">315</span>,</span>
+<span>  angle_breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">40</span>, <span class="fl">0.1</span><span class="op">)</span>,</span>
 <span>  multicore <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  lambert <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  triangulate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -148,12 +152,15 @@ into 3D.</p>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  emboss_text <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  emboss_grid <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  guide_bar_bleed_px <span class="op">=</span> <span class="fl">3L</span>,</span>
+<span>  guide_bar_bleed_target <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"height"</span>, <span class="st">"texture"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
 <span>  reduce_size <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  save_height_matrix <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  save_shadow_matrix <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  saved_shadow_matrix <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  monitor_gamma <span class="op">=</span> <span class="fl">1.8</span>,</span>
 <span>  plot <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  flat_legend <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -162,13 +169,16 @@ into 3D.</p>
     <h2>Arguments</h2>
 
 
-<dl><dt id="arg-ggobj">ggobj<a class="anchor" aria-label="anchor" href="#arg-ggobj"></a></dt>
+<dl><dt id="arg-gg-obj">gg_obj<a class="anchor" aria-label="anchor" href="#arg-gg-obj"></a></dt>
 <dd><p>ggplot object to projected into 3D.</p></dd>
 
 
-<dt id="arg-ggobj-height">ggobj_height<a class="anchor" aria-label="anchor" href="#arg-ggobj-height"></a></dt>
+<dt id="arg-gg-obj-height">gg_obj_height<a class="anchor" aria-label="anchor" href="#arg-gg-obj-height"></a></dt>
 <dd><p>Default <code>NULL</code>. A ggplot object that can be used to specify the 3D extrusion separately from the
-<code>ggobj</code>.</p></dd>
+<code>gg_obj</code>. If this plot includes a <code>tidyterra::geom_spatraster()</code> height layer,
+rayshader preserves the mapped raster data scale when building the height map
+and uses the final rendered scene spacing as the default <code>zscale</code> unless
+<code>zscale</code> is supplied.</p></dd>
 
 
 <dt id="arg-width">width<a class="anchor" aria-label="anchor" href="#arg-width"></a></dt>
@@ -190,7 +200,10 @@ Automatically detected. If both <code>fill</code> and <code>color</code> aesthet
 
 
 <dt id="arg-shadow-intensity">shadow_intensity<a class="anchor" aria-label="anchor" href="#arg-shadow-intensity"></a></dt>
-<dd><p>Default <code>0.5</code>. The intensity of the calculated shadows.</p></dd>
+<dd><p>Default <code>0.5</code>. The intensity of the calculated shadows.
+When <code>raytrace = "radiance"</code>, this uses the same scale as the default raytraced
+shadowing: <code>1</code> means no additional shading effect, and lower values increase the
+strength of the radiance overlay.</p></dd>
 
 
 <dt id="arg-units">units<a class="anchor" aria-label="anchor" href="#arg-units"></a></dt>
@@ -198,11 +211,25 @@ Automatically detected. If both <code>fill</code> and <code>color</code> aesthet
 
 
 <dt id="arg-scale">scale<a class="anchor" aria-label="anchor" href="#arg-scale"></a></dt>
-<dd><p>Default <code>150</code>. Multiplier for vertical scaling: a higher number increases the height
-of the 3D transformation.</p></dd>
+<dd><p>Deprecated. Use <code>vertical_exaggeration</code> instead.</p></dd>
 
 
-<dt id="arg-pointcontract">pointcontract<a class="anchor" aria-label="anchor" href="#arg-pointcontract"></a></dt>
+<dt id="arg-zscale">zscale<a class="anchor" aria-label="anchor" href="#arg-zscale"></a></dt>
+<dd><p>Default <code>NULL</code>. The ratio between the x/y spacing and the z axis
+for the height surface. If omitted and <code>gg_obj_height</code> includes a spatial raster
+height layer, rayshader derives <code>zscale</code> from the final rendered ggplot scene
+extent and output matrix spacing, which accounts for ggplot rasterization and
+reprojection. Otherwise, the base <code>zscale</code> defaults to <code>1</code>.</p></dd>
+
+
+<dt id="arg-vertical-exaggeration">vertical_exaggeration<a class="anchor" aria-label="anchor" href="#arg-vertical-exaggeration"></a></dt>
+<dd><p>Default <code>NULL</code>. One-off multiplier applied to the
+effective relief after resolving <code>zscale</code>. When omitted, rayshader uses <code>1</code>
+for spatial raster height sources and <code>150</code> for non-raster ggplot height
+mappings, which preserves the legacy <code>plot_gg()</code> default appearance.</p></dd>
+
+
+<dt id="arg-point-contract">point_contract<a class="anchor" aria-label="anchor" href="#arg-point-contract"></a></dt>
 <dd><p>Default <code>0.7</code>. This multiplies the size of the points and shrinks
 them around their center in the 3D surface mapping. Decrease this to reduce color bleed on edges, and set to
 <code>1</code> to turn off entirely. Note: If <code>size</code> is passed as an aesthetic to the same geom
@@ -216,6 +243,10 @@ variable is ignored when performing the 3D projection).</p></dd>
 <dd><p>Default <code>FALSE</code>. If <code>TRUE</code>, inserts a small amount of space between polygons for "geom_sf", "geom_tile", "geom_hex", and "geom_polygon" layers.
 If you pass in a number, the space between polygons will be a line of that width. You can also specify a number to control the thickness of the offset.
 Note: this feature may end up removing thin polygons from the plot entirely–use with care.</p></dd>
+
+
+<dt id="arg-flat-substrate">flat_substrate<a class="anchor" aria-label="anchor" href="#arg-flat-substrate"></a></dt>
+<dd><p>Default <code>FALSE</code>. If <code>TRUE</code>, render the captured ggplot texture on flat solid plot panels instead of using the panel aesthetics as the surface height. Guides and legends retain their rendered height mapping unless <code>flat_legend = TRUE</code>, and the resulting scene can be used as a base for later <code>render_*()</code> calls.</p></dd>
 
 
 <dt id="arg-flat-plot-render">flat_plot_render<a class="anchor" aria-label="anchor" href="#arg-flat-plot-render"></a></dt>
@@ -239,21 +270,26 @@ Other options <code>c("z", "x", "-x", "y", "-y")</code>.</p></dd>
 <dd><p>Default <code>TRUE</code>. If <code>FALSE</code>, no shadow is rendered.</p></dd>
 
 
-<dt id="arg-shadowdepth">shadowdepth<a class="anchor" aria-label="anchor" href="#arg-shadowdepth"></a></dt>
-<dd><p>Default <code>auto</code>, which sets it to <code>soliddepth - soliddepth/10</code>. Depth of the shadow layer.</p></dd>
+<dt id="arg-shadow-depth">shadow_depth<a class="anchor" aria-label="anchor" href="#arg-shadow-depth"></a></dt>
+<dd><p>Default <code>auto</code>, which sets it to <code>solid_depth - solid_depth/10</code>. Depth of the shadow layer.</p></dd>
 
 
-<dt id="arg-shadowcolor">shadowcolor<a class="anchor" aria-label="anchor" href="#arg-shadowcolor"></a></dt>
-<dd><p>Default <code>auto</code>. Color of the shadow, automatically computed as <code>shadow_darkness</code>
-the luminance of the <code>background</code> color in the CIELab colorspace if not specified.</p></dd>
+<dt id="arg-shadow-color">shadow_color<a class="anchor" aria-label="anchor" href="#arg-shadow-color"></a></dt>
+<dd><p>Default <code>"auto"</code>. Color of the shadow. Automatically darkens
+the <code>background</code> color by scaling its CIELuv lightness and chroma together by
+<code>shadow_darkness</code>, preserving the background hue.</p></dd>
 
 
 <dt id="arg-shadow-darkness">shadow_darkness<a class="anchor" aria-label="anchor" href="#arg-shadow-darkness"></a></dt>
-<dd><p>Default <code>0.5</code>. Darkness of the shadow, if <code>shadowcolor = "auto"</code>.</p></dd>
+<dd><p>Default <code>0.5</code>. Lightness multiplier for the shadow when
+<code>shadow_color = "auto"</code>. Values between <code>0</code> and <code>1</code> darken the background color;
+<code>0</code> gives a black shadow and <code>1</code> matches the background.</p></dd>
 
 
 <dt id="arg-background">background<a class="anchor" aria-label="anchor" href="#arg-background"></a></dt>
-<dd><p>Default <code>"white"</code>. Background color.</p></dd>
+<dd><p>Default <code>"white"</code>. Background color for the 3D scene.
+This is independent of the ggplot <code>plot.background</code> fill used for the
+captured texture.</p></dd>
 
 
 <dt id="arg-preview">preview<a class="anchor" aria-label="anchor" href="#arg-preview"></a></dt>
@@ -261,14 +297,23 @@ the luminance of the <code>background</code> color in the CIELab colorspace if n
 
 
 <dt id="arg-raytrace">raytrace<a class="anchor" aria-label="anchor" href="#arg-raytrace"></a></dt>
-<dd><p>Default <code>FALSE</code>. Whether to add a raytraced layer.</p></dd>
+<dd><p>Default <code>TRUE</code>. Controls the additional shading applied to the
+ggplot texture. Use <code>TRUE</code>/<code>"raytrace"</code> for <code><a href="ray_shade.html">ray_shade()</a></code>, <code>FALSE</code>/<code>"none"</code>
+for no extra shading, or <code>"radiance"</code> for <code><a href="radiance_shade.html">radiance_shade()</a></code>.</p></dd>
 
 
-<dt id="arg-sunangle">sunangle<a class="anchor" aria-label="anchor" href="#arg-sunangle"></a></dt>
+<dt id="arg-radiance-args">radiance_args<a class="anchor" aria-label="anchor" href="#arg-radiance-args"></a></dt>
+<dd><p>Default <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>. Additional arguments passed to
+<code><a href="radiance_shade.html">radiance_shade()</a></code> when <code>raytrace = "radiance"</code>. By default,
+<code>light_direction</code> is derived from <code>sun_angle</code> and <code>light_altitude</code> from the
+midpoint of <code>angle_breaks</code>.</p></dd>
+
+
+<dt id="arg-sun-angle">sun_angle<a class="anchor" aria-label="anchor" href="#arg-sun-angle"></a></dt>
 <dd><p>Default <code>315</code> (NW). If raytracing, the angle (in degrees) around the matrix from which the light originates.</p></dd>
 
 
-<dt id="arg-anglebreaks">anglebreaks<a class="anchor" aria-label="anchor" href="#arg-anglebreaks"></a></dt>
+<dt id="arg-angle-breaks">angle_breaks<a class="anchor" aria-label="anchor" href="#arg-angle-breaks"></a></dt>
 <dd><p>Default <code>seq(30,40,0.1)</code>. The azimuth angle(s), in degrees, as measured from the horizon from which the light originates.</p></dd>
 
 
@@ -305,8 +350,9 @@ to save a smaller 3D OBJ file to disk with <code><a href="save_obj.html">save_ob
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
-<dd><p>Default <code>TRUE</code>, if <code><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive()</a></code>. Prints information about the mesh triangulation
-if <code>triangulate = TRUE</code>.</p></dd>
+<dd><p>Default <code>FALSE</code>. Prints the computed <code>zscale</code> and horizontal
+units. Also prints information about the mesh triangulation if
+<code>triangulate = TRUE</code>.</p></dd>
 
 
 <dt id="arg-emboss-text">emboss_text<a class="anchor" aria-label="anchor" href="#arg-emboss-text"></a></dt>
@@ -315,8 +361,18 @@ if <code>triangulate = TRUE</code>.</p></dd>
 
 <dt id="arg-emboss-grid">emboss_grid<a class="anchor" aria-label="anchor" href="#arg-emboss-grid"></a></dt>
 <dd><p>Default <code>0</code>, max <code>1</code>. Amount to emboss the grid lines, where <code>1</code> is the tallest feature in the scene.
-By default, the minor grid lines will be half the size of the major lines. Pass a length-2 vector to specify them seperately (second value
+By default, the minor grid lines will be half the size of the major lines. Pass a length-2 vector to specify them separately (second value
 is the minor grid height).</p></dd>
+
+
+<dt id="arg-guide-bar-bleed-px">guide_bar_bleed_px<a class="anchor" aria-label="anchor" href="#arg-guide-bar-bleed-px"></a></dt>
+<dd><p>Default <code>3L</code>. Number of rendered pixels to widen a continuous guide colorbar orthogonally without changing the guide layout. This ensures
+either the sidewalls of the colorbar are either solid or represent the color ramp.</p></dd>
+
+
+<dt id="arg-guide-bar-bleed-target">guide_bar_bleed_target<a class="anchor" aria-label="anchor" href="#arg-guide-bar-bleed-target"></a></dt>
+<dd><p>Default <code>"texture"</code>. Which rendered grob should receive the colorbar bleed. Use <code>"height"</code> to keep white side walls,
+<code>"texture"</code> to color the side walls with the gradient, or <code>"none"</code> to disable it (rayshader's old default).</p></dd>
 
 
 <dt id="arg-reduce-size">reduce_size<a class="anchor" aria-label="anchor" href="#arg-reduce-size"></a></dt>
@@ -329,11 +385,17 @@ default, this just decreases the size of height map, not the image. If you wish 
 
 
 <dt id="arg-save-shadow-matrix">save_shadow_matrix<a class="anchor" aria-label="anchor" href="#arg-save-shadow-matrix"></a></dt>
-<dd><p>Default <code>FALSE</code>. If <code>TRUE</code>, the function will return the shadow matrix for use in future updates via the <code>shadow_cache</code> argument passed to <code><a href="ray_shade.html">ray_shade()</a></code>.</p></dd>
+<dd><p>Default <code>FALSE</code>. If <code>TRUE</code>, the function will return
+the computed shading layer. For <code>raytrace = TRUE</code>, this is the shadow matrix
+from <code><a href="ray_shade.html">ray_shade()</a></code>. For <code>raytrace = "radiance"</code>, this is the RGBA radiance
+overlay from <code><a href="radiance_shade.html">radiance_shade()</a></code>.</p></dd>
 
 
 <dt id="arg-saved-shadow-matrix">saved_shadow_matrix<a class="anchor" aria-label="anchor" href="#arg-saved-shadow-matrix"></a></dt>
-<dd><p>Default <code>NULL</code>. A cached shadow matrix (saved by the a previous invocation of <code>plot_gg()</code> with <code>save_shadow_matrix = TRUE</code>) to use instead of raytracing a shadow map each time.</p></dd>
+<dd><p>Default <code>NULL</code>. A cached shading layer saved by a
+previous invocation of <code>plot_gg()</code> with <code>save_shadow_matrix = TRUE</code>. For
+<code>raytrace = TRUE</code>, pass a shadow matrix from <code><a href="ray_shade.html">ray_shade()</a></code>. For
+<code>raytrace = "radiance"</code>, pass an RGBA radiance overlay.</p></dd>
 
 
 <dt id="arg-monitor-gamma">monitor_gamma<a class="anchor" aria-label="anchor" href="#arg-monitor-gamma"></a></dt>
@@ -344,8 +406,14 @@ default, this just decreases the size of height map, not the image. If you wish 
 <dd><p>Default <code>TRUE</code>. Whether to plot the image when <code>preview = TRUE</code>, or just return the RGBA rayimg.</p></dd>
 
 
+<dt id="arg-flat-legend">flat_legend<a class="anchor" aria-label="anchor" href="#arg-flat-legend"></a></dt>
+<dd><p>Default <code>FALSE</code>. If <code>TRUE</code>, keep the ggplot legend visible but flat, without changing the data panel's relief.
+Use <code>solid_depth</code> in <code>...</code> to adjust the base independently, or <code>solid = FALSE</code> to omit it.</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional arguments to be passed to <code><a href="plot_3d.html">plot_3d()</a></code>.</p></dd>
+<dd><p>Additional arguments to be passed to <code><a href="plot_3d.html">plot_3d()</a></code>.
+Deprecated argument spellings are accepted with a warning and forwarded to their current names.</p></dd>
 
 </dl></div>
     <div id="value">
@@ -366,17 +434,14 @@ default, this just decreases the size of height map, not the image. If you wish 
 <span class="r-in"><span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="va">clarity</span><span class="op">~</span><span class="va">.</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_viridis.html" class="external-link">scale_fill_viridis_c</a></span><span class="op">(</span>option <span class="op">=</span> <span class="st">"A"</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_viridis.html" class="external-link">scale_color_viridis_c</a></span><span class="op">(</span>option <span class="op">=</span> <span class="st">"A"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="fu">plot_gg</span><span class="op">(</span><span class="va">ggdiamonds</span>,multicore <span class="op">=</span> <span class="cn">TRUE</span>,width<span class="op">=</span><span class="fl">5</span>,height<span class="op">=</span><span class="fl">5</span>,scale<span class="op">=</span><span class="fl">250</span>,windowsize<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>,<span class="fl">866</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span><span class="fu">plot_gg</span><span class="op">(</span><span class="va">ggdiamonds</span>,multicore <span class="op">=</span> <span class="cn">TRUE</span>,width<span class="op">=</span><span class="fl">5</span>,height<span class="op">=</span><span class="fl">5</span>,</span></span>
+<span class="r-in"><span>       vertical_exaggeration<span class="op">=</span><span class="fl">250</span>,window_size<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>,<span class="fl">866</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>       zoom <span class="op">=</span> <span class="fl">0.55</span>, phi <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="render_snapshot.html">render_snapshot</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="plot_gg-1.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span><span class="co">#Change the camera angle and take a snapshot:</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="render_camera.html">render_camera</a></span><span class="op">(</span>zoom<span class="op">=</span><span class="fl">0.5</span>,theta<span class="op">=</span><span class="op">-</span><span class="fl">30</span>,phi<span class="op">=</span><span class="fl">30</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="render_snapshot.html">render_snapshot</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="plot_gg-2.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#Contours and other lines will automatically be ignored. Here is the volcano dataset:</span></span></span>
@@ -393,17 +458,14 @@ default, this just decreases the size of height map, not the image. If you wish 
 <span class="r-in"><span><span class="va">ggvolcano</span></span></span>
 <span class="r-plt img"><img src="plot_gg-3.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span><span class="fu">plot_gg</span><span class="op">(</span><span class="va">ggvolcano</span>, multicore <span class="op">=</span> <span class="cn">TRUE</span>, raytrace <span class="op">=</span> <span class="cn">TRUE</span>, width <span class="op">=</span> <span class="fl">7</span>, height <span class="op">=</span> <span class="fl">4</span>,</span></span>
-<span class="r-in"><span>       scale <span class="op">=</span> <span class="fl">300</span>, windowsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>, <span class="fl">866</span><span class="op">)</span>, zoom <span class="op">=</span> <span class="fl">0.6</span>, phi <span class="op">=</span> <span class="fl">30</span>, theta <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="render_snapshot.html">render_snapshot</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-in"><span>       vertical_exaggeration <span class="op">=</span> <span class="fl">300</span>, window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>, <span class="fl">866</span><span class="op">)</span>, zoom <span class="op">=</span> <span class="fl">0.6</span>, phi <span class="op">=</span> <span class="fl">30</span>, theta <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 1861 rows containing missing values or values outside the scale range</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_contour()`).</span>
+<span class="r-in"><span><span class="fu"><a href="render_snapshot.html">render_snapshot</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_gg-4.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="co">#You can specify the color and height separately using the `ggobj_height()` argument.</span></span></span>
+<span class="r-in"><span><span class="co">#You can specify the color and height separately using the `gg_obj_height()` argument.</span></span></span>
 <span class="r-in"><span><span class="va">ggvolcano_surface</span> <span class="op">=</span> <span class="va">volcano</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span><span class="fu">reshape2</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/reshape2/man/melt.html" class="external-link">melt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span></span>
@@ -414,13 +476,12 @@ default, this just decreases the size of height map, not the image. If you wish 
 <span class="r-in"><span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu">plot_gg</span><span class="op">(</span><span class="va">ggvolcano_surface</span>, ggobj_height <span class="op">=</span> <span class="va">ggvolcano</span>,</span></span>
+<span class="r-in"><span><span class="fu">plot_gg</span><span class="op">(</span><span class="va">ggvolcano_surface</span>, gg_obj_height <span class="op">=</span> <span class="va">ggvolcano</span>,</span></span>
 <span class="r-in"><span>      multicore <span class="op">=</span> <span class="cn">TRUE</span>, raytrace <span class="op">=</span> <span class="cn">TRUE</span>, width <span class="op">=</span> <span class="fl">7</span>, height <span class="op">=</span> <span class="fl">4</span>,</span></span>
-<span class="r-in"><span>      scale <span class="op">=</span> <span class="fl">300</span>, windowsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>, <span class="fl">866</span><span class="op">)</span>, zoom <span class="op">=</span> <span class="fl">0.6</span>, phi <span class="op">=</span> <span class="fl">30</span>, theta <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="render_snapshot.html">render_snapshot</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-in"><span>      vertical_exaggeration <span class="op">=</span> <span class="fl">300</span>, window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>, <span class="fl">866</span><span class="op">)</span>, zoom <span class="op">=</span> <span class="fl">0.6</span>, phi <span class="op">=</span> <span class="fl">30</span>, theta <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 1861 rows containing missing values or values outside the scale range</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> (`geom_contour()`).</span>
+<span class="r-in"><span><span class="fu"><a href="render_snapshot.html">render_snapshot</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_gg-5.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span><span class="co">#Here, we will create a 3D plot of the mtcars dataset. This automatically detects</span></span></span>
 <span class="r-in"><span><span class="co">#that the user used the `color` aesthetic instead of the `fill`.</span></span></span>
@@ -429,16 +490,33 @@ default, this just decreases the size of height map, not the image. If you wish 
 <span class="r-in"><span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_colour_continuous.html" class="external-link">scale_color_continuous</a></span><span class="op">(</span>limits<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">8</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#Preview how the plot will look by setting `preview = TRUE`: We also adjust the angle of the light.</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="fu">plot_gg</span><span class="op">(</span><span class="va">mtplot</span>, width<span class="op">=</span><span class="fl">3.5</span>, sunangle<span class="op">=</span><span class="fl">225</span>, preview <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-in"><span><span class="fu">plot_gg</span><span class="op">(</span><span class="va">mtplot</span>, width<span class="op">=</span><span class="fl">3.5</span>, sun_angle<span class="op">=</span><span class="fl">225</span>, preview <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_gg-6.png" alt="" width="768" height="768"></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="fu">plot_gg</span><span class="op">(</span><span class="va">mtplot</span>, width<span class="op">=</span><span class="fl">3.5</span>, multicore <span class="op">=</span> <span class="cn">TRUE</span>, windowsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>,<span class="fl">866</span><span class="op">)</span>, sunangle<span class="op">=</span><span class="fl">225</span>,</span></span>
+<span class="r-in"><span><span class="fu">plot_gg</span><span class="op">(</span><span class="va">mtplot</span>, width<span class="op">=</span><span class="fl">3.5</span>, multicore <span class="op">=</span> <span class="cn">TRUE</span>, window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>,<span class="fl">866</span><span class="op">)</span>, sun_angle<span class="op">=</span><span class="fl">225</span>,</span></span>
 <span class="r-in"><span>       zoom <span class="op">=</span> <span class="fl">0.60</span>, phi <span class="op">=</span> <span class="fl">30</span>, theta <span class="op">=</span> <span class="fl">45</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="render_snapshot.html">render_snapshot</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="plot_gg-7.png" alt="" width="768" height="768"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">#Colorbar side-wall bleed control with a continuous guide:</span></span></span>
+<span class="r-in"><span><span class="va">bleedplot</span> <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">faithfuld</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">waiting</span>, <span class="va">eruptions</span>, fill <span class="op">=</span> <span class="va">density</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_tile.html" class="external-link">geom_raster</a></span><span class="op">(</span>interpolate <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_viridis.html" class="external-link">scale_fill_viridis_c</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">plot_gg</span><span class="op">(</span><span class="va">bleedplot</span>, width <span class="op">=</span> <span class="fl">5</span>, height <span class="op">=</span> <span class="fl">4</span>, vertical_exaggeration <span class="op">=</span> <span class="fl">220</span>,</span></span>
+<span class="r-in"><span>       window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>,<span class="fl">866</span><span class="op">)</span>, theta <span class="op">=</span> <span class="op">-</span><span class="fl">20</span>, phi <span class="op">=</span> <span class="fl">35</span>, zoom <span class="op">=</span> <span class="fl">0.60</span>,</span></span>
+<span class="r-in"><span>       guide_bar_bleed_target <span class="op">=</span> <span class="st">"height"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="render_snapshot.html">render_snapshot</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot_gg-8.png" alt="" width="768" height="768"></span>
+<span class="r-in"><span><span class="fu">plot_gg</span><span class="op">(</span><span class="va">bleedplot</span>, width <span class="op">=</span> <span class="fl">5</span>, height <span class="op">=</span> <span class="fl">4</span>, vertical_exaggeration <span class="op">=</span> <span class="fl">220</span>,</span></span>
+<span class="r-in"><span>       window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>,<span class="fl">866</span><span class="op">)</span>, theta <span class="op">=</span> <span class="op">-</span><span class="fl">20</span>, phi <span class="op">=</span> <span class="fl">35</span>, zoom <span class="op">=</span> <span class="fl">0.60</span>,</span></span>
+<span class="r-in"><span>       guide_bar_bleed_target <span class="op">=</span> <span class="st">"texture"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="render_snapshot.html">render_snapshot</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot_gg-9.png" alt="" width="768" height="768"></span>
+<span class="r-in"><span><span class="fu">plot_gg</span><span class="op">(</span><span class="va">mtplot</span>, width<span class="op">=</span><span class="fl">3.5</span>, multicore <span class="op">=</span> <span class="cn">TRUE</span>, window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>,<span class="fl">866</span><span class="op">)</span>, sun_angle<span class="op">=</span><span class="fl">225</span>,</span></span>
+<span class="r-in"><span>       zoom <span class="op">=</span> <span class="fl">0.60</span>, phi <span class="op">=</span> <span class="fl">30</span>, theta <span class="op">=</span> <span class="fl">45</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="render_zaxis.html">render_zaxis</a></span><span class="op">(</span>location <span class="op">=</span> <span class="st">"panel_bottomleft"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="render_snapshot.html">render_snapshot</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot_gg-10.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span><span class="co">#Now let's plot a density plot in 3D.</span></span></span>
 <span class="r-in"><span><span class="va">mtplot_density</span> <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_density_2d.html" class="external-link">stat_density_2d</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x<span class="op">=</span><span class="va">mpg</span>,y<span class="op">=</span><span class="va">disp</span>, fill<span class="op">=</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes_eval.html" class="external-link">after_stat</a></span><span class="op">(</span><span class="op">!</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/parse.html" class="external-link">str2lang</a></span><span class="op">(</span><span class="st">"density"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span></span>
@@ -447,50 +525,38 @@ default, this just decreases the size of height map, not the image. If you wish 
 <span class="r-in"><span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span>expand<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">0</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_gradient.html" class="external-link">scale_fill_gradient</a></span><span class="op">(</span>low<span class="op">=</span><span class="st">"pink"</span>, high<span class="op">=</span><span class="st">"red"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">mtplot_density</span></span></span>
-<span class="r-plt img"><img src="plot_gg-8.png" alt="" width="768" height="768"></span>
+<span class="r-plt img"><img src="plot_gg-11.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span><span class="fu">plot_gg</span><span class="op">(</span><span class="va">mtplot_density</span>, width <span class="op">=</span> <span class="fl">4</span>,zoom <span class="op">=</span> <span class="fl">0.60</span>, theta <span class="op">=</span> <span class="op">-</span><span class="fl">45</span>, phi <span class="op">=</span> <span class="fl">30</span>,</span></span>
-<span class="r-in"><span>       windowsize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>,<span class="fl">866</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>       window_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>,<span class="fl">866</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="render_snapshot.html">render_snapshot</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-plt img"><img src="plot_gg-9.png" alt="" width="768" height="768"></span>
+<span class="r-plt img"><img src="plot_gg-12.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span><span class="co">#This also works facetted.</span></span></span>
 <span class="r-in"><span><span class="va">mtplot_density_facet</span> <span class="op">=</span> <span class="va">mtplot_density</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">cyl</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#Preview this plot in 2D:</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span><span class="fu">plot_gg</span><span class="op">(</span><span class="va">mtplot_density_facet</span>, preview <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-plt img"><img src="plot_gg-10.png" alt="" width="768" height="768"></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="fu">plot_gg</span><span class="op">(</span><span class="va">mtplot_density_facet</span>, windowsize<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>,<span class="fl">866</span><span class="op">)</span>,</span></span>
+<span class="r-plt img"><img src="plot_gg-13.png" alt="" width="768" height="768"></span>
+<span class="r-in"><span><span class="fu">plot_gg</span><span class="op">(</span><span class="va">mtplot_density_facet</span>, window_size<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>,<span class="fl">866</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>       zoom <span class="op">=</span> <span class="fl">0.55</span>, theta <span class="op">=</span> <span class="op">-</span><span class="fl">10</span>, phi <span class="op">=</span> <span class="fl">25</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="render_snapshot.html">render_snapshot</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-plt img"><img src="plot_gg-11.png" alt="" width="768" height="768"></span>
+<span class="r-plt img"><img src="plot_gg-14.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span><span class="co">#That is a little cramped. Specifying a larger width will improve the readability of this plot.</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span><span class="fu">plot_gg</span><span class="op">(</span><span class="va">mtplot_density_facet</span>, width <span class="op">=</span> <span class="fl">6</span>, preview <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-plt img"><img src="plot_gg-12.png" alt="" width="768" height="768"></span>
+<span class="r-plt img"><img src="plot_gg-15.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co">#That's better. Let's plot it in 3D, and increase the scale.</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="fu">plot_gg</span><span class="op">(</span><span class="va">mtplot_density_facet</span>, width <span class="op">=</span> <span class="fl">6</span>, windowsize<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>,<span class="fl">866</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>       zoom <span class="op">=</span> <span class="fl">0.55</span>, theta <span class="op">=</span> <span class="op">-</span><span class="fl">10</span>, phi <span class="op">=</span> <span class="fl">25</span>, scale<span class="op">=</span><span class="fl">300</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co">#That's better. Let's plot it in 3D, and increase the vertical exaggeration.</span></span></span>
+<span class="r-in"><span><span class="fu">plot_gg</span><span class="op">(</span><span class="va">mtplot_density_facet</span>, width <span class="op">=</span> <span class="fl">6</span>, window_size<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>,<span class="fl">866</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>       zoom <span class="op">=</span> <span class="fl">0.55</span>, theta <span class="op">=</span> <span class="op">-</span><span class="fl">10</span>, phi <span class="op">=</span> <span class="fl">25</span>, vertical_exaggeration<span class="op">=</span><span class="fl">300</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="render_snapshot.html">render_snapshot</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-plt img"><img src="plot_gg-13.png" alt="" width="768" height="768"></span>
+<span class="r-plt img"><img src="plot_gg-16.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#We can also render a flat version of the plot alongside (or above/below) the 3D version.</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="fu">plot_gg</span><span class="op">(</span><span class="va">mtplot_density_facet</span>, width <span class="op">=</span> <span class="fl">6</span>, windowsize<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>,<span class="fl">866</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>       zoom <span class="op">=</span> <span class="fl">0.65</span>, theta <span class="op">=</span> <span class="op">-</span><span class="fl">25</span>, phi <span class="op">=</span> <span class="fl">35</span>, scale<span class="op">=</span><span class="fl">300</span>, flat_plot_render<span class="op">=</span><span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span><span class="fu">plot_gg</span><span class="op">(</span><span class="va">mtplot_density_facet</span>, width <span class="op">=</span> <span class="fl">6</span>, window_size<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>,<span class="fl">866</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>       zoom <span class="op">=</span> <span class="fl">0.65</span>, theta <span class="op">=</span> <span class="op">-</span><span class="fl">25</span>, phi <span class="op">=</span> <span class="fl">35</span>, vertical_exaggeration<span class="op">=</span><span class="fl">300</span>, flat_plot_render<span class="op">=</span><span class="cn">TRUE</span>,</span></span>
 <span class="r-in"><span>       flat_direction <span class="op">=</span> <span class="st">"x"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="render_snapshot.html">render_snapshot</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-plt img"><img src="plot_gg-14.png" alt="" width="768" height="768"></span>
+<span class="r-plt img"><img src="plot_gg-17.png" alt="" width="768" height="768"></span>
 </code></pre></div>
     </div>
   </div>

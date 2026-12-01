@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -90,9 +90,158 @@
   <div class="col-md-9 contents">
     <div class="page-header">
       <h1 data-toc-skip>Changelog <small></small></h1>
-      <small>Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="1.0.1" id="rayshader-101">rayshader 1.0.1<a class="anchor" aria-label="anchor" href="#rayshader-101"></a></h2>
+<div class="section level3">
+<h3 id="new-features-1-0-1">New features<a class="anchor" aria-label="anchor" href="#new-features-1-0-1"></a></h3>
+<ul><li>
+<code>plot_gg(flat_legend = TRUE)</code> keeps the legend visible and flat while the data panel retains its relief. <a href="https://github.com/tylermorganwall/rayshader/pull/364" class="external-link">#364</a>
+</li>
+<li>
+<code><a href="../reference/generate_point_overlay.html">generate_point_overlay()</a></code> accepts a <code>fill</code> color for point symbols 21–25. <code>color</code> controls their outlines, and the fill defaults to transparent. <a href="https://github.com/tylermorganwall/rayshader/pull/362" class="external-link">#362</a>
+</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bugfixes-1-0-1">Bugfixes<a class="anchor" aria-label="anchor" href="#bugfixes-1-0-1"></a></h3>
+<ul><li>
+<code><a href="../reference/plot_3d.html">plot_3d()</a></code> and <code><a href="../reference/render_water.html">render_water()</a></code> keep polygon water from showing through the sides of a solid terrain base where the water meets the map edge.</li>
+<li>
+<code><a href="../reference/plot_3d.html">plot_3d()</a></code> skips isolated DEM samples and one-sample-wide lines surrounded by missing elevations. Only complete grid squares contribute terrain, base walls, and water. A DEM with no complete squares produces an empty scene.</li>
+<li>
+<code>plot_3d(soil = TRUE)</code> maps the soil texture correctly along base walls on heightmaps with missing elevations. <a href="https://github.com/tylermorganwall/rayshader/pull/365" class="external-link">#365</a>
+</li>
+<li>
+<code><a href="../reference/save_3dprint.html">save_3dprint()</a></code> includes the bottom of the terrain base when exporting a masked heightmap to STL. <a href="https://github.com/tylermorganwall/rayshader/pull/357" class="external-link">#357</a>
+</li>
+<li>
+<code><a href="../reference/save_obj.html">save_obj()</a></code> exports triangle faces from rgl surfaces that store vertices without a face index. <a href="https://github.com/tylermorganwall/rayshader/pull/363" class="external-link">#363</a>
+</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-1-0-1">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1-0-1"></a></h3>
+<ul><li>The Ubuntu installation guide lists the system packages needed to build from source on Ubuntu 24.04 and explains how to install a binary with r2u. <a href="https://github.com/tylermorganwall/rayshader/pull/359" class="external-link">#359</a>
+</li>
+<li>
+<code><a href="../reference/save_png.html">save_png()</a></code> help shows how to write a 16-bit TIFF directly from an in-memory hillshade with <code><a href="https://www.rayimage.dev/reference/ray_write_image.html" class="external-link">rayimage::ray_write_image()</a></code>. <a href="https://github.com/tylermorganwall/rayshader/pull/360" class="external-link">#360</a>
+</li>
+</ul></div>
+<div class="section level3">
+<h3 id="other-1-0-1">Other<a class="anchor" aria-label="anchor" href="#other-1-0-1"></a></h3>
+<ul><li>
+<code><a href="../reference/sphere_shade.html">sphere_shade()</a></code> uses less memory when making missing elevations transparent by transposing only the logical mask. <a href="https://github.com/tylermorganwall/rayshader/pull/361" class="external-link">#361</a>
+</li>
+<li>
+<code><a href="../reference/detect_water.html">detect_water()</a></code> avoids a redundant pass over the surface normals when identifying flat terrain. <a href="https://github.com/tylermorganwall/rayshader/pull/358" class="external-link">#358</a>
+</li>
+<li>GitHub branch builds provide source tarballs with SHA-256 checksums and the source commit. The latest successful <code>master</code> tarball is available from the <a href="https://github.com/tylermorganwall/rayshader/releases/tag/source-master" class="external-link">source-master release</a>. <a href="https://github.com/tylermorganwall/rayshader/pull/353" class="external-link">#353</a>
+</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="1.0.0" id="rayshader-100">rayshader 1.0.0<a class="anchor" aria-label="anchor" href="#rayshader-100"></a></h2>
+<div class="section level3">
+<h3 id="spatial-rasters-and-scene-coordinates-1-0-0">Spatial rasters and scene coordinates<a class="anchor" aria-label="anchor" href="#spatial-rasters-and-scene-coordinates-1-0-0"></a></h3>
+<ul><li>Build a terrain scene directly from a georeferenced elevation raster. <code>montereybay_spatial |&gt; sphere_shade() |&gt; plot_3d()</code> carries the elevation, extent, and coordinate reference system (CRS) through shading into the scene. Heightmaps can be matrices, terra or raster package objects, or raster filenames. Rayshader infers <code>zscale</code> from cell spacing, including the spacing in meters at the center of a longitude/latitude raster. Use <code>vertical_exaggeration</code> to scale relief independently. Matrix-based workflows and explicit spatial arguments are still supported. The default geographic aspect correction accounts for unequal east-west and north-south cell spacing.</li>
+<li>Add layers in their own coordinates. After <code><a href="../reference/plot_3d.html">plot_3d()</a></code>, a call such as <code>render_path(roads)</code> can use the scene’s cached terrain, extent, CRS, and vertical scale to transform the roads and place them on the surface. Spatial layers support filtering to the scene extent with <code>filter_to_extent</code>. <code><a href="../reference/get_scene_metadata.html">get_scene_metadata()</a></code> exposes the coordinate information for the active scene.</li>
+<li>Take a shaded map back into GIS with <code><a href="../reference/spatialize_image.html">spatialize_image()</a></code>. It returns a georeferenced <code><a href="https://rspatial.github.io/terra/reference/SpatRaster-class.html" class="external-link">terra::SpatRaster</a></code> with RGB bands and optional alpha and original elevation bands. <code><a href="../reference/generate_raster_overlay.html">generate_raster_overlay()</a></code> aligns a raster overlay to a map, and <code><a href="../reference/resize_spatial.html">resize_spatial()</a></code> changes raster resolution while preserving extent and CRS.</li>
+<li>The bundled <code>montereybay_spatial</code>, <code>volcano_spatial</code>, and <code>volcano_trails</code> provide elevations and trail geometry for spatial examples. The original <code>montereybay</code> elevation matrix remains available.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="integratingd-data-with-ggplot2-1-0-0">Integrating 3D data with ggplot2<a class="anchor" aria-label="anchor" href="#integratingd-data-with-ggplot2-1-0-0"></a></h3>
+<ul><li>
+<code><a href="../reference/plot_gg.html">plot_gg()</a></code> records how ggplot2 maps data into each panel. Points, paths, buildings, and extruded polygons can now share coordinates and heights with the original plot, including maps drawn with <code><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf()</a></code>. Use <code>flat_substrate = TRUE</code> for a flat base beneath the 3D geometry.</li>
+<li>
+<code><a href="../reference/render_polygons.html">render_polygons()</a></code> maps a height column through the plot’s height scale. A subset uses the same limits, transformation, binning, and inversion as the full data, including on flat plots with hidden legends. <code>color = "height"</code> also respects nonlinear scales. Supply <code>scale_data</code> for manual scaling or <code>top</code> and <code>bottom</code> for heights in scene units.</li>
+<li>
+<code><a href="../reference/render_zaxis.html">render_zaxis()</a></code> adds a vertical axis to terrain and ggplot scenes. Set breaks, labels, and a title in the units of the data being shown. Faceted ggplots retain panel-specific coordinate information for layers and cameras.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="lakes-shorelines-and-streams-1-0-0">Lakes, shorelines, and streams<a class="anchor" aria-label="anchor" href="#lakes-shorelines-and-streams-1-0-0"></a></h3>
+<ul><li>
+<code><a href="../reference/render_water.html">render_water()</a></code> and <code><a href="../reference/plot_3d.html">plot_3d()</a></code> now default to <code>water_render_method = "polygon"</code> for exact polygon footprints. Each part extends from the lowest terrain beneath it to a level surface, preserving islands, small inlets, and exposed walls. Choose <code>"optimized"</code> to fit a lake’s elevation by matching flooded terrain area to its mapped footprint, <code>"raster"</code> for a cell-based shoreline, or <code>"legacy"</code> for the earlier box/grid renderer. Code using the development version’s area-fitting <code>"polygon"</code> method should select <code>"optimized"</code>.</li>
+<li>
+<code><a href="../reference/render_streams.html">render_streams()</a></code> draws streams along the terrain with widths that can vary by feature. Set their units with <code>width_units</code>. <code>render_highquality(joined_stream_mesh = TRUE)</code> can join the stream geometry. For reflected sunlight on rippled water, use <code>water_material = "microfacet"</code> in <code><a href="../reference/render_highquality.html">render_highquality()</a></code>. The default material is <code>"glassy"</code>.</li>
+<li>
+<code><a href="../reference/add_water.html">add_water()</a></code> accepts spatial masks such as <code>montereybay_spatial &lt; 0</code>. It checks alignment, preserves the cached elevations, and leaves cells with missing mask values alone. <code><a href="../reference/shift_terrain.html">shift_terrain()</a></code> raises or lowers terrain beneath spatial features by a constant or a per-feature amount, for example to make room for a lake bed.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="roads-trails-and-people-at-map-scale-1-0-0">Roads, trails, and people at map scale<a class="anchor" aria-label="anchor" href="#roads-trails-and-people-at-map-scale-1-0-0"></a></h3>
+<ul><li>
+<code><a href="../reference/render_roads.html">render_roads()</a></code> builds pavement and lane markings at real-world widths and spacing. It reads OpenStreetMap lane, bridge, and layer attributes and models vertical road profiles from layer ordering, grades, and clearance constraints. Connected ramps meet at junctions even where several roads occupy different levels.</li>
+<li>
+<code>terrain_grading = TRUE</code> cuts the terrain beneath roads so that surface junctions can stay near ground level. Later layers use the same graded terrain as the visible scene. <code><a href="../reference/render_trails.html">render_trails()</a></code> follows the surface with a fixed width or a width column and a choice of width units.</li>
+<li>
+<code><a href="../reference/render_people.html">render_people()</a></code> places posed human figures at geographic locations or along paths. Both model variants stand 1.8 meters tall, and other poses retain their relative proportions. Use <code>simple_rgl = TRUE</code> to preview a crowd as points. High-quality renders share full geometry among people with the same pose, model variant, and material.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="spatial-objects-shading-and-earth-curvature-1-0-0">Spatial objects, shading, and Earth curvature<a class="anchor" aria-label="anchor" href="#spatial-objects-shading-and-earth-curvature-1-0-0"></a></h3>
+<ul><li>
+<code><a href="../reference/render_points.html">render_points()</a></code> and <code><a href="../reference/render_path.html">render_path()</a></code> accept spatial points and lines. <code><a href="../reference/render_label.html">render_label()</a></code> accepts points and multipoints and can label polygons at their centroids, with text from a data column and a choice of font. <code><a href="../reference/render_polygons.html">render_polygons()</a></code> and <code><a href="../reference/render_beveled_polygons.html">render_beveled_polygons()</a></code> use cached terrain and bounds. <code><a href="../reference/render_buildings.html">render_buildings()</a></code> places footprints using CRS-aware filtering, height columns, roof angles, and roof materials. <code><a href="../reference/render_obj.html">render_obj()</a></code> can place models from spatial point data and repeat a single location at several altitudes. <code><a href="../reference/render_tree.html">render_tree()</a></code> accepts a tree-height column and offers a lightweight point preview with <code>preview_simple = TRUE</code>.</li>
+<li>
+<code><a href="../reference/haze_shade.html">haze_shade()</a></code> creates a transparent haze overlay from an exponential atmospheric model. <code><a href="../reference/radiance_shade.html">radiance_shade()</a></code> renders a top-down lighting pass from a DEM, cached shading data, or the active scene. Haze retains the raster’s inferred <code>zscale</code>, extent, and CRS for subsequent calls to <code><a href="../reference/plot_3d.html">plot_3d()</a></code>. <code>generate_altitude_overlay(relative = TRUE)</code> sets transitions as fractions of the elevation range.</li>
+<li>For regional scenes, <code>plot_3d(earth_curvature = TRUE)</code> bends the terrain relative to the center of its bounding box using a spherical Earth. Vertical exaggeration scales terrain relief independently of curvature. Spatial layers reuse the curvature setting for water, terrain-relative objects, and explicit altitudes. Inspect it with <code>get_scene_metadata()$earth_curvature</code>. It is off by default.</li>
+<li>
+<code>plot_3d(normals = FALSE)</code> skips smooth terrain vertex normals and uses face normals in high-quality renders and OBJ exports. Other objects keep their own normals. <code>shadow_texture_size</code> controls the maximum resolution of the blurred base shadow.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="high-quality-rendering-and-animation-1-0-0">High-quality rendering and animation<a class="anchor" aria-label="anchor" href="#high-quality-rendering-and-animation-1-0-0"></a></h3>
+<ul><li>Set a camera position using map coordinates in <code><a href="../reference/render_camera.html">render_camera()</a></code> or <code><a href="../reference/render_highquality.html">render_highquality()</a></code>. High-quality renders also accept explicit orthographic dimensions and per-object-type materials through <code>rgl_materials</code>.</li>
+<li>Give <code><a href="../reference/render_highquality.html">render_highquality()</a></code> a <code>datetime</code> to light a georeferenced scene for its location and time. Depending on the sky model, the sky can include stars, planets, and the Moon’s phase and brightness. For a faceted map, select a <code>panel</code> directly or through a spatial camera target or location. The sky uses that panel’s map bounds and display CRS.</li>
+<li>The default <code>text_render = "screen"</code> draws camera-facing labels and annotation lines without casting shadows on the scene. Labels keep their screen size while their anchors follow the map. They appear in the interactive preview. <code>deferred_render = TRUE</code> gives you time to set up the camera before sampling.</li>
+<li>
+<code><a href="../reference/render_movie_hq.html">render_movie_hq()</a></code> renders camera animations from keyframes. Returned scenes carry their camera, sky, environment, and integrator settings into the movie. With animation overlay support in rayrender, screen-space labels, leader lines, and z-axis ticks are projected and checked for occlusion on each frame.</li>
+<li>
+<code>render_highquality(return_scene = TRUE)</code> returns the resolved camera and render defaults. Collect texture assets explicitly with <code><a href="http://www.rayrender.net/reference/write_usd.html" class="external-link">rayrender::write_usd()</a></code> when exporting. Native sky lighting uses rayrender’s default integrator unless one is supplied.</li>
+<li>
+<code>light = TRUE</code> uses infinite disk lights. <code>light_size</code> is the full angular diameter in degrees (default <code>5</code>), independent of scene size and camera position. Older rayrender versions without disk lights use spherical lights.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="updating-existing-code-1-0-0">Updating existing code<a class="anchor" aria-label="anchor" href="#updating-existing-code-1-0-0"></a></h3>
+<ul><li>Public arguments with joined descriptive words now use snake case, including <code>window_size</code>, <code>base_shape</code>, <code>solid_depth</code>, <code>shadow_color</code>, <code>water_color</code>, <code>water_alpha</code>, <code>water_line_color</code>, <code>water_input</code>, <code>text_size</code>, <code>sun_angle</code>, <code>sun_altitude</code>, <code>normal_vectors</code>, and <code>progress_bar</code>. Legacy spellings passed through <code>...</code> warn with the replacement name. Passing both spellings raises an error. Established names such as <code>heightmap</code>, <code>hillshade</code>, <code>zscale</code>, <code>filename</code>, <code>linewidth</code>, and <code>camera_lookat</code> keep their spelling. In <code><a href="../reference/sphere_shade.html">sphere_shade()</a></code>, use <code>vertical_exaggeration</code> in place of the deprecated <code>color_intensity</code>.</li>
+<li>
+<code><a href="../reference/render_zaxis.html">render_zaxis()</a></code> uses <code>data</code>, <code>location</code>, <code>breaks</code>, <code>labels</code>, <code>title</code>, and styling arguments without the development version’s <code>zaxis_</code> prefix.</li>
+<li>Rayshader no longer re-exports <code>%&gt;%</code> or exports <code>run_documentation()</code>. Use R’s native <code>|&gt;</code> for simple pipelines or import <code>%&gt;%</code> from magrittr.</li>
+<li>Color arguments also accept strings of the form <code>"rgb(20, 100, 255)"</code>, with channels from 0 to 255 and optional whitespace. Named, hexadecimal, and numeric colors retain their behavior.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="fixes-and-performance-improvements-1-0-0">Fixes and performance improvements<a class="anchor" aria-label="anchor" href="#fixes-and-performance-improvements-1-0-0"></a></h3>
+<div class="section level4">
+<h4 id="terrain-ggplot2-and-cameras-1-0-0">Terrain, ggplot2, and cameras<a class="anchor" aria-label="anchor" href="#terrain-ggplot2-and-cameras-1-0-0"></a></h4>
+<ul><li>
+<code><a href="../reference/sphere_shade.html">sphere_shade()</a></code> bounds texture lookups on steep terrain. <code><a href="../reference/calculate_normal.html">calculate_normal()</a></code> returns unit-length edge normals oriented upward at all four corners.</li>
+<li>Single-panel numeric <code>geom_spatraster()</code> height layers retain source precision, eliminating 8-bit elevation steps and gaps beneath buildings. Mixed and faceted height layers still use the image-based path. <code><a href="../reference/plot_gg.html">plot_gg()</a></code> reuses the built height plot so that raster statistics, panel metadata, and the drawn image agree.</li>
+<li>Geographic clipping follows straight panel boundaries. Polygon bases respect vertical scaling, and <code><a href="../reference/render_multipolygonz.html">render_multipolygonz()</a></code>, <code><a href="../reference/render_raymesh.html">render_raymesh()</a></code>, and <code><a href="../reference/render_obj.html">render_obj()</a></code> align absolute-elevation meshes horizontally with points and roads at different values of <code>zscale</code> and vertical exaggeration.</li>
+<li>High-quality renders honor explicit <code>fov</code> values and choose a valid up vector for straight-down cameras. Screen-space text matches rgl’s vertical alignment, including top z-axis titles and offsets beyond the text bounds.</li>
+<li>Scene conversion takes one snapshot of rgl object IDs and skips unrelated preview materials. <code>verbose = TRUE</code> reports conversion and rayrender construction timings.</li>
+</ul></div>
+<div class="section level4">
+<h4 id="water-geometry-1-0-0">Water geometry<a class="anchor" aria-label="anchor" href="#water-geometry-1-0-0"></a></h4>
+<ul><li>Polygon meshing uses native <code>libgeos</code> intersections only for triangles crossing the shoreline. Threads share one terrain snapshot and reuse terrain coverage and missing-data boundaries. <code>options(cores = ...)</code> controls concurrency and <code>parallel = FALSE</code> selects one thread. Diagnostics follow input order. Native terrain sampling preserves water levels, waterlines, and exact terrain intersections.</li>
+<li>Mask boundaries have closed sidewalls. Meshing checks interior terrain minima, removes roundoff-only shoreline vertices, and separates bottom caps from coplanar terrain. <code>water_surface_tolerance</code> controls clearance for nearly coincident tops. Mixed geometry collections retain polygon parts and their original elevations.</li>
+<li>Raster water aligns with pixel centers on spatial ggplots and uses the scene’s actual terrain triangulation, including simplified terrain. Inferred levels get a small clearance, while explicit levels and aligned raster elevations retain their precision. Surface winding is corrected, and collapsed shoreline triangles are discarded. <code><a href="../reference/add_water.html">add_water()</a></code> applies matrix and raster masks without horizontally mirroring them.</li>
+<li>Exact polygon water uploads as one rgl triangle object even for disconnected features. Redraws are deferred until the batch and optional lines are ready. The previous redraw setting is restored on completion, error, or interruption.</li>
+</ul></div>
+<div class="section level4">
+<h4 id="roads-and-bridges-1-0-0">Roads and bridges<a class="anchor" aria-label="anchor" href="#roads-and-bridges-1-0-0"></a></h4>
+<ul><li>Bridge tags activate profiles even without layer tags or crossings. Bridge inputs retain junctions with untagged approaches and branching ramps. Covered surface roads tagged <code>tunnel = "building_passage"</code> stay at ground level unless explicitly marked underground.</li>
+<li>Road profiles preserve multipart, loop, and clipped segment identity through solving, grading, and meshing. Ground clearance is checked between vertices and across pavement width. Sharp and reversing joins produce finite terrain samples, and clipped endpoints tolerate micrometer-scale rounding. Small feasible networks converge more reliably, and diagnostics distinguish a solver failure from infeasible constraints.</li>
+<li>Opaque pavement is 0.11 elevation units thick, independent of placement clearance. Both use the effective <code>zscale</code>, with a small precision margin against z-fighting. Graded terrain no longer hides rgl road-line previews.</li>
+<li>Indexed native batches find intersections, continuations, endpoints, and crossing events without all-pairs searches. Profile preparation avoids repeated CRS parsing and spatial-table copies. Serial and parallel paths share a terrain snapshot across densification, cross-sections, bridge contacts, and stabilization retries. A new call sees any terrain edits. Road replacement defers redraws. <code>verbose = TRUE</code> reports preparation and solver stages before meshing.</li>
+</ul></div>
+<div class="section level4">
+<h4 id="buildings-trees-and-native-builds-1-0-0">Buildings, trees, and native builds<a class="anchor" aria-label="anchor" href="#buildings-trees-and-native-builds-1-0-0"></a></h4>
+<ul><li>
+<code><a href="../reference/render_multipolygonz.html">render_multipolygonz()</a></code> and <code><a href="../reference/save_multipolygonz_to_obj.html">save_multipolygonz_to_obj()</a></code> preserve concave faces and holes on horizontal, sloping, and vertical surfaces. Ordinary faces are triangulated in native batches. Crossed or overlapping boundaries are repaired in the face plane, and a summary warning identifies faces skipped after triangulation fails or yields zero area. Set <code>options(rayshader.multipolygonz_repair = FALSE)</code> to drop ambiguous intersections. <code>verbose = TRUE</code> reports preparation and upload stages. <code><a href="../reference/render_polygons.html">render_polygons()</a></code> uses <code><a href="https://www.rayvertex.com/reference/extruded_polygon_mesh.html" class="external-link">rayvertex::extruded_polygon_mesh()</a></code> for extrusion.</li>
+<li>
+<code><a href="../reference/render_tree.html">render_tree()</a></code> defaults to <code>load_normals = FALSE</code> to avoid shading artifacts on low-poly crowns. Set it to <code>TRUE</code> to use the model’s normals. Negative sizes are discarded after converting absolute elevations, keeping each tree’s color, dimensions, and rotation together.</li>
+<li>Repeated trees and OBJ models share materials. Unrotated instances are built in native batches, preserving geometry, normals, and texture coordinates. Rotated instances retain the general transformation path.</li>
+<li>Fixed GCC array-bounds warnings in native stream and road code, including stream mesh compilation with Rtools45 on Windows.</li>
+</ul></div>
+</div>
+</div>
     <div class="section level2">
 <h2 class="page-header" data-toc-text="0.10.0" id="rayshader-0100">rayshader 0.10.0:<small>2019-02-18</small><a class="anchor" aria-label="anchor" href="#rayshader-0100"></a></h2>
 <div class="section level3">
@@ -108,7 +257,7 @@
 <h2 class="page-header" data-toc-text="0.9.2" id="rayshader-092">rayshader 0.9.2:<a class="anchor" aria-label="anchor" href="#rayshader-092"></a></h2>
 <div class="section level3">
 <h3 id="additions-0-9-2">Additions<a class="anchor" aria-label="anchor" href="#additions-0-9-2"></a></h3>
-<ul><li>Add additional arguments to windowsize in <code><a href="../reference/plot_3d.html">plot_3d()</a></code> to specify location of viewport</li>
+<ul><li>Add additional arguments to window_size in <code><a href="../reference/plot_3d.html">plot_3d()</a></code> to specify location of viewport</li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -143,8 +292,8 @@
 <div class="section level3">
 <h3 id="additions-0-8-0">Additions<a class="anchor" aria-label="anchor" href="#additions-0-8-0"></a></h3>
 <ul><li>Updated <code>plot_3d</code> to draw <code>NA</code> entries in the elevation matrix as holes in the 3D model. This can be used to slice the model into any shape.</li>
-<li>Updated <code>plot_3d</code> to include the new <code>baseshape</code> argument, which has several built-in shapes <code>c("circle","hex")</code> to overlay onto a matrix. This removes points in the elevation matrix outside the masked region.</li>
-<li>Added <code>lineantialias</code> option to <code>plot_3d</code> to allow the user to turn on antialiasing for the lines in the plot.</li>
+<li>Updated <code>plot_3d</code> to include the new <code>base_shape</code> argument, which has several built-in shapes <code>c("circle","hex")</code> to overlay onto a matrix. This removes points in the elevation matrix outside the masked region.</li>
+<li>Added <code>line_antialias</code> option to <code>plot_3d</code> to allow the user to turn on antialiasing for the lines in the plot.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="changes-0-8-0">Changes<a class="anchor" aria-label="anchor" href="#changes-0-8-0"></a></h3>
@@ -163,7 +312,7 @@
 <div class="section level3">
 <h3 id="changes-0-7-0">Changes<a class="anchor" aria-label="anchor" href="#changes-0-7-0"></a></h3>
 <ul><li>Updated README</li>
-<li>Fixed all <code>progbar</code> arguments to be either <code>FALSE</code> or <code><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive()</a></code> by default</li>
+<li>Fixed all <code>progress_bar</code> arguments to be either <code>FALSE</code> or <code><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive()</a></code> by default</li>
 </ul></div>
 </div>
     <div class="section level2">

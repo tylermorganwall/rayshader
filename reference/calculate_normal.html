@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -90,7 +90,7 @@
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>Calculate Normal</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/R/calculate_normal.R" class="external-link"><code>R/calculate_normal.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/calculate_normal.R" class="external-link"><code>R/calculate_normal.R</code></a></small>
     <div class="hidden name"><code>calculate_normal.Rd</code></div>
     </div>
 
@@ -99,7 +99,15 @@
     </div>
 
     <div id="ref-usage">
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">calculate_normal</span><span class="op">(</span><span class="va">heightmap</span>, zscale <span class="op">=</span> <span class="fl">1</span>, progbar <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">calculate_normal</span><span class="op">(</span></span>
+<span>  <span class="va">heightmap</span>,</span>
+<span>  zscale <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  progress_bar <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  geographic_aspect <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  extent <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  crs <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div id="arguments">
@@ -107,15 +115,34 @@
 
 
 <dl><dt id="arg-heightmap">heightmap<a class="anchor" aria-label="anchor" href="#arg-heightmap"></a></dt>
-<dd><p>A two-dimensional matrix, where each entry in the matrix is the elevation at that point. All points are assumed to be evenly spaced.</p></dd>
+<dd><p>A two-dimensional matrix or spatial raster containing
+elevation values.</p></dd>
 
 
 <dt id="arg-zscale">zscale<a class="anchor" aria-label="anchor" href="#arg-zscale"></a></dt>
-<dd><p>Default 1.</p></dd>
+<dd><p>Default <code>1</code>. Ratio of horizontal spacing to elevation units.</p></dd>
 
 
-<dt id="arg-progbar">progbar<a class="anchor" aria-label="anchor" href="#arg-progbar"></a></dt>
+<dt id="arg-progress-bar">progress_bar<a class="anchor" aria-label="anchor" href="#arg-progress-bar"></a></dt>
 <dd><p>Default <code>FALSE</code>. If <code>TRUE</code>, turns on progress bar.</p></dd>
+
+
+<dt id="arg-geographic-aspect">geographic_aspect<a class="anchor" aria-label="anchor" href="#arg-geographic-aspect"></a></dt>
+<dd><p>Default <code>TRUE</code>. Correct unequal metric x/y cell
+spacing using the input extent and CRS.</p></dd>
+
+
+<dt id="arg-extent">extent<a class="anchor" aria-label="anchor" href="#arg-extent"></a></dt>
+<dd><p>Default <code>NULL</code>. Spatial extent for a matrix heightmap.</p></dd>
+
+
+<dt id="arg-crs">crs<a class="anchor" aria-label="anchor" href="#arg-crs"></a></dt>
+<dd><p>Default <code>NULL</code>. CRS to assign to the input before calculating
+metric cell spacing.</p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Deprecated argument spellings are accepted with a warning and forwarded to their current names.</p></dd>
 
 </dl></div>
     <div id="value">
@@ -128,15 +155,11 @@
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co">#Here we produce a light intensity map of the `volcano` elevation map.</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#Cache the normal vectors of the volcano dataset</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span><span class="va">volcanocache</span> <span class="op">=</span> <span class="fu">calculate_normal</span><span class="op">(</span><span class="va">volcano</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#Use the cached vectors to speed up calculation of `sphere_shade()` on a map.</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span><span class="va">volcano</span>,normalvectors <span class="op">=</span> <span class="va">volcanocache</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span><span class="va">volcano</span>,normal_vectors <span class="op">=</span> <span class="va">volcanocache</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span> <span class="fu"><a href="plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="calculate_normal-1.png" alt="" width="768" height="768"></span>
 </code></pre></div>
     </div>

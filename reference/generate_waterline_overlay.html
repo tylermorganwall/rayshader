@@ -21,7 +21,7 @@ the return_distance_matrix argument to TRUE.'><meta property="og:image" content=
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -94,7 +94,7 @@ the return_distance_matrix argument to TRUE.'><meta property="og:image" content=
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>Generate Waterline Overlay</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/R/generate_waterline_overlay.R" class="external-link"><code>R/generate_waterline_overlay.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/generate_waterline_overlay.R" class="external-link"><code>R/generate_waterline_overlay.R</code></a></small>
     <div class="hidden name"><code>generate_waterline_overlay.Rd</code></div>
     </div>
 
@@ -108,7 +108,7 @@ the <code>return_distance_matrix</code> argument to <code>TRUE</code>.</p>
 
     <div id="ref-usage">
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">generate_waterline_overlay</span><span class="op">(</span></span>
-<span>  <span class="va">heightmap</span>,</span>
+<span>  heightmap <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  color <span class="op">=</span> <span class="st">"white"</span>,</span>
 <span>  linewidth <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  boolean <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -122,13 +122,16 @@ the <code>return_distance_matrix</code> argument to <code>TRUE</code>.</p>
 <span>  falloff <span class="op">=</span> <span class="fl">1.3</span>,</span>
 <span>  evenly_spaced <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  zscale <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  cutoff <span class="op">=</span> <span class="fl">0.999</span>,</span>
+<span>  cutoff <span class="op">=</span> <span class="fl">0.9999999</span>,</span>
 <span>  width <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  height <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  resolution_multiply <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  min_area <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">heightmap</span><span class="op">)</span><span class="op">/</span><span class="fl">400</span>,</span>
+<span>  min_area <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  max_height <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  return_distance_matrix <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  return_distance_matrix <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  geographic_aspect <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  extent <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  crs <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -137,8 +140,10 @@ the <code>return_distance_matrix</code> argument to <code>TRUE</code>.</p>
 
 
 <dl><dt id="arg-heightmap">heightmap<a class="anchor" aria-label="anchor" href="#arg-heightmap"></a></dt>
-<dd><p>A two-dimensional matrix, where each entry in the matrix is the elevation at that point.
-If <code>boolean = TRUE</code>, this will instead be interpreted as a logical matrix indicating areas of water.</p></dd>
+<dd><p>Default <code>NULL</code>. A two-dimensional matrix, where each entry
+in the matrix is the elevation at that point. If <code>boolean = TRUE</code>, this will
+instead be interpreted as a logical matrix indicating areas of water. If
+omitted, rayshader uses the cached hillshade or scene heightmap.</p></dd>
 
 
 <dt id="arg-color">color<a class="anchor" aria-label="anchor" href="#arg-color"></a></dt>
@@ -192,8 +197,9 @@ waterlines fade entirely, when <code>fade = TRUE</code>.</p></dd>
 
 
 <dt id="arg-zscale">zscale<a class="anchor" aria-label="anchor" href="#arg-zscale"></a></dt>
-<dd><p>Default <code>1</code>. Arguments passed to <code><a href="detect_water.html">detect_water()</a></code>. Ignored if <code>boolean = TRUE</code>. The ratio between the x and y spacing (which are assumed to be equal) and the z axis. For example, if the elevation levels are in units
-of 1 meter and the grid values are separated by 10 meters, <code>zscale</code> would be 10.</p></dd>
+<dd><p>Default <code>1</code>. Base <code>zscale</code> used for water detection when <code>boolean = FALSE</code>. The ratio between the x and y spacing (which are assumed to be equal) and the z axis. For example, if the elevation levels are in units
+of 1 meter and the grid values are separated by 10 meters, <code>zscale</code> would be
+10. If omitted, rayshader uses raster-derived or matching cached metadata.</p></dd>
 
 
 <dt id="arg-cutoff">cutoff<a class="anchor" aria-label="anchor" href="#arg-cutoff"></a></dt>
@@ -216,17 +222,33 @@ in the final map.</p></dd>
 
 
 <dt id="arg-min-area">min_area<a class="anchor" aria-label="anchor" href="#arg-min-area"></a></dt>
-<dd><p>Default <code>length(heightmap)/400</code>. Arguments passed to <code><a href="detect_water.html">detect_water()</a></code>. Ignored if <code>boolean = TRUE</code>. Minimum area (in units of the height matrix x and y spacing) to be considered a body of water.</p></dd>
+<dd><p>Default <code>NULL</code>, equivalent to <code>length(heightmap)/400</code> after
+the heightmap is resolved. Arguments passed to <code><a href="detect_water.html">detect_water()</a></code>. Ignored if
+<code>boolean = TRUE</code>. Minimum area (in grid cells) to be considered water.</p></dd>
 
 
 <dt id="arg-max-height">max_height<a class="anchor" aria-label="anchor" href="#arg-max-height"></a></dt>
-<dd><p>Default <code>NULL</code>. Arguments passed to <code><a href="detect_water.html">detect_water()</a></code>. Ignored if <code>boolean = TRUE</code>. If passed, this number will specify the maximum height a point can be considered to be water.
-<code>FALSE</code>, the direction will be reversed.</p></dd>
+<dd><p>Default <code>NULL</code>. Arguments passed to <code><a href="detect_water.html">detect_water()</a></code>. Ignored if <code>boolean = TRUE</code>. If passed, this number will specify the maximum height a point can be considered to be water.</p></dd>
 
 
 <dt id="arg-return-distance-matrix">return_distance_matrix<a class="anchor" aria-label="anchor" href="#arg-return-distance-matrix"></a></dt>
 <dd><p>Default <code>FALSE</code>. If <code>TRUE</code>, this function will return the boolean distance matrix instead of
 contour lines.</p></dd>
+
+
+<dt id="arg-geographic-aspect">geographic_aspect<a class="anchor" aria-label="anchor" href="#arg-geographic-aspect"></a></dt>
+<dd><p>Default <code>TRUE</code>. If <code>TRUE</code>, use supplied or cached
+spatial metadata when detecting water and measuring distance from shore.</p></dd>
+
+
+<dt id="arg-extent">extent<a class="anchor" aria-label="anchor" href="#arg-extent"></a></dt>
+<dd><p>Default <code>NULL</code>. Spatial extent for a matrix heightmap.</p></dd>
+
+
+<dt id="arg-crs">crs<a class="anchor" aria-label="anchor" href="#arg-crs"></a></dt>
+<dd><p>Default <code>NULL</code>. CRS describing the input heightmap. An explicit
+value overrides embedded metadata on a copy of the input.
+<code>FALSE</code>, the direction will be reversed.</p></dd>
 
 </dl></div>
     <div id="value">
@@ -236,85 +258,65 @@ contour lines.</p></dd>
 
     <div id="ref-examples">
     <h2>Examples</h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="co">#Create a flat body of water for Monterey Bay</span></span></span>
-<span class="r-in"><span><span class="va">montbay</span> <span class="op">=</span> <span class="va">montereybay</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co">#Create a flat body of water for Monterey Bay</span></span></span>
+<span class="r-in"><span><span class="va">montbay</span> <span class="op">=</span> <span class="fu"><a href="raster_to_matrix.html">raster_to_matrix</a></span><span class="op">(</span><span class="va">montereybay_spatial</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">montbay</span><span class="op">[</span><span class="va">montbay</span> <span class="op">&lt;</span> <span class="fl">0</span><span class="op">]</span> <span class="op">=</span> <span class="fl">0</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#Generate base map with no lines</span></span></span>
 <span class="r-in"><span><span class="va">basemap</span> <span class="op">=</span> <span class="va">montbay</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="height_shade.html">height_shade</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="add_water.html">add_water</a></span><span class="op">(</span><span class="fu"><a href="detect_water.html">detect_water</a></span><span class="op">(</span><span class="va">montbay</span><span class="op">)</span>, color<span class="op">=</span><span class="st">"dodgerblue"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="add_water.html">add_water</a></span><span class="op">(</span><span class="fu"><a href="detect_water.html">detect_water</a></span><span class="op">(</span><span class="va">montbay</span>, zscale<span class="op">=</span><span class="fl">200</span><span class="op">)</span>, color<span class="op">=</span><span class="st">"dodgerblue4"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="texture_shade.html">texture_shade</a></span><span class="op">(</span><span class="va">montbay</span>, detail<span class="op">=</span><span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, brightness <span class="op">=</span> <span class="fl">15</span>, contrast <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>,<span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="lamb_shade.html">lamb_shade</a></span><span class="op">(</span><span class="va">montbay</span>,zscale<span class="op">=</span><span class="fl">50</span><span class="op">)</span>,<span class="fl">0</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="lamb_shade.html">lamb_shade</a></span><span class="op">(</span><span class="va">montbay</span>, zscale<span class="op">=</span><span class="fl">200</span>, vertical_exaggeration <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>,<span class="fl">0</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="plot_map.html">plot_map</a></span><span class="op">(</span><span class="va">basemap</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="generate_waterline_overlay-1.png" alt="" width="768" height="768"></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span><span class="co">#Add waterlines</span></span></span>
 <span class="r-in"><span><span class="va">basemap</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="add_overlay.html">add_overlay</a></span><span class="op">(</span><span class="fu">generate_waterline_overlay</span><span class="op">(</span><span class="va">montbay</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="generate_waterline_overlay-2.png" alt="" width="768" height="768"></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span><span class="co">#Change minimum line distance:</span></span></span>
 <span class="r-in"><span><span class="va">basemap</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="add_overlay.html">add_overlay</a></span><span class="op">(</span><span class="fu">generate_waterline_overlay</span><span class="op">(</span><span class="va">montbay</span>, min <span class="op">=</span> <span class="fl">0.02</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="generate_waterline_overlay-3.png" alt="" width="768" height="768"></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span><span class="co">#Change maximum line distance</span></span></span>
 <span class="r-in"><span><span class="va">basemap</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="add_overlay.html">add_overlay</a></span><span class="op">(</span><span class="fu">generate_waterline_overlay</span><span class="op">(</span><span class="va">montbay</span>, max <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="generate_waterline_overlay-4.png" alt="" width="768" height="768"></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span><span class="co">#Smooth waterlines</span></span></span>
 <span class="r-in"><span><span class="va">basemap</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="add_overlay.html">add_overlay</a></span><span class="op">(</span><span class="fu">generate_waterline_overlay</span><span class="op">(</span><span class="va">montbay</span>, max <span class="op">=</span> <span class="fl">0.4</span>, smooth<span class="op">=</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in UseMethod("rescale"):</span> no applicable method for 'rescale' applied to an object of class "c('rayimg', 'matrix', 'array')"</span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-plt img"><img src="generate_waterline_overlay-5.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span><span class="co">#Increase number of breaks</span></span></span>
 <span class="r-in"><span><span class="va">basemap</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="add_overlay.html">add_overlay</a></span><span class="op">(</span><span class="fu">generate_waterline_overlay</span><span class="op">(</span><span class="va">montbay</span>, breaks <span class="op">=</span> <span class="fl">20</span>, max<span class="op">=</span><span class="fl">0.4</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-plt img"><img src="generate_waterline_overlay-5.png" alt="" width="768" height="768"></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-plt img"><img src="generate_waterline_overlay-6.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span><span class="co">#Make lines evenly spaced:</span></span></span>
 <span class="r-in"><span><span class="va">basemap</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="add_overlay.html">add_overlay</a></span><span class="op">(</span><span class="fu">generate_waterline_overlay</span><span class="op">(</span><span class="va">montbay</span>, evenly_spaced <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-plt img"><img src="generate_waterline_overlay-6.png" alt="" width="768" height="768"></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-plt img"><img src="generate_waterline_overlay-7.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span><span class="co">#Change variable distance between each line</span></span></span>
 <span class="r-in"><span><span class="va">basemap</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="add_overlay.html">add_overlay</a></span><span class="op">(</span><span class="fu">generate_waterline_overlay</span><span class="op">(</span><span class="va">montbay</span>, falloff<span class="op">=</span><span class="fl">1.5</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-plt img"><img src="generate_waterline_overlay-7.png" alt="" width="768" height="768"></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-plt img"><img src="generate_waterline_overlay-8.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span><span class="co">#Turn off fading</span></span></span>
 <span class="r-in"><span><span class="va">basemap</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="add_overlay.html">add_overlay</a></span><span class="op">(</span><span class="fu">generate_waterline_overlay</span><span class="op">(</span><span class="va">montbay</span>, fade<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-plt img"><img src="generate_waterline_overlay-8.png" alt="" width="768" height="768"></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-plt img"><img src="generate_waterline_overlay-9.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span><span class="co">#Fill up the entire body of water with lines and make them all 50% transparent</span></span></span>
 <span class="r-in"><span><span class="va">basemap</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="add_overlay.html">add_overlay</a></span><span class="op">(</span><span class="fu">generate_waterline_overlay</span><span class="op">(</span><span class="va">montbay</span>, fade<span class="op">=</span><span class="cn">FALSE</span>, max<span class="op">=</span><span class="fl">1</span>, alpha <span class="op">=</span> <span class="fl">0.5</span>, color<span class="op">=</span><span class="st">"white"</span>,</span></span>
 <span class="r-in"><span>                                         evenly_spaced <span class="op">=</span> <span class="cn">TRUE</span>, breaks<span class="op">=</span><span class="fl">50</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-plt img"><img src="generate_waterline_overlay-9.png" alt="" width="768" height="768"></span>
+<span class="r-plt img"><img src="generate_waterline_overlay-10.png" alt="" width="768" height="768"></span>
 </code></pre></div>
     </div>
   </div>

@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -90,7 +90,7 @@
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>Transform Polygon into Raycoords</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/R/transform_sf_to_raycoords.R" class="external-link"><code>R/transform_sf_to_raycoords.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/transform_sf_to_raycoords.R" class="external-link"><code>R/transform_sf_to_raycoords.R</code></a></small>
     <div class="hidden name"><code>transform_polygon_into_raycoords.Rd</code></div>
     </div>
 
@@ -104,10 +104,32 @@
 <span>  heightmap <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  e <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  top <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  bottom <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  bottom <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  panel <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  crs <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  caller <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  transform_scene <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  geographic_aspect <span class="op">=</span> <span class="fu"><a href="get_scene_geographic_aspect.html">get_scene_geographic_aspect</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
+    <div id="arguments">
+    <h2>Arguments</h2>
+
+
+<dl><dt id="arg-crs">crs<a class="anchor" aria-label="anchor" href="#arg-crs"></a></dt>
+<dd><p>Default <code>NULL</code>. CRS of the input numeric x/y coordinates, or CRS to assign to CRS-less spatial data before transforming it into the active scene CRS. If spatial data already carries a CRS, that CRS is used automatically.</p></dd>
+
+
+<dt id="arg-transform-scene">transform_scene<a class="anchor" aria-label="anchor" href="#arg-transform-scene"></a></dt>
+<dd><p>Default <code>TRUE</code>. If <code>FALSE</code>, assumes <code>polygon</code> has already been transformed into the active scene coordinate system.</p></dd>
+
+
+<dt id="arg-geographic-aspect">geographic_aspect<a class="anchor" aria-label="anchor" href="#arg-geographic-aspect"></a></dt>
+<dd><p>Default <code><a href="get_scene_geographic_aspect.html">get_scene_geographic_aspect()</a></code>. Cached
+horizontal scene scaling applied to the polygon footprint.</p></dd>
+
+</dl></div>
 
   </div>
   <div class="col-md-3 hidden-xs hidden-sm" id="pkgdown-sidebar">

@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -90,7 +90,7 @@
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>Get IDs with Labels</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/R/get_ids_with_labels.R" class="external-link"><code>R/get_ids_with_labels.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/get_ids_with_labels.R" class="external-link"><code>R/get_ids_with_labels.R</code></a></small>
     <div class="hidden name"><code>get_ids_with_labels.Rd</code></div>
     </div>
 
@@ -99,7 +99,12 @@
     </div>
 
     <div id="ref-usage">
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">get_ids_with_labels</span><span class="op">(</span>typeval <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">get_ids_with_labels</span><span class="op">(</span></span>
+<span>  typeval <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  id_table <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  include_ids <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  exclude_ids <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div id="arguments">
@@ -108,6 +113,18 @@
 
 <dl><dt id="arg-typeval">typeval<a class="anchor" aria-label="anchor" href="#arg-typeval"></a></dt>
 <dd><p>Default <code>NULL</code>. Select to filter just one of the types: <code>surface</code>, <code>base</code>,<code>lines</code>, <code>waterlines</code>,<code>shadow</code>, <code>basebottom</code>,</p></dd>
+
+
+<dt id="arg-id-table">id_table<a class="anchor" aria-label="anchor" href="#arg-id-table"></a></dt>
+<dd><p>Default <code>NULL</code>. Optional snapshot from <code>rgl::ids3d(tags = TRUE)</code>.</p></dd>
+
+
+<dt id="arg-include-ids">include_ids<a class="anchor" aria-label="anchor" href="#arg-include-ids"></a></dt>
+<dd><p>Default <code>NULL</code>. Restrict material queries to these object IDs.</p></dd>
+
+
+<dt id="arg-exclude-ids">exclude_ids<a class="anchor" aria-label="anchor" href="#arg-exclude-ids"></a></dt>
+<dd><p>Default <code>NULL</code>. Omit these IDs before querying materials.</p></dd>
 
 </dl></div>
     <div id="value">

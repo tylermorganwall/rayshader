@@ -21,7 +21,7 @@ the montereybay dataset."><meta property="og:image" content="https://www.rayshad
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -94,7 +94,7 @@ the montereybay dataset."><meta property="og:image" content="https://www.rayshad
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>California County Data Around Monterey Bay</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/R/data.R" class="external-link"><code>R/data.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/data.R" class="external-link"><code>R/data.R</code></a></small>
     <div class="hidden name"><code>monterey_counties_sf.Rd</code></div>
     </div>
 
@@ -123,7 +123,13 @@ the <code>montereybay</code> dataset.</p>
     <h2>Examples</h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># This is the full code (commented out) used to generate this dataset from the original data:</span></span></span>
 <span class="r-in"><span><span class="co">#counties = sf::st_read("tl_2016_06_cousub.shp")</span></span></span>
-<span class="r-in"><span><span class="co">#monterey_counties_sf = sf::st_crop(counties, attr(montereybay,"extent"))</span></span></span>
+<span class="r-in"><span><span class="co">#monterey_bbox = sf::st_bbox(c(</span></span></span>
+<span class="r-in"><span><span class="co">#  xmin = terra::xmin(montereybay_spatial),</span></span></span>
+<span class="r-in"><span><span class="co">#  ymin = terra::ymin(montereybay_spatial),</span></span></span>
+<span class="r-in"><span><span class="co">#  xmax = terra::xmax(montereybay_spatial),</span></span></span>
+<span class="r-in"><span><span class="co">#  ymax = terra::ymax(montereybay_spatial)</span></span></span>
+<span class="r-in"><span><span class="co">#), crs = sf::st_crs(terra::crs(montereybay_spatial)))</span></span></span>
+<span class="r-in"><span><span class="co">#monterey_counties_sf = sf::st_crop(counties, monterey_bbox)</span></span></span>
 </code></pre></div>
     </div>
   </div>

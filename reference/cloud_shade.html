@@ -20,7 +20,7 @@ is attenuation_coef, which can be used to adjust the darkness of the resulting s
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -93,7 +93,7 @@ is attenuation_coef, which can be used to adjust the darkness of the resulting s
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>Cloud Shade</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/R/render_clouds.R" class="external-link"><code>R/render_clouds.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/render_clouds.R" class="external-link"><code>R/render_clouds.R</code></a></small>
     <div class="hidden name"><code>cloud_shade.Rd</code></div>
     </div>
 
@@ -123,7 +123,11 @@ is <code>attenuation_coef</code>, which can be used to adjust the darkness of th
 <span>  fractal_levels <span class="op">=</span> <span class="fl">16</span>,</span>
 <span>  attenuation_coef <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  zscale <span class="op">=</span> <span class="fl">1</span></span>
+<span>  zscale <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  vertical_exaggeration <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  geographic_aspect <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  extent <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  crs <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -204,6 +208,27 @@ calculate the regions the clouds should be rendered in.</p></dd>
 <dd><p>Default <code>1</code>. The ratio between the x and y spacing (which are assumed to be equal) and the z axis. For example, if the elevation levels are in units
 of 1 meter and the grid values are separated by 10 meters, <code>zscale</code> would be 10.</p></dd>
 
+
+<dt id="arg-vertical-exaggeration">vertical_exaggeration<a class="anchor" aria-label="anchor" href="#arg-vertical-exaggeration"></a></dt>
+<dd><p>Default <code>1</code>. One-off multiplier applied to the
+effective visual relief for this call. Values greater than <code>1</code> increase
+apparent relief and values between <code>0</code> and <code>1</code> flatten it. This does not
+update cached <code>zscale</code> metadata.</p></dd>
+
+
+<dt id="arg-geographic-aspect">geographic_aspect<a class="anchor" aria-label="anchor" href="#arg-geographic-aspect"></a></dt>
+<dd><p>Default <code>TRUE</code>. Correct unequal metric x/y cell
+spacing in the cloud noise and shadow ray march.</p></dd>
+
+
+<dt id="arg-extent">extent<a class="anchor" aria-label="anchor" href="#arg-extent"></a></dt>
+<dd><p>Default <code>NULL</code>. Spatial extent for a matrix heightmap.</p></dd>
+
+
+<dt id="arg-crs">crs<a class="anchor" aria-label="anchor" href="#arg-crs"></a></dt>
+<dd><p>Default <code>NULL</code>. CRS to assign to the input before calculating
+metric cell spacing.</p></dd>
+
 </dl></div>
     <div id="value">
     <h2>Value</h2>
@@ -212,27 +237,23 @@ of 1 meter and the grid values are separated by 10 meters, <code>zscale</code> w
 
     <div id="ref-examples">
     <h2>Examples</h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="co">#Render clouds with cloud shadows on the ground</span></span></span>
-<span class="r-in"><span><span class="va">montereybay</span>  <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span><span class="op">)</span>  <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu">cloud_shade</span><span class="op">(</span><span class="va">montereybay</span>,zscale<span class="op">=</span><span class="fl">50</span><span class="op">)</span>, <span class="fl">0.0</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="plot_3d.html">plot_3d</a></span><span class="op">(</span><span class="va">montereybay</span>,background<span class="op">=</span><span class="st">"darkred"</span>,zscale<span class="op">=</span><span class="fl">50</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co">#Render clouds with cloud shadows on the ground</span></span></span>
+<span class="r-in"><span><span class="va">montereybay_spatial</span>  <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>  <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu">cloud_shade</span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>, <span class="fl">0.0</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="plot_3d.html">plot_3d</a></span><span class="op">(</span>background<span class="op">=</span><span class="st">"darkred"</span>, vertical_exaggeration <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="render_camera.html">render_camera</a></span><span class="op">(</span>theta<span class="op">=</span><span class="op">-</span><span class="fl">65</span>, phi <span class="op">=</span> <span class="fl">25</span>, zoom <span class="op">=</span> <span class="fl">0.45</span>, fov <span class="op">=</span> <span class="fl">80</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="render_clouds.html">render_clouds</a></span><span class="op">(</span><span class="va">montereybay</span>, zscale<span class="op">=</span><span class="fl">50</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="render_clouds.html">render_clouds</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="render_snapshot.html">render_snapshot</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="cloud_shade-1.png" alt="" width="768" height="768"></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span><span class="co">#Adjust the light direction for shadows and increase the attenuation for darker clouds</span></span></span>
-<span class="r-in"><span><span class="va">montereybay</span>  <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span><span class="op">)</span>  <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu">cloud_shade</span><span class="op">(</span><span class="va">montereybay</span>,zscale<span class="op">=</span><span class="fl">50</span>, sun_altitude<span class="op">=</span><span class="fl">20</span>, attenuation_coef <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>, <span class="fl">0.0</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="plot_3d.html">plot_3d</a></span><span class="op">(</span><span class="va">montereybay</span>,background<span class="op">=</span><span class="st">"darkred"</span>,zscale<span class="op">=</span><span class="fl">50</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">montereybay_spatial</span>  <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>  <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu">cloud_shade</span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">4</span>, sun_altitude<span class="op">=</span><span class="fl">20</span>, attenuation_coef <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>, <span class="fl">0.0</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="plot_3d.html">plot_3d</a></span><span class="op">(</span>background<span class="op">=</span><span class="st">"darkred"</span>, vertical_exaggeration <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="render_camera.html">render_camera</a></span><span class="op">(</span>theta<span class="op">=</span><span class="op">-</span><span class="fl">65</span>, phi <span class="op">=</span> <span class="fl">25</span>, zoom <span class="op">=</span> <span class="fl">0.45</span>, fov <span class="op">=</span> <span class="fl">80</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="render_clouds.html">render_clouds</a></span><span class="op">(</span><span class="va">montereybay</span>, zscale<span class="op">=</span><span class="fl">50</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="render_clouds.html">render_clouds</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="render_snapshot.html">render_snapshot</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="cloud_shade-2.png" alt="" width="768" height="768"></span>
 </code></pre></div>
     </div>

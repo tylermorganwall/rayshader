@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -90,7 +90,7 @@
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>Add Overlay</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/R/add_overlay.R" class="external-link"><code>R/add_overlay.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/add_overlay.R" class="external-link"><code>R/add_overlay.R</code></a></small>
     <div class="hidden name"><code>add_overlay.Rd</code></div>
     </div>
 
@@ -102,11 +102,12 @@
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">add_overlay</span><span class="op">(</span></span>
 <span>  hillshade <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  overlay <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  alphalayer <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  alphacolor <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  alphamethod <span class="op">=</span> <span class="st">"max"</span>,</span>
+<span>  alpha_layer <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  alpha_color <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  alpha_method <span class="op">=</span> <span class="st">"max"</span>,</span>
 <span>  color_epsilon <span class="op">=</span> <span class="fl">0.001</span>,</span>
-<span>  rescale_original <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  rescale_original <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -120,31 +121,35 @@
 
 <dt id="arg-overlay">overlay<a class="anchor" aria-label="anchor" href="#arg-overlay"></a></dt>
 <dd><p>A three or four dimensional RGB array, where the 4th dimension represents the alpha (transparency) channel.
-If the array is 3D, <code>alphacolor</code> should also be passed to indicate transparent regions.</p></dd>
+If the array is 3D, <code>alpha_color</code> should also be passed to indicate transparent regions.</p></dd>
 
 
-<dt id="arg-alphalayer">alphalayer<a class="anchor" aria-label="anchor" href="#arg-alphalayer"></a></dt>
+<dt id="arg-alpha-layer">alpha_layer<a class="anchor" aria-label="anchor" href="#arg-alpha-layer"></a></dt>
 <dd><p>Default <code>1</code>. Defines minimum tranparaency of layer. If transparency already exists in <code>overlay</code>, the way <code>add_overlay()</code> combines
-the two is determined in argument <code>alphamethod</code>.</p></dd>
+the two is determined in argument <code>alpha_method</code>.</p></dd>
 
 
-<dt id="arg-alphacolor">alphacolor<a class="anchor" aria-label="anchor" href="#arg-alphacolor"></a></dt>
-<dd><p>Default <code>NULL</code>. If <code>overlay</code> is a 3-layer array, this argument tells which color is interpretted as completely transparent.</p></dd>
+<dt id="arg-alpha-color">alpha_color<a class="anchor" aria-label="anchor" href="#arg-alpha-color"></a></dt>
+<dd><p>Default <code>NULL</code>. If <code>overlay</code> is a 3-layer array, this argument tells which color is interpreted as completely transparent.</p></dd>
 
 
-<dt id="arg-alphamethod">alphamethod<a class="anchor" aria-label="anchor" href="#arg-alphamethod"></a></dt>
+<dt id="arg-alpha-method">alpha_method<a class="anchor" aria-label="anchor" href="#arg-alpha-method"></a></dt>
 <dd><p>Default <code>max</code>. Method for dealing with pre-existing transparency with <code>layeralpha</code>.
 If <code>max</code>, converts all alpha levels higher than <code>layeralpha</code> to the value set in <code>layeralpha</code>. Otherwise,
 this just sets all transparency to <code>layeralpha</code>.</p></dd>
 
 
 <dt id="arg-color-epsilon">color_epsilon<a class="anchor" aria-label="anchor" href="#arg-color-epsilon"></a></dt>
-<dd><p>Default <code>1e-3</code>. Tolerance for equality for alphacolor to determine transparency.</p></dd>
+<dd><p>Default <code>1e-3</code>. Tolerance for equality for alpha_color to determine transparency.</p></dd>
 
 
 <dt id="arg-rescale-original">rescale_original<a class="anchor" aria-label="anchor" href="#arg-rescale-original"></a></dt>
 <dd><p>Default <code>FALSE</code>. If <code>TRUE</code>, <code>hillshade</code> will be scaled to match the dimensions of <code>overlay</code> (instead of
 the other way around).</p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Deprecated argument spellings are accepted with a warning and forwarded to their current names.</p></dd>
 
 </dl></div>
     <div id="value">
@@ -155,23 +160,19 @@ the other way around).</p></dd>
     <div id="ref-examples">
     <h2>Examples</h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co">#Combining base R plotting with rayshader's spherical color mapping and raytracing:</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="va">montereybay</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span><span class="va">montereybay_spatial</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">add_overlay</span><span class="op">(</span><span class="fu"><a href="height_shade.html">height_shade</a></span><span class="op">(</span><span class="va">montereybay</span><span class="op">)</span>,alphalayer <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span>  <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="ray_shade.html">ray_shade</a></span><span class="op">(</span><span class="va">montereybay</span>,zscale<span class="op">=</span><span class="fl">50</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">add_overlay</span><span class="op">(</span><span class="fu"><a href="height_shade.html">height_shade</a></span><span class="op">(</span><span class="op">)</span>,alpha_layer <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span>  <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="ray_shade.html">ray_shade</a></span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="add_overlay-1.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="co">#Add contours with `generate_contour_overlay()`</span></span></span>
-<span class="r-in"><span><span class="va">montereybay</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span><span class="co"># Add contours with `generate_contour_overlay()`</span></span></span>
+<span class="r-in"><span><span class="va">montereybay_spatial</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="height_shade.html">height_shade</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">add_overlay</span><span class="op">(</span><span class="fu"><a href="generate_contour_overlay.html">generate_contour_overlay</a></span><span class="op">(</span><span class="va">montereybay</span><span class="op">)</span><span class="op">)</span>  <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="ray_shade.html">ray_shade</a></span><span class="op">(</span><span class="va">montereybay</span>,zscale<span class="op">=</span><span class="fl">50</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">add_overlay</span><span class="op">(</span><span class="fu"><a href="generate_contour_overlay.html">generate_contour_overlay</a></span><span class="op">(</span><span class="va">montereybay_spatial</span><span class="op">)</span><span class="op">)</span>  <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="ray_shade.html">ray_shade</a></span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="add_overlay-2.png" alt="" width="768" height="768"></span>
 </code></pre></div>
     </div>

@@ -18,7 +18,7 @@ layer onto an existing map."><meta property="og:image" content="https://www.rays
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -91,7 +91,7 @@ layer onto an existing map."><meta property="og:image" content="https://www.rays
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>Generate Altitude Overlay</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/R/generate_altitude_overlay.R" class="external-link"><code>R/generate_altitude_overlay.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/generate_altitude_overlay.R" class="external-link"><code>R/generate_altitude_overlay.R</code></a></small>
     <div class="hidden name"><code>generate_altitude_overlay.Rd</code></div>
     </div>
 
@@ -103,10 +103,13 @@ layer onto an existing map.</p>
     <div id="ref-usage">
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">generate_altitude_overlay</span><span class="op">(</span></span>
 <span>  <span class="va">hillshade</span>,</span>
-<span>  <span class="va">heightmap</span>,</span>
+<span>  heightmap <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">start_transition</span>,</span>
 <span>  end_transition <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  lower <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  lower <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  relative <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  extent <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  crs <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -119,20 +122,34 @@ layer onto an existing map.</p>
 
 
 <dt id="arg-heightmap">heightmap<a class="anchor" aria-label="anchor" href="#arg-heightmap"></a></dt>
-<dd><p>A two-dimensional matrix, where each entry in the matrix is the elevation at that point. All grid points are assumed to be evenly spaced.</p></dd>
+<dd><p>Default <code>NULL</code>. A two-dimensional matrix, where each entry
+in the matrix is the elevation at that point. If omitted, rayshader uses the
+cached hillshade or scene heightmap.</p></dd>
 
 
 <dt id="arg-start-transition">start_transition<a class="anchor" aria-label="anchor" href="#arg-start-transition"></a></dt>
-<dd><p>Elevation above which <code>hillshade</code> is completely transparent.</p></dd>
+<dd><p>Elevation threshold, or proportion of the height range if <code>relative = TRUE</code>.</p></dd>
 
 
 <dt id="arg-end-transition">end_transition<a class="anchor" aria-label="anchor" href="#arg-end-transition"></a></dt>
-<dd><p>Default <code>NULL</code>. Elevation below which <code>hillshade</code> is completely opaque. By default, this is equal to <code>start_transition</code>.</p></dd>
+<dd><p>Default <code>NULL</code>. Elevation threshold, or proportion of the height range if <code>relative = TRUE</code>. By default, this is equal to <code>start_transition</code>.</p></dd>
 
 
 <dt id="arg-lower">lower<a class="anchor" aria-label="anchor" href="#arg-lower"></a></dt>
-<dd><p>Default <code>TRUE</code>. This makes <code>hillshade</code> completely opaque below <code>start_transition</code>. If
-<code>FALSE</code>, the direction will be reversed.</p></dd>
+<dd><p>Default <code>TRUE</code>. If <code>TRUE</code>, the overlay is most opaque at lower elevations. If <code>FALSE</code>, the direction is reversed.</p></dd>
+
+
+<dt id="arg-relative">relative<a class="anchor" aria-label="anchor" href="#arg-relative"></a></dt>
+<dd><p>Default <code>FALSE</code>. If <code>TRUE</code>, interpret <code>start_transition</code> and <code>end_transition</code> as proportions of the height range in 0..1.</p></dd>
+
+
+<dt id="arg-extent">extent<a class="anchor" aria-label="anchor" href="#arg-extent"></a></dt>
+<dd><p>Default <code>NULL</code>. Spatial extent for a matrix heightmap.</p></dd>
+
+
+<dt id="arg-crs">crs<a class="anchor" aria-label="anchor" href="#arg-crs"></a></dt>
+<dd><p>Default <code>NULL</code>. CRS describing the input heightmap. An explicit
+value overrides embedded metadata on a copy of the input.</p></dd>
 
 </dl></div>
     <div id="value">
@@ -143,36 +160,30 @@ layer onto an existing map.</p>
     <div id="ref-examples">
     <h2>Examples</h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co">#Create a bathymetric hillshade</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span><span class="va">water_palette</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/colorRamp.html" class="external-link">colorRampPalette</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"darkblue"</span>, <span class="st">"dodgerblue"</span>, <span class="st">"lightblue"</span><span class="op">)</span><span class="op">)</span><span class="op">(</span><span class="fl">200</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">bathy_hs</span> <span class="op">=</span> <span class="fu"><a href="height_shade.html">height_shade</a></span><span class="op">(</span><span class="va">montereybay</span>, texture <span class="op">=</span> <span class="va">water_palette</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">bathy_hs</span> <span class="op">=</span> <span class="fu"><a href="height_shade.html">height_shade</a></span><span class="op">(</span><span class="va">montereybay_spatial</span>, texture <span class="op">=</span> <span class="va">water_palette</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="plot_map.html">plot_map</a></span><span class="op">(</span><span class="va">bathy_hs</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="generate_altitude_overlay-1.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span><span class="co">#Set everything below 0m to water palette</span></span></span>
-<span class="r-in"><span><span class="va">montereybay</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span>zscale<span class="op">=</span><span class="fl">10</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="add_overlay.html">add_overlay</a></span><span class="op">(</span><span class="fu">generate_altitude_overlay</span><span class="op">(</span><span class="va">bathy_hs</span>, <span class="va">montereybay</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>  <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="ray_shade.html">ray_shade</a></span><span class="op">(</span><span class="va">montereybay</span>,zscale<span class="op">=</span><span class="fl">50</span><span class="op">)</span>,<span class="fl">0.3</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span><span class="va">montereybay_spatial</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="add_overlay.html">add_overlay</a></span><span class="op">(</span><span class="fu">generate_altitude_overlay</span><span class="op">(</span><span class="va">bathy_hs</span>, <span class="va">montereybay_spatial</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>  <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="ray_shade.html">ray_shade</a></span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>,<span class="fl">0.3</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span> <span class="fu"><a href="plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="generate_altitude_overlay-2.png" alt="" width="768" height="768"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#Add snow peaks by setting `lower = FALSE`</span></span></span>
 <span class="r-in"><span><span class="va">snow_palette</span> <span class="op">=</span> <span class="st">"white"</span></span></span>
-<span class="r-in"><span><span class="va">snow_hs</span> <span class="op">=</span> <span class="fu"><a href="height_shade.html">height_shade</a></span><span class="op">(</span><span class="va">montereybay</span>, texture <span class="op">=</span> <span class="va">snow_palette</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">snow_hs</span> <span class="op">=</span> <span class="fu"><a href="height_shade.html">height_shade</a></span><span class="op">(</span><span class="va">montereybay_spatial</span>, texture <span class="op">=</span> <span class="va">snow_palette</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span><span class="co">#Set the snow transition region from 500m to 1200m</span></span></span>
-<span class="r-in"><span><span class="va">montereybay</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span>zscale<span class="op">=</span><span class="fl">10</span>, texture <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="add_overlay.html">add_overlay</a></span><span class="op">(</span><span class="fu">generate_altitude_overlay</span><span class="op">(</span><span class="va">bathy_hs</span>, <span class="va">montereybay</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>  <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="add_overlay.html">add_overlay</a></span><span class="op">(</span><span class="fu">generate_altitude_overlay</span><span class="op">(</span><span class="va">snow_hs</span>, <span class="va">montereybay</span>, <span class="fl">500</span>, <span class="fl">1200</span>, lower<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span>  <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="ambient_shade.html">ambient_shade</a></span><span class="op">(</span><span class="va">montereybay</span>,zscale<span class="op">=</span><span class="fl">50</span>,maxsearch<span class="op">=</span><span class="fl">100</span><span class="op">)</span>,<span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span><span class="va">montereybay_spatial</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span>texture <span class="op">=</span> <span class="st">"desert"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="add_overlay.html">add_overlay</a></span><span class="op">(</span><span class="fu">generate_altitude_overlay</span><span class="op">(</span><span class="va">bathy_hs</span>, <span class="va">montereybay_spatial</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>  <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="add_overlay.html">add_overlay</a></span><span class="op">(</span><span class="fu">generate_altitude_overlay</span><span class="op">(</span><span class="va">snow_hs</span>, <span class="va">montereybay_spatial</span>, <span class="fl">500</span>, <span class="fl">1200</span>, lower<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span>  <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="ambient_shade.html">ambient_shade</a></span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">4</span>,max_search<span class="op">=</span><span class="fl">100</span><span class="op">)</span>,<span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span> <span class="fu"><a href="plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="generate_altitude_overlay-3.png" alt="" width="768" height="768"></span>
 </code></pre></div>
     </div>

@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -90,7 +90,7 @@
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>Convert rayshader RGL scene to ray_mesh object</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/R/convert_rgl_to_raymesh.R" class="external-link"><code>R/convert_rgl_to_raymesh.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/convert_rgl_to_raymesh.R" class="external-link"><code>R/convert_rgl_to_raymesh.R</code></a></small>
     <div class="hidden name"><code>convert_rgl_to_raymesh.Rd</code></div>
     </div>
 
@@ -103,7 +103,10 @@
 <span>  save_shadow <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  water_attenuation <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  water_surface_color <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  water_ior <span class="op">=</span> <span class="fl">1</span></span>
+<span>  water_ior <span class="op">=</span> <span class="fl">1.33</span>,</span>
+<span>  include_ids <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  exclude_ids <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  id_table <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -125,7 +128,19 @@ setting a non-zero water attenuation, where the color comes from the attenuation
 
 
 <dt id="arg-water-ior">water_ior<a class="anchor" aria-label="anchor" href="#arg-water-ior"></a></dt>
-<dd><p>Default <code>1</code>. Water index of refraction.</p></dd>
+<dd><p>Default <code>1.33</code>. Water index of refraction.</p></dd>
+
+
+<dt id="arg-include-ids">include_ids<a class="anchor" aria-label="anchor" href="#arg-include-ids"></a></dt>
+<dd><p>Default <code>NULL</code>. Internal use. Optional rgl ids to include when converting.</p></dd>
+
+
+<dt id="arg-exclude-ids">exclude_ids<a class="anchor" aria-label="anchor" href="#arg-exclude-ids"></a></dt>
+<dd><p>Default <code>NULL</code>. Internal use. Optional rgl ids to exclude when converting.</p></dd>
+
+
+<dt id="arg-id-table">id_table<a class="anchor" aria-label="anchor" href="#arg-id-table"></a></dt>
+<dd><p>Default <code>NULL</code>. Internal use. Optional current rgl ID/tag snapshot.</p></dd>
 
 </dl></div>
     <div id="value">
@@ -137,13 +152,11 @@ setting a non-zero water attenuation, where the color comes from the attenuation
     <h2>Examples</h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">filename_obj</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".obj"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co">#Save model of volcano</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span><span class="va">volcano</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span> <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="plot_3d.html">plot_3d</a></span><span class="op">(</span><span class="va">volcano</span>, zscale <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="plot_3d.html">plot_3d</a></span><span class="op">(</span>zscale <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">rm_obj</span> <span class="op">=</span> <span class="fu">convert_rgl_to_raymesh</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
 </code></pre></div>
     </div>
   </div>

@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -90,7 +90,7 @@
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>make_shadow</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/R/make_shadow.R" class="external-link"><code>R/make_shadow.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/make_shadow.R" class="external-link"><code>R/make_shadow.R</code></a></small>
     <div class="hidden name"><code>make_shadow.Rd</code></div>
     </div>
 
@@ -102,10 +102,11 @@
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">make_shadow</span><span class="op">(</span></span>
 <span>  <span class="va">heightmap</span>,</span>
 <span>  <span class="va">basedepth</span>,</span>
-<span>  <span class="va">shadowwidth</span>,</span>
+<span>  <span class="va">shadow_width</span>,</span>
 <span>  <span class="va">color</span>,</span>
-<span>  <span class="va">shadowcolor</span>,</span>
-<span>  offset <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span></span>
+<span>  <span class="va">shadow_color</span>,</span>
+<span>  offset <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  shadow_texture_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"rayshader.max_shadow_texture_size"</span>, <span class="fl">1024</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -118,11 +119,27 @@
 
 
 <dt id="arg-basedepth">basedepth<a class="anchor" aria-label="anchor" href="#arg-basedepth"></a></dt>
-<dd><p>Default <code>grey20</code>.</p></dd>
+<dd><p>Depth of the shadow layer.</p></dd>
 
 
-<dt id="arg-shadowwidth">shadowwidth<a class="anchor" aria-label="anchor" href="#arg-shadowwidth"></a></dt>
-<dd><p>Default <code>50</code>. Shadow width.</p></dd>
+<dt id="arg-shadow-width">shadow_width<a class="anchor" aria-label="anchor" href="#arg-shadow-width"></a></dt>
+<dd><p>Width of the shadow in matrix units.</p></dd>
+
+
+<dt id="arg-color">color<a class="anchor" aria-label="anchor" href="#arg-color"></a></dt>
+<dd><p>Background color.</p></dd>
+
+
+<dt id="arg-shadow-color">shadow_color<a class="anchor" aria-label="anchor" href="#arg-shadow-color"></a></dt>
+<dd><p>Shadow color.</p></dd>
+
+
+<dt id="arg-offset">offset<a class="anchor" aria-label="anchor" href="#arg-offset"></a></dt>
+<dd><p>Default <code>c(0, 0)</code>. Shadow plane offset.</p></dd>
+
+
+<dt id="arg-shadow-texture-size">shadow_texture_size<a class="anchor" aria-label="anchor" href="#arg-shadow-texture-size"></a></dt>
+<dd><p>Default <code>getOption("rayshader.max_shadow_texture_size", 1024)</code>. Maximum width or height, in pixels, of the blurred shadow texture.</p></dd>
 
 </dl></div>
 

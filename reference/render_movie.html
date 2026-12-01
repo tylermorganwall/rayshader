@@ -21,7 +21,7 @@ adding titles)."><meta property="og:image" content="https://www.rayshader.com/re
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -94,7 +94,7 @@ adding titles)."><meta property="og:image" content="https://www.rayshader.com/re
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>Render Movie</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/R/render_movie.R" class="external-link"><code>R/render_movie.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/render_movie.R" class="external-link"><code>R/render_movie.R</code></a></small>
     <div class="hidden name"><code>render_movie.Rd</code></div>
     </div>
 
@@ -119,7 +119,7 @@ adding titles).</p>
 <span>  width <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  height <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  audio <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  progbar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  progress_bar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -144,7 +144,7 @@ Other options are <code>oscillate</code> (sine wave around <code>theta</code> va
 
 
 <dt id="arg-fps">fps<a class="anchor" aria-label="anchor" href="#arg-fps"></a></dt>
-<dd><p>Default <code>30</code>. Frames per second. Recommmend either 30 or 60 for web.</p></dd>
+<dd><p>Default <code>30</code>. Frames per second. Recommend either 30 or 60 for web.</p></dd>
 
 
 <dt id="arg-phi">phi<a class="anchor" aria-label="anchor" href="#arg-phi"></a></dt>
@@ -177,13 +177,14 @@ be captured at the resolution (and aspect ratio) of the rgl window.</p></dd>
 <dd><p>Default <code>NULL</code>. Optional file with audio to add to the video.</p></dd>
 
 
-<dt id="arg-progbar">progbar<a class="anchor" aria-label="anchor" href="#arg-progbar"></a></dt>
+<dt id="arg-progress-bar">progress_bar<a class="anchor" aria-label="anchor" href="#arg-progress-bar"></a></dt>
 <dd><p>Default <code>TRUE</code> if interactive, <code>FALSE</code> otherwise. If <code>FALSE</code>, turns off progress bar.
 Will display a progress bar when adding an overlay or title.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional parameters to pass to <code><a href="render_snapshot.html">render_snapshot()</a></code>.</p></dd>
+<dd><p>Additional parameters to pass to <code><a href="render_snapshot.html">render_snapshot()</a></code>.
+Deprecated argument spellings are accepted with a warning and forwarded to their current names.</p></dd>
 
 </dl></div>
 
@@ -194,10 +195,10 @@ Will display a progress bar when adding an overlay or title.</p></dd>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">#By default, the function produces a 12 second orbit at 30 frames per second, at 30 degrees azimuth.</span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="va">montereybay</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span><span class="va">montereybay_spatial</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span> <span class="fu"><a href="sphere_shade.html">sphere_shade</a></span><span class="op">(</span>texture<span class="op">=</span><span class="st">"imhof1"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span> <span class="fu"><a href="plot_3d.html">plot_3d</a></span><span class="op">(</span><span class="va">montereybay</span>, zscale<span class="op">=</span><span class="fl">50</span>, water <span class="op">=</span> <span class="cn">TRUE</span>, watercolor<span class="op">=</span><span class="st">"imhof1"</span>,</span></span>
-<span class="r-in"><span>         waterlinecolor<span class="op">=</span><span class="st">"white"</span>, waterlinealpha<span class="op">=</span><span class="fl">0.5</span><span class="op">)</span></span></span>
+<span class="r-in"><span> <span class="fu"><a href="plot_3d.html">plot_3d</a></span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">4</span>, water <span class="op">=</span> <span class="cn">TRUE</span>, water_color<span class="op">=</span><span class="st">"imhof1"</span>,</span></span>
+<span class="r-in"><span>         water_line_color<span class="op">=</span><span class="st">"white"</span>, water_line_alpha<span class="op">=</span><span class="fl">0.5</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co">#Un-comment the following to run:</span></span></span>
 <span class="r-in"><span><span class="co">#render_movie(filename = filename_movie)</span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
@@ -217,10 +218,10 @@ Will display a progress bar when adding an overlay or title.</p></dd>
 <span class="r-in"><span><span class="co">#camera parameters as a vector with type = "custom".</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">phivechalf</span> <span class="op">=</span> <span class="fl">30</span> <span class="op">+</span> <span class="fl">60</span> <span class="op">*</span> <span class="fl">1</span><span class="op">/</span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">7</span>, <span class="fl">20</span>, length.out <span class="op">=</span> <span class="fl">180</span><span class="op">)</span><span class="op">/</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">phivecfull</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">phivechalf</span>, <span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="va">phivechalf</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">phivecfull</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">phivechalf</span>, <span class="fu"><a href="https://rspatial.github.io/terra/reference/flip.html" class="external-link">rev</a></span><span class="op">(</span><span class="va">phivechalf</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">thetavec</span> <span class="op">=</span> <span class="op">-</span><span class="fl">90</span> <span class="op">+</span> <span class="fl">45</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">359</span>,length.out <span class="op">=</span> <span class="fl">360</span><span class="op">)</span> <span class="op">*</span> <span class="va">pi</span><span class="op">/</span><span class="fl">180</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">zoomvec</span> <span class="op">=</span> <span class="fl">0.45</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">*</span> <span class="fl">1</span><span class="op">/</span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">5</span>, <span class="fl">20</span>, length.out <span class="op">=</span> <span class="fl">180</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">zoomvecfull</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">zoomvec</span>, <span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="va">zoomvec</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">zoomvecfull</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">zoomvec</span>, <span class="fu"><a href="https://rspatial.github.io/terra/reference/flip.html" class="external-link">rev</a></span><span class="op">(</span><span class="va">zoomvec</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="co">#Un-comment the following to run</span></span></span>
 <span class="r-in"><span><span class="co">#render_movie(filename = filename_movie, type = "custom",</span></span></span>

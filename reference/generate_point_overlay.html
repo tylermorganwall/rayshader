@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -90,7 +90,7 @@
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>Generate Point Overlay</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/R/generate_point_overlay.R" class="external-link"><code>R/generate_point_overlay.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/generate_point_overlay.R" class="external-link"><code>R/generate_point_overlay.R</code></a></small>
     <div class="hidden name"><code>generate_point_overlay.Rd</code></div>
     </div>
 
@@ -101,7 +101,7 @@
     <div id="ref-usage">
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">generate_point_overlay</span><span class="op">(</span></span>
 <span>  <span class="va">geometry</span>,</span>
-<span>  <span class="va">extent</span>,</span>
+<span>  extent <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  heightmap <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  width <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  height <span class="op">=</span> <span class="cn">NA</span>,</span>
@@ -110,7 +110,8 @@
 <span>  color <span class="op">=</span> <span class="st">"black"</span>,</span>
 <span>  size <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  offset <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span>
-<span>  data_column_width <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  data_column_width <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  fill <span class="op">=</span> <span class="cn">NA</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -123,15 +124,19 @@
 
 
 <dt id="arg-extent">extent<a class="anchor" aria-label="anchor" href="#arg-extent"></a></dt>
-<dd><p>Either an object representing the spatial extent of the scene
+<dd><p>Default <code>NULL</code>. Either an object representing the spatial extent of the scene
 (either from the <code>raster</code>, <code>terra</code>, <code>sf</code>, or <code>sp</code> packages),
 a length-4 numeric vector specifying <code>c("xmin", "xmax","ymin","ymax")</code>, or the spatial object (from
-the previously aforementioned packages) which will be automatically converted to an extent object.</p></dd>
+the previously aforementioned packages) which will be automatically converted to an extent object.
+If omitted, rayshader will infer the extent from <code>heightmap</code> when possible,
+otherwise reuse cached extent metadata from the active scene or the most recent
+raster-backed hillshade call.</p></dd>
 
 
 <dt id="arg-heightmap">heightmap<a class="anchor" aria-label="anchor" href="#arg-heightmap"></a></dt>
 <dd><p>Default <code>NULL</code>. The original height map. Pass this in to extract the dimensions of the resulting
-overlay automatically.</p></dd>
+overlay automatically. If omitted, rayshader will reuse the cached heightmap
+from the active scene or the most recent hillshade call.</p></dd>
 
 
 <dt id="arg-width">width<a class="anchor" aria-label="anchor" href="#arg-width"></a></dt>
@@ -157,8 +162,8 @@ in the final map.</p></dd>
 <code>12</code> = square plus, <code>13</code> = circle cross, <code>14</code> = square and triangle down,
 <code>15</code> = filled square, <code>16</code> = filled circle, <code>17</code> = filled triangle point-up,
 <code>18</code> = filled diamond, <code>19</code> = solid circle, <code>20</code> = bullet (smaller circle),
-<code>21</code> = filled circle blue, <code>22</code> = filled square blue, <code>23</code> = filled diamond blue,
-<code>24</code> = filled triangle point-up blue, <code>25</code> = filled triangle point down blue</p></dd>
+<code>21</code> = circle with border and fill, <code>22</code> = square with border and fill, <code>23</code> = diamond with border and fill,
+<code>24</code> = upward triangle with border and fill, <code>25</code> = downward triangle with border and fill</p></dd>
 
 
 <dt id="arg-color">color<a class="anchor" aria-label="anchor" href="#arg-color"></a></dt>
@@ -177,25 +182,28 @@ in the final map.</p></dd>
 <dd><p>Default <code>NULL</code>. The numeric column to map the width to. The maximum width will be the value
 specified in <code>linewidth</code>.</p></dd>
 
+
+<dt id="arg-fill">fill<a class="anchor" aria-label="anchor" href="#arg-fill"></a></dt>
+<dd><p>Default <code>NA</code>, transparent. Fill color for point symbols 21 through 25.
+<code>color</code> sets their outline color.</p></dd>
+
 </dl></div>
     <div id="value">
     <h2>Value</h2>
-    <p>Semi-transparent overlay with contours.</p>
+    <p>Semi-transparent overlay with points.</p>
     </div>
 
     <div id="ref-examples">
     <h2>Examples</h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co">#Add the included `sf` object with roads to the montereybay dataset</span></span></span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="run_documentation.html">run_documentation</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span> <span class="va">monterey_city</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/sfc.html" class="external-link">st_sfc</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st.html" class="external-link">st_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">121.893611</span>, <span class="fl">36.603056</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span> <span class="va">montereybay</span> <span class="op">|&gt;</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co">#Add the included `sf` object with roads to the montereybay_spatial dataset</span></span></span>
+<span class="r-in"><span><span class="va">monterey_city</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/sfc.html" class="external-link">st_sfc</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st.html" class="external-link">st_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">121.893611</span>, <span class="fl">36.603056</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_crs.html" class="external-link">st_crs</a></span><span class="op">(</span><span class="va">monterey_city</span><span class="op">)</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_crs.html" class="external-link">st_crs</a></span><span class="op">(</span><span class="va">montereybay_spatial</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">montereybay_spatial</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>   <span class="fu"><a href="height_shade.html">height_shade</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>   <span class="fu"><a href="add_overlay.html">add_overlay</a></span><span class="op">(</span><span class="fu">generate_point_overlay</span><span class="op">(</span><span class="va">monterey_city</span>, color<span class="op">=</span><span class="st">"red"</span>, size<span class="op">=</span><span class="fl">2</span>,</span></span>
-<span class="r-in"><span>                                   <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">montereybay</span>,<span class="st">"extent"</span><span class="op">)</span>, heightmap <span class="op">=</span> <span class="va">montereybay</span><span class="op">)</span><span class="op">)</span>  <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>   <span class="fu"><a href="add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="ray_shade.html">ray_shade</a></span><span class="op">(</span><span class="va">montereybay</span>,zscale<span class="op">=</span><span class="fl">50</span><span class="op">)</span>,<span class="fl">0.3</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>   <span class="fu"><a href="add_overlay.html">add_overlay</a></span><span class="op">(</span><span class="fu">generate_point_overlay</span><span class="op">(</span><span class="va">monterey_city</span>, color<span class="op">=</span><span class="st">"red"</span>, size<span class="op">=</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span>  <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>   <span class="fu"><a href="add_shadow.html">add_shadow</a></span><span class="op">(</span><span class="fu"><a href="ray_shade.html">ray_shade</a></span><span class="op">(</span>vertical_exaggeration <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>,<span class="fl">0.3</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>   <span class="fu"><a href="plot_map.html">plot_map</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-plt img"><img src="generate_point_overlay-1.png" alt="" width="768" height="768"></span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in plot_sf(x, ...):</span> NA value(s) in bounding box. Trying to plot empty geometries?</span>
 </code></pre></div>
     </div>
   </div>

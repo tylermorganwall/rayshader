@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -90,7 +90,7 @@
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>Convert Color</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/R/convert_color.R" class="external-link"><code>R/convert_color.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/convert_color.R" class="external-link"><code>R/convert_color.R</code></a></small>
     <div class="hidden name"><code>convert_color.Rd</code></div>
     </div>
 
@@ -107,8 +107,17 @@
 
 
 <dl><dt id="arg-color">color<a class="anchor" aria-label="anchor" href="#arg-color"></a></dt>
-<dd><p>The color to convert. Can be either a hexadecimal code, or a numeric rgb
+<dd><p>The color to convert. Can be an R color name, a hexadecimal code, an <code>rgb(r, g, b)</code> string
+with channels between <code>0</code> and <code>255</code>, or a numeric rgb
 vector listing three intensities between <code>0</code> and <code>1</code>.</p></dd>
+
+
+<dt id="arg-as-hex">as_hex<a class="anchor" aria-label="anchor" href="#arg-as-hex"></a></dt>
+<dd><p>Default <code>FALSE</code>. Return a hexadecimal color instead of numeric channels.</p></dd>
+
+
+<dt id="arg-linear">linear<a class="anchor" aria-label="anchor" href="#arg-linear"></a></dt>
+<dd><p>Default <code>FALSE</code>. Convert numeric output from sRGB to linear RGB.</p></dd>
 
 </dl></div>
     <div id="value">

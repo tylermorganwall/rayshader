@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -90,7 +90,7 @@
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>Create Texture</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/R/create_texture.R" class="external-link"><code>R/create_texture.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/create_texture.R" class="external-link"><code>R/create_texture.R</code></a></small>
     <div class="hidden name"><code>create_texture.Rd</code></div>
     </div>
 
@@ -100,14 +100,15 @@
 
     <div id="ref-usage">
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">create_texture</span><span class="op">(</span></span>
-<span>  <span class="va">lightcolor</span>,</span>
-<span>  <span class="va">shadowcolor</span>,</span>
-<span>  <span class="va">leftcolor</span>,</span>
-<span>  <span class="va">rightcolor</span>,</span>
-<span>  <span class="va">centercolor</span>,</span>
-<span>  cornercolors <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">light_color</span>,</span>
+<span>  <span class="va">shadow_color</span>,</span>
+<span>  <span class="va">left_color</span>,</span>
+<span>  <span class="va">right_color</span>,</span>
+<span>  <span class="va">center_color</span>,</span>
+<span>  corner_colors <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  old_method <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  darken <span class="op">=</span> <span class="fl">1</span></span>
+<span>  darken <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -115,30 +116,30 @@
     <h2>Arguments</h2>
 
 
-<dl><dt id="arg-lightcolor">lightcolor<a class="anchor" aria-label="anchor" href="#arg-lightcolor"></a></dt>
+<dl><dt id="arg-light-color">light_color<a class="anchor" aria-label="anchor" href="#arg-light-color"></a></dt>
 <dd><p>The main highlight color. Corresponds to the top center of the texture map.</p></dd>
 
 
-<dt id="arg-shadowcolor">shadowcolor<a class="anchor" aria-label="anchor" href="#arg-shadowcolor"></a></dt>
+<dt id="arg-shadow-color">shadow_color<a class="anchor" aria-label="anchor" href="#arg-shadow-color"></a></dt>
 <dd><p>The main shadow color. Corresponds to the bottom center of the texture map. This color represents slopes directed
 directly opposite to the main highlight color.</p></dd>
 
 
-<dt id="arg-leftcolor">leftcolor<a class="anchor" aria-label="anchor" href="#arg-leftcolor"></a></dt>
+<dt id="arg-left-color">left_color<a class="anchor" aria-label="anchor" href="#arg-left-color"></a></dt>
 <dd><p>The left fill color. Corresponds to the left center of the texture map. This color represents slopes directed
 90 degrees to the left of the main highlight color.</p></dd>
 
 
-<dt id="arg-rightcolor">rightcolor<a class="anchor" aria-label="anchor" href="#arg-rightcolor"></a></dt>
+<dt id="arg-right-color">right_color<a class="anchor" aria-label="anchor" href="#arg-right-color"></a></dt>
 <dd><p>The right fill color. Corresponds to the right center of the texture map. This color represents slopes directed
 90 degrees to the right of the main highlight color.</p></dd>
 
 
-<dt id="arg-centercolor">centercolor<a class="anchor" aria-label="anchor" href="#arg-centercolor"></a></dt>
+<dt id="arg-center-color">center_color<a class="anchor" aria-label="anchor" href="#arg-center-color"></a></dt>
 <dd><p>The center color. Corresponds to the center of the texture map. This color represents flat areas.</p></dd>
 
 
-<dt id="arg-cornercolors">cornercolors<a class="anchor" aria-label="anchor" href="#arg-cornercolors"></a></dt>
+<dt id="arg-corner-colors">corner_colors<a class="anchor" aria-label="anchor" href="#arg-corner-colors"></a></dt>
 <dd><p>Default <code>NULL</code>. The colors at the corners, in this order: NW, NE, SW, SE. If this vector isn't present (or
 all corners are specified), the mid-points will just be interpolated from the main colors.</p></dd>
 
@@ -150,6 +151,10 @@ which had non-standard color handling.</p></dd>
 
 <dt id="arg-darken">darken<a class="anchor" aria-label="anchor" href="#arg-darken"></a></dt>
 <dd><p>Default <code>1</code>. Amount to darken the colors.</p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Deprecated argument spellings are accepted with a warning and forwarded to their current names.</p></dd>
 
 </dl></div>
 

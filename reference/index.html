@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -109,6 +109,10 @@
         </td>
         <td><p>Calculate Constant Color Map</p></td>
       </tr><tr><td>
+          <p><code><a href="haze_shade.html">haze_shade()</a></code> </p>
+        </td>
+        <td><p>Calculate Haze Overlay</p></td>
+      </tr><tr><td>
           <p><code><a href="height_shade.html">height_shade()</a></code> </p>
         </td>
         <td><p>Calculate Terrain Color Map</p></td>
@@ -116,6 +120,10 @@
           <p><code><a href="lamb_shade.html">lamb_shade()</a></code> </p>
         </td>
         <td><p>Calculate Lambert Shading Map</p></td>
+      </tr><tr><td>
+          <p><code><a href="radiance_shade.html">radiance_shade()</a></code> </p>
+        </td>
+        <td><p>Calculate Radiance Shade Overlay</p></td>
       </tr><tr><td>
           <p><code><a href="ray_shade.html">ray_shade()</a></code> </p>
         </td>
@@ -165,6 +173,10 @@
         </td>
         <td><p>Generate Polygon Overlay</p></td>
       </tr><tr><td>
+          <p><code><a href="generate_raster_overlay.html">generate_raster_overlay()</a></code> </p>
+        </td>
+        <td><p>Generate Raster Overlay</p></td>
+      </tr><tr><td>
           <p><code><a href="generate_scalebar_overlay.html">generate_scalebar_overlay()</a></code> </p>
         </td>
         <td><p>Generate Scalebar Overlay</p></td>
@@ -208,6 +220,10 @@
           <p><code><a href="plot_map.html">plot_map()</a></code> </p>
         </td>
         <td><p>Plot Map</p></td>
+      </tr><tr><td>
+          <p><code><a href="spatialize_image.html">spatialize_image()</a></code> </p>
+        </td>
+        <td><p>Spatialize a Rayshader Image</p></td>
       </tr><tr><td>
           <p><code><a href="save_3dprint.html">save_3dprint()</a></code> </p>
         </td>
@@ -281,6 +297,10 @@
         </td>
         <td><p>Render Movie</p></td>
       </tr><tr><td>
+          <p><code><a href="render_movie_hq.html">render_movie_hq()</a></code> </p>
+        </td>
+        <td><p>Render High Quality Movie</p></td>
+      </tr><tr><td>
           <p><code><a href="render_multipolygonz.html">render_multipolygonz()</a></code> </p>
         </td>
         <td><p>Render MULTIPOLYGON Z Geometry</p></td>
@@ -292,6 +312,10 @@
           <p><code><a href="render_path.html">render_path()</a></code> </p>
         </td>
         <td><p>Render Path</p></td>
+      </tr><tr><td>
+          <p><code><a href="render_people.html">render_people()</a></code> </p>
+        </td>
+        <td><p>Render People</p></td>
       </tr><tr><td>
           <p><code><a href="render_points.html">render_points()</a></code> </p>
         </td>
@@ -309,6 +333,10 @@
         </td>
         <td><p>Resize the rgl Window</p></td>
       </tr><tr><td>
+          <p><code><a href="render_roads.html">render_roads()</a></code> </p>
+        </td>
+        <td><p>Render Road Paths</p></td>
+      </tr><tr><td>
           <p><code><a href="render_scalebar.html">render_scalebar()</a></code> </p>
         </td>
         <td><p>Render Scale Bar</p></td>
@@ -317,6 +345,14 @@
         </td>
         <td><p>Render Snapshot of 3D Visualization</p></td>
       </tr><tr><td>
+          <p><code><a href="render_streams.html">render_streams()</a></code> </p>
+        </td>
+        <td><p>Render Stream Paths</p></td>
+      </tr><tr><td>
+          <p><code><a href="render_trails.html">render_trails()</a></code> </p>
+        </td>
+        <td><p>Render Trail Paths</p></td>
+      </tr><tr><td>
           <p><code><a href="render_tree.html">render_tree()</a></code> </p>
         </td>
         <td><p>Render Tree</p></td>
@@ -324,6 +360,14 @@
           <p><code><a href="render_water.html">render_water()</a></code> </p>
         </td>
         <td><p>Render Water Layer</p></td>
+      </tr><tr><td>
+          <p><code><a href="render_zaxis.html">render_zaxis()</a></code> </p>
+        </td>
+        <td><p>Render Z-Axis</p></td>
+      </tr><tr><td>
+          <p><code><a href="get_scene_metadata.html">get_scene_metadata()</a></code> </p>
+        </td>
+        <td><p>Get Cached Scene Metadata</p></td>
       </tr></tbody><tbody><tr><th colspan="2">
           <h2 id="helper-functions-for-manipulating-rasters">Helper functions for manipulating rasters <a href="#helper-functions-for-manipulating-rasters" class="anchor" aria-hidden="true"></a></h2>
           <p class="section-desc"></p><p>Helper functions to manipulate and simplify rasters.</p>
@@ -341,9 +385,21 @@
         </td>
         <td><p>Resize Matrix</p></td>
       </tr><tr><td>
+          <p><code><a href="resize_spatial.html">resize_spatial()</a></code> </p>
+        </td>
+        <td><p>Resize a SpatRaster while preserving spatial metadata</p></td>
+      </tr><tr><td>
           <p><code><a href="reduce_matrix_size.html">reduce_matrix_size()</a></code> </p>
         </td>
         <td><p>Reduce Matrix Size (defunct)</p></td>
+      </tr><tr><td>
+          <p><code><a href="shift_terrain.html">shift_terrain()</a></code> </p>
+        </td>
+        <td><p>Shift a Heightmap Surface</p></td>
+      </tr><tr><td>
+          <p><code><a href="volcano_spatial.html">volcano_spatial()</a></code> </p>
+        </td>
+        <td><p>Georeferenced Maungawhau Volcano Elevation Raster</p></td>
       </tr></tbody><tbody><tr><th colspan="2">
           <h2 id="included-data">Included Data <a href="#included-data" class="anchor" aria-hidden="true"></a></h2>
           <p class="section-desc"></p><p>Elevation data included with rayshader</p>
@@ -351,7 +407,11 @@
       </tr></tbody><tbody><tr><td>
           <p><code><a href="montereybay.html">montereybay</a></code> </p>
         </td>
-        <td><p>Monterey Bay combined topographic and bathymetric elevation matrix.</p></td>
+        <td><p>Monterey Bay combined topographic and bathymetric elevation matrix</p></td>
+      </tr><tr><td>
+          <p><code><a href="montereybay_spatial.html">montereybay_spatial</a></code> </p>
+        </td>
+        <td><p>Monterey Bay spatial elevation raster</p></td>
       </tr><tr><td>
           <p><code><a href="monterey_counties_sf.html">monterey_counties_sf</a></code> </p>
         </td>
@@ -360,6 +420,10 @@
           <p><code><a href="monterey_roads_sf.html">monterey_roads_sf</a></code> </p>
         </td>
         <td><p>Road Data Around Monterey Bay</p></td>
+      </tr><tr><td>
+          <p><code><a href="volcano_trails.html">volcano_trails</a></code> </p>
+        </td>
+        <td><p>Walking Trails Around Maungawhau</p></td>
       </tr><tr><td>
           <p><code><a href="washington_monument_multipolygonz.html">washington_monument_multipolygonz</a></code> </p>
         </td>
@@ -376,14 +440,6 @@
           <p><code><a href="flag_pole_obj.html">flag_pole_obj()</a></code> </p>
         </td>
         <td><p>Flag Pole 3D Model</p></td>
-      </tr></tbody><tbody><tr><th colspan="2">
-          <h2 id="pkgdown-utils">pkgdown utils <a href="#pkgdown-utils" class="anchor" aria-hidden="true"></a></h2>
-          <p class="section-desc"></p><p>Internal but must be exported to meet CRAN guidelines</p>
-        </th>
-      </tr></tbody><tbody><tr><td>
-          <p><code><a href="run_documentation.html">run_documentation()</a></code> </p>
-        </td>
-        <td><p>Run Documentation</p></td>
       </tr></tbody></table></div>
 
   <div class="col-md-3 hidden-xs hidden-sm" id="pkgdown-sidebar">

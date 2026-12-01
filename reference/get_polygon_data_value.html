@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -90,7 +90,7 @@
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>Get Data Value from spatial object</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/R/get_polygon_data_value.R" class="external-link"><code>R/get_polygon_data_value.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/get_polygon_data_value.R" class="external-link"><code>R/get_polygon_data_value.R</code></a></small>
     <div class="hidden name"><code>get_polygon_data_value.Rd</code></div>
     </div>
 
@@ -103,7 +103,9 @@
 <span>  <span class="va">polygon</span>,</span>
 <span>  data_column_name <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  default_value <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  scale_data <span class="op">=</span> <span class="fl">1</span></span>
+<span>  scale_data <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  data_column_arg <span class="op">=</span> <span class="st">"data_column"</span>,</span>
+<span>  caller <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -112,7 +114,27 @@
 
 
 <dl><dt id="arg-polygon">polygon<a class="anchor" aria-label="anchor" href="#arg-polygon"></a></dt>
-<dd><p>This is an sf object</p></dd>
+<dd><p>This is an sf object.</p></dd>
+
+
+<dt id="arg-data-column-name">data_column_name<a class="anchor" aria-label="anchor" href="#arg-data-column-name"></a></dt>
+<dd><p>Default <code>NULL</code>. Column name to use for values.</p></dd>
+
+
+<dt id="arg-default-value">default_value<a class="anchor" aria-label="anchor" href="#arg-default-value"></a></dt>
+<dd><p>Default <code>0</code>. Value to use when <code>data_column_name</code> is <code>NULL</code>.</p></dd>
+
+
+<dt id="arg-scale-data">scale_data<a class="anchor" aria-label="anchor" href="#arg-scale-data"></a></dt>
+<dd><p>Default <code>1</code>. Amount to scale values by.</p></dd>
+
+
+<dt id="arg-data-column-arg">data_column_arg<a class="anchor" aria-label="anchor" href="#arg-data-column-arg"></a></dt>
+<dd><p>Default <code>"data_column"</code>. Argument name used for diagnostics.</p></dd>
+
+
+<dt id="arg-caller">caller<a class="anchor" aria-label="anchor" href="#arg-caller"></a></dt>
+<dd><p>Default <code>NULL</code>. Calling function name used in error messages.</p></dd>
 
 </dl></div>
 

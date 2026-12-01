@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.41.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
       </span>
     </div>
 
@@ -90,7 +90,7 @@
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>make_water</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/codex/add-bash-source-builds-master/R/make_water.R" class="external-link"><code>R/make_water.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/make_water.R" class="external-link"><code>R/make_water.R</code></a></small>
     <div class="hidden name"><code>make_water.Rd</code></div>
     </div>
 
@@ -101,10 +101,19 @@
     <div id="ref-usage">
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">make_water</span><span class="op">(</span></span>
 <span>  <span class="va">heightmap</span>,</span>
-<span>  waterheight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">heightmap</span><span class="op">)</span>,</span>
-<span>  watercolor <span class="op">=</span> <span class="st">"lightblue"</span>,</span>
+<span>  waterheight <span class="op">=</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/summarize-generics.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">heightmap</span><span class="op">)</span>,</span>
+<span>  water_color <span class="op">=</span> <span class="st">"lightblue"</span>,</span>
 <span>  zscale <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  wateralpha <span class="op">=</span> <span class="fl">0.5</span></span>
+<span>  water_alpha <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>  water_render_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"polygon"</span>, <span class="st">"raster"</span>, <span class="st">"optimized"</span>, <span class="st">"legacy"</span><span class="op">)</span>,</span>
+<span>  water_edge_extension <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>  water_edge_clamp <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  water_polygon_failure <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"raster"</span>, <span class="st">"remove"</span><span class="op">)</span>,</span>
+<span>  heightmap_extent <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  heightmap_crs <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  water_surface_tolerance <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  water_elevation <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  parallel <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -117,10 +126,10 @@
 
 
 <dt id="arg-waterheight">waterheight<a class="anchor" aria-label="anchor" href="#arg-waterheight"></a></dt>
-<dd><p>Default <code>0</code>.</p></dd>
+<dd><p>Default <code>0</code>. Water level. Either a scalar, a matrix with the same dimensions as <code>heightmap</code>, or a spatial raster that can be projected/resampled to the heightmap grid.</p></dd>
 
 
-<dt id="arg-watercolor">watercolor<a class="anchor" aria-label="anchor" href="#arg-watercolor"></a></dt>
+<dt id="arg-water-color">water_color<a class="anchor" aria-label="anchor" href="#arg-water-color"></a></dt>
 <dd><p>Default <code>blue</code>.</p></dd>
 
 
@@ -129,8 +138,44 @@
 of 1 meter and the grid values are separated by 10 meters, <code>zscale</code> would be 10.</p></dd>
 
 
-<dt id="arg-wateralpha">wateralpha<a class="anchor" aria-label="anchor" href="#arg-wateralpha"></a></dt>
+<dt id="arg-water-alpha">water_alpha<a class="anchor" aria-label="anchor" href="#arg-water-alpha"></a></dt>
 <dd><p>Default <code>0.5</code>. Water transparency.</p></dd>
+
+
+<dt id="arg-water-render-method">water_render_method<a class="anchor" aria-label="anchor" href="#arg-water-render-method"></a></dt>
+<dd><p>Default <code>"polygon"</code>. Water meshing method. <code>"raster"</code> renders water at the supplied elevation and emits sidewalls down to the terrain wherever exposed water floats above the surface; <code>"polygon"</code> preserves polygon footprints and holes, extruding from the lowest terrain beneath each part to a flat water level; <code>"optimized"</code> fits each spatial water component by matching flooded terrain-triangle area to raster footprint area, then clips the fixed-grid terrain triangles; <code>"legacy"</code> uses the previous box/grid renderer.</p></dd>
+
+
+<dt id="arg-water-edge-extension">water_edge_extension<a class="anchor" aria-label="anchor" href="#arg-water-edge-extension"></a></dt>
+<dd><p>Default <code>0.5</code>. For spatial <code>waterheight</code> inputs, amount in grid cells to expand finite water cells at boundary edges, up to a maximum of half a cell.</p></dd>
+
+
+<dt id="arg-water-edge-clamp">water_edge_clamp<a class="anchor" aria-label="anchor" href="#arg-water-edge-clamp"></a></dt>
+<dd><p>Default <code>FALSE</code>. For spatial <code>waterheight</code> inputs, if <code>TRUE</code>, resolves each connected water footprint to a single level, then lowers it by the largest finite exterior sidewall height after edge expansion. Heightmap-boundary and NA-slice edges are ignored when computing the lowering amount.</p></dd>
+
+
+<dt id="arg-water-polygon-failure">water_polygon_failure<a class="anchor" aria-label="anchor" href="#arg-water-polygon-failure"></a></dt>
+<dd><p>Default <code>"raster"</code>. Behavior for <code>"optimized"</code> water components that cannot be fit to an admissible terrain-triangle flood. <code>"raster"</code> renders the failed component with the raster method; <code>"remove"</code> omits it.</p></dd>
+
+
+<dt id="arg-heightmap-extent">heightmap_extent<a class="anchor" aria-label="anchor" href="#arg-heightmap-extent"></a></dt>
+<dd><p>Default <code>NULL</code>. Active scene extent for spatial <code>waterheight</code> inputs.</p></dd>
+
+
+<dt id="arg-heightmap-crs">heightmap_crs<a class="anchor" aria-label="anchor" href="#arg-heightmap-crs"></a></dt>
+<dd><p>Default <code>NULL</code>. Active scene CRS for spatial <code>waterheight</code> inputs.</p></dd>
+
+
+<dt id="arg-water-surface-tolerance">water_surface_tolerance<a class="anchor" aria-label="anchor" href="#arg-water-surface-tolerance"></a></dt>
+<dd><p>Default <code>NULL</code>. Near-coincidence tolerance for exact polygon water, in terrain elevation units.</p></dd>
+
+
+<dt id="arg-water-elevation">water_elevation<a class="anchor" aria-label="anchor" href="#arg-water-elevation"></a></dt>
+<dd><p>Default <code>NULL</code>. Explicit elevations for polygon footprints.</p></dd>
+
+
+<dt id="arg-parallel">parallel<a class="anchor" aria-label="anchor" href="#arg-parallel"></a></dt>
+<dd><p>Default <code>TRUE</code>. Build large exact-polygon water batches in separate R workers.</p></dd>
 
 </dl></div>
 
