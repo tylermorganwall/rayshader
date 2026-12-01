@@ -277,10 +277,6 @@ make_base = function(
       ] = horizontal_heights[horizontal_sides[, 2] == basedepth] /
         (max_hside_y - min_hside_y)
 
-      #Set bottom texcoords
-      horizontal_texcoords_x[1:6] = 0.99
-      horizontal_texcoords_y[1:6] = 0.99
-
       min_vside_y = min(vertical_sides[, 2], na.rm = TRUE)
       max_vside_y = max(vertical_sides[, 2], na.rm = TRUE)
 
