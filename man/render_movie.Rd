@@ -30,7 +30,7 @@ Other options are \code{oscillate} (sine wave around \code{theta} value, coverin
 
 \item{frames}{Default \code{360}. Number of frames to render.}
 
-\item{fps}{Default \code{30}. Frames per second. Recommmend either 30 or 60 for web.}
+\item{fps}{Default \code{30}. Frames per second. Recommend either 30 or 60 for web.}
 
 \item{phi}{Defaults to current view. Azimuth values, in degrees.}
 

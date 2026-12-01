@@ -38,7 +38,7 @@
 #'@param x Vector of x coordinates (or other coordinate in the same coordinate reference system as extent).
 #'@param y Vector of y coordinates (or other coordinate in the same coordinate reference system as extent).
 #'@param altitude Default `NULL`. Elevation of each point, in units of the elevation matrix (scaled by `zscale`).
-#'If left `NULL`, this will be just the elevation value at ths surface, offset by `offset`. If a single value,
+#'If left `NULL`, this will be just the elevation value at this surface, offset by `offset`. If a single value,
 #'the OBJ will be rendered at that altitude. When one horizontal location is
 #'supplied with multiple altitude values, that location is repeated to place one
 #'OBJ at each altitude.

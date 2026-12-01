@@ -155,7 +155,7 @@ your 3D visualizations:
 - `render_floating_overlay()` renders a 2D floating overlay over the
   map.
 - `render_clouds()` renders a 3D floating cloud layer over the map.
-- `render_water()` adds a 3D tranparent water layer to 3D maps, after
+- `render_water()` adds a 3D transparent water layer to 3D maps, after
   the rgl device has already been created. This can either add to a map
   that does not already have a water layer, or replace an existing water
   layer on the map.
@@ -542,7 +542,7 @@ render_highquality(
 You can also easily add a water layer by setting `water = TRUE` in
 `plot_3d()` (and setting `water_input` if the water level is not 0), or
 by using the function `render_water()` after the 3D map has been
-rendered. You can customize the appearance and transparancy of the water
+rendered. You can customize the appearance and transparency of the water
 layer via function arguments. Here’s an example using
 bathymetric/topographic data of Monterey Bay, CA (included with
 rayshader):

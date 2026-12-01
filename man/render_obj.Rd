@@ -85,7 +85,7 @@ for \code{rgl_tag}. A clear-only call returns without rendering a replacement.}
 \item{y}{Vector of y coordinates (or other coordinate in the same coordinate reference system as extent).}
 
 \item{altitude}{Default \code{NULL}. Elevation of each point, in units of the elevation matrix (scaled by \code{zscale}).
-If left \code{NULL}, this will be just the elevation value at ths surface, offset by \code{offset}. If a single value,
+If left \code{NULL}, this will be just the elevation value at this surface, offset by \code{offset}. If a single value,
 the OBJ will be rendered at that altitude. When one horizontal location is
 supplied with multiple altitude values, that location is repeated to place one
 OBJ at each altitude.}

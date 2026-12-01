@@ -49,6 +49,7 @@ plot_gg(
   saved_shadow_matrix = NULL,
   monitor_gamma = 1.8,
   plot = TRUE,
+  flat_legend = FALSE,
   ...
 )
 }
@@ -103,7 +104,7 @@ variable is ignored when performing the 3D projection).}
 If you pass in a number, the space between polygons will be a line of that width. You can also specify a number to control the thickness of the offset.
 Note: this feature may end up removing thin polygons from the plot entirely--use with care.}
 
-\item{flat_substrate}{Default \code{FALSE}. If \code{TRUE}, render the captured ggplot texture on flat solid plot panels instead of using the panel aesthetics as the surface height. Guides and legends retain their rendered height mapping, and the resulting scene can be used as a base for later \verb{render_*()} calls.}
+\item{flat_substrate}{Default \code{FALSE}. If \code{TRUE}, render the captured ggplot texture on flat solid plot panels instead of using the panel aesthetics as the surface height. Guides and legends retain their rendered height mapping unless \code{flat_legend = TRUE}, and the resulting scene can be used as a base for later \verb{render_*()} calls.}
 
 \item{flat_plot_render}{Default \code{FALSE}. Whether to render a flat version of the ggplot above (or alongside) the 3D version.}
 
@@ -174,7 +175,7 @@ units. Also prints information about the mesh triangulation if
 \item{emboss_text}{Default \code{0}, max \code{1}. Amount to emboss the text, where \code{1} is the tallest feature in the scene.}
 
 \item{emboss_grid}{Default \code{0}, max \code{1}. Amount to emboss the grid lines, where \code{1} is the tallest feature in the scene.
-By default, the minor grid lines will be half the size of the major lines. Pass a length-2 vector to specify them seperately (second value
+By default, the minor grid lines will be half the size of the major lines. Pass a length-2 vector to specify them separately (second value
 is the minor grid height).}
 
 \item{guide_bar_bleed_px}{Default \code{3L}. Number of rendered pixels to widen a continuous guide colorbar orthogonally without changing the guide layout. This ensures
@@ -201,6 +202,9 @@ previous invocation of \code{\link[=plot_gg]{plot_gg()}} with \code{save_shadow_
 \item{monitor_gamma}{Default \code{1.8}. Undo the gamma correction applied by the png device. Ignored if \code{ragg} is installed or the \code{cairo} PNG device is available.}
 
 \item{plot}{Default \code{TRUE}. Whether to plot the image when \code{preview = TRUE}, or just return the RGBA rayimg.}
+
+\item{flat_legend}{Default \code{FALSE}. If \code{TRUE}, keep the ggplot legend visible but flat, without changing the data panel's relief.
+Use \code{solid_depth} in \code{...} to adjust the base independently, or \code{solid = FALSE} to omit it.}
 
 \item{...}{Additional arguments to be passed to \code{\link[=plot_3d]{plot_3d()}}.
 Deprecated argument spellings are accepted with a warning and forwarded to their current names.}
