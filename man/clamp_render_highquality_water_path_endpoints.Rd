@@ -22,6 +22,7 @@ clamp.}
 List of clamped line matrices.
 }
 \description{
-Clamp nearby water path endpoints
+Snap the prepared endpoints of a joined stream group to other paths in
+the group before buffering the lines into a stream footprint.
 }
 \keyword{internal}
