@@ -1,5 +1,12 @@
 # rayshader 1.0.1
 
+## New features
+
+- `plot_gg(flat_legend = TRUE)` keeps the legend visible and flat while the
+  data panel retains its relief. [#364](https://github.com/tylermorganwall/rayshader/pull/364)
+- `generate_point_overlay()` accepts a `fill` color for point symbols 21–25.
+  `color` controls their outlines, and the fill defaults to transparent. [#362](https://github.com/tylermorganwall/rayshader/pull/362)
+
 ## Bugfixes
 
 - `plot_3d()` and `render_water()` keep polygon water from showing through
@@ -7,6 +14,29 @@
 - `plot_3d()` skips isolated DEM samples and one-sample-wide lines surrounded
   by missing elevations. Only complete grid squares contribute terrain, base
   walls, and water. A DEM with no complete squares produces an empty scene.
+- `plot_3d(soil = TRUE)` maps the soil texture correctly along base walls on
+  heightmaps with missing elevations. [#365](https://github.com/tylermorganwall/rayshader/pull/365)
+- `save_3dprint()` includes the bottom of the terrain base when exporting a
+  masked heightmap to STL. [#357](https://github.com/tylermorganwall/rayshader/pull/357)
+- `save_obj()` exports triangle faces from rgl surfaces that store vertices
+  without a face index. [#363](https://github.com/tylermorganwall/rayshader/pull/363)
+
+## Documentation
+
+- The Ubuntu installation guide lists the system packages needed to build from
+  source on Ubuntu 24.04 and explains how to install a binary with r2u. [#359](https://github.com/tylermorganwall/rayshader/pull/359)
+- `save_png()` help shows how to write a 16-bit TIFF directly from an in-memory
+  hillshade with `rayimage::ray_write_image()`. [#360](https://github.com/tylermorganwall/rayshader/pull/360)
+
+## Other
+
+- `sphere_shade()` uses less memory when making missing elevations transparent
+  by transposing only the logical mask. [#361](https://github.com/tylermorganwall/rayshader/pull/361)
+- `detect_water()` avoids a redundant pass over the surface normals when
+  identifying flat terrain. [#358](https://github.com/tylermorganwall/rayshader/pull/358)
+- GitHub branch builds provide source tarballs with SHA-256 checksums and the
+  source commit. The latest successful `master` tarball is available from the
+  [source-master release](https://github.com/tylermorganwall/rayshader/releases/tag/source-master). [#353](https://github.com/tylermorganwall/rayshader/pull/353)
 
 # rayshader 1.0.0
 
