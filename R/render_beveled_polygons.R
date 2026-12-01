@@ -133,7 +133,11 @@
 #'
 #' # Rendering the polygons with `render_highquality()`
 #' poly_material = rayrender::glossy(color = "#900",gloss=0.4)
-#' render_highquality(rgl_materials =  list("obj_raymesh_beveled_polygon" = poly_material))
+#' render_highquality(
+#'   samples = 16,
+#'   denoise = TRUE,
+#'   rgl_materials = list("obj_raymesh_beveled_polygon" = poly_material)
+#' )
 #'
 #' # We can scale the size of the polygon to a column in the `sf` object as well:
 #' # raybevel::generate_bevel() function. We can scale this data down using the `scale_data`
@@ -147,7 +151,11 @@
 #'                  clear_previous = TRUE)
 #' render_zaxis(data = "beveled_polygon")
 #' render_camera(theta=194, phi= 35,   zoom = 0.7, fov= 80)
-#' render_highquality(rgl_materials = list("obj_raymesh_beveled_polygon" = poly_material))
+#' render_highquality(
+#'   samples = 16,
+#'   denoise = TRUE,
+#'   rgl_materials = list("obj_raymesh_beveled_polygon" = poly_material)
+#' )
 render_beveled_polygons = function(
   polygon,
   material = "grey",
