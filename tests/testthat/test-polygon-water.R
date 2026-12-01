@@ -244,6 +244,73 @@ test_that('polygon is the public default', {
   )
 })
 
+test_that("polygon water and the solid base have separate cut faces", {
+  local_rgl_use_null()
+  withr::defer(if (rgl::cur3d() != 0) rgl::close3d())
+  withr::defer(reset_scene_context())
+  terrain = matrix(rep(-3:3, 5), 7, 5)
+  plot_3d_test(
+    height_shade(terrain),
+    terrain,
+    water = TRUE,
+    shadow = FALSE
+  )
+  objects = rgl::ids3d(tags = TRUE)
+  base = rgl::rgl.attrib(objects$id[objects$tag == "base"], "vertices")
+  water = polygon_water_test_vertices()
+  for (axis in c(1, 3)) {
+    gap = (range(base[, axis]) - range(water[, axis])) * c(-1, 1)
+    expect_true(all(gap > 0 & gap < 0.001))
+  }
+  expect_equal(max(water[, 2]), 0)
+  expect_lt(min(water[, 2]), min(terrain))
+
+  # Redrawing through the overlay recovery path must give the same sidewall
+  # clearance, top, and bottom as the native builder.
+  local_mocked_bindings(
+    build_polygon_water_meshes_cpp = function(...) {
+      list(list(mesh = NULL, error = "retry overlay"))
+    },
+    .package = "rayshader"
+  )
+  render_water(water_input = 0)
+  expect_equal(
+    apply(polygon_water_test_vertices(), 2, range),
+    apply(water, 2, range)
+  )
+})
+
+test_that("polygon water clears soil walls around missing terrain", {
+  local_rgl_use_null()
+  withr::defer(if (rgl::cur3d() != 0) rgl::close3d())
+  withr::defer(reset_scene_context())
+  terrain = matrix(0, 9, 9)
+  terrain[5, 5] = NA
+  plot_3d_test(
+    array(0.5, c(9, 9, 3)),
+    terrain,
+    water_input = 2,
+    soil = TRUE,
+    shadow = FALSE
+  )
+  water = polygon_water_test_vertices()
+  radius = pmax(abs(water[, 1]), abs(water[, 3]))
+  hole = radius[radius < 1.5]
+  expect_gt(length(hole), 0)
+  expect_true(all(hole > 1 & hole < 1.001))
+
+  # A narrow footprint inside the usual clearance still keeps its area.
+  polygons = sf::st_as_sfc(c(
+    "POLYGON ((3.99999 0,4 0,4 1,3.99999 1,3.99999 0))",
+    "POLYGON ((2 0,3 0,3 1,2 1,2 0))"
+  ))
+  draw = polygon_water_base_clearance(polygons)
+  narrow = sf::st_as_sfc(draw[1])
+  expect_gt(as.numeric(sf::st_area(narrow)), 0.99e-5)
+  expect_lt(sf::st_bbox(narrow)[["xmax"]], 4)
+  expect_null(draw[[2]])
+})
+
 
 test_that("roundoff-collinear shorelines do not drop a river polygon", {
   local_rgl_use_null()

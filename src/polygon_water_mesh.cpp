@@ -11,6 +11,7 @@
 #include <numeric>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 // Resolve libgeos's registered C callables once on R's main thread at load.
@@ -172,6 +173,7 @@ struct Terrain {
 };
 struct Footprint {
   Rings rings;
+  std::vector<unsigned char> draw_geometry;
   double level;
   double xmin, xmax, zmin, zmax;
 };
@@ -506,6 +508,30 @@ void validate_closed_mesh(const Result &mesh) {
   }
 }
 
+// Determine the water datum and bottom from the original shoreline first.
+// The small inset at solid base walls applies to the final caps, walls and
+// waterlines together, keeping the exported volume closed.
+void emit_water_solid(Context &context, Geometry outline, const Footprint &polygon, double level,
+                      double bottom, Result &output) {
+  if (!polygon.draw_geometry.empty()) {
+    auto draw = own(context, GEOSGeomFromWKB_buf_r(context.handle, polygon.draw_geometry.data(),
+                                                   polygon.draw_geometry.size()));
+    outline = own(context, GEOSIntersection_r(context.handle, outline.get(), draw.get()));
+  }
+  auto emit = [&](const GEOSGeometry *part) {
+    auto rings = read_polygon(context, part);
+    for (const auto &ring : rings) {
+      for (size_t i = 1; i < ring.size(); ++i) {
+        output.lines.push_back({ring[i - 1][0], level, ring[i - 1][1]});
+        output.lines.push_back({ring[i][0], level, ring[i][1]});
+      }
+    }
+    extrude(rings, level, bottom, output);
+  };
+  visit_polygons(context, outline.get(), emit);
+  validate_closed_mesh(output);
+}
+
 Result build_part(Context &context, const Footprint &polygon, const Terrain &terrain, double zscale,
                   double tolerance, double clearance, std::vector<size_t> &seen, size_t stamp) {
   Result output;
@@ -607,20 +633,7 @@ Result build_part(Context &context, const Footprint &polygon, const Terrain &ter
   if (std::abs(union_area - supported_area) > 1e-9 * std::max(1.0, supported_area))
     throw std::runtime_error("Water footprint union did not preserve supported area.");
 
-  // Lines follow the simplified shoreline; cap/wall normalization may remove
-  // redundant collinear vertices, but must not alter the footprint itself.
-  auto emit = [&](const GEOSGeometry *part) {
-    auto rings = read_polygon(context, part);
-    for (const auto &ring : rings) {
-      for (size_t i = 1; i < ring.size(); ++i) {
-        output.lines.push_back({ring[i - 1][0], level, ring[i - 1][1]});
-        output.lines.push_back({ring[i][0], level, ring[i][1]});
-      }
-    }
-    extrude(rings, level, bottom, output);
-  };
-  visit_polygons(context, simplified.get(), emit);
-  validate_closed_mesh(output);
+  emit_water_solid(context, std::move(simplified), polygon, level, bottom, output);
   return output;
 }
 
@@ -1017,18 +1030,7 @@ Result build_boundary_part(Context &context, PreparedCoverage &coverage, const F
       own(context, GEOSTopologyPreserveSimplify_r(context.handle, footprint.get(),
                                                   8 * std::numeric_limits<double>::epsilon() *
                                                       terrain.magnitude));
-  auto emit = [&](const GEOSGeometry *part) {
-    auto rings = read_polygon(context, part);
-    for (const auto &ring : rings) {
-      for (size_t i = 1; i < ring.size(); ++i) {
-        output.lines.push_back({ring[i - 1][0], level, ring[i - 1][1]});
-        output.lines.push_back({ring[i][0], level, ring[i][1]});
-      }
-    }
-    extrude(rings, level, bottom, output);
-  };
-  visit_polygons(context, simplified.get(), emit);
-  validate_closed_mesh(output);
+  emit_water_solid(context, std::move(simplified), polygon, level, bottom, output);
   return output;
 }
 
@@ -1086,9 +1088,17 @@ std::vector<Footprint> pack_footprints(const Rcpp::List &source) {
   Rcpp::NumericVector levels = source["levels"];
   if (levels.size() != geometry.size())
     Rcpp::stop("Incompatible polygon elevations.");
+  Rcpp::List draw_geometry;
+  if (source.containsElementNamed("draw_geometry")) {
+    draw_geometry = source["draw_geometry"];
+    if (draw_geometry.size() != geometry.size())
+      Rcpp::stop("Incompatible polygon drawing footprints.");
+  }
   std::vector<Footprint> result(geometry.size());
   for (int i = 0; i < geometry.size(); ++i) {
     auto &p = result[i];
+    if (draw_geometry.size() && !Rf_isNull(draw_geometry[i]))
+      p.draw_geometry = Rcpp::as<std::vector<unsigned char>>(draw_geometry[i]);
     p.level = levels[i];
     p.xmin = p.zmin = std::numeric_limits<double>::infinity();
     p.xmax = p.zmax = -p.xmin;

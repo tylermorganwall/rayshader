@@ -15,6 +15,14 @@ generate_surface = function(
 ) {
   nr = nrow(heightmap)
   nc = ncol(heightmap)
+  origin = terrain_quad_origins(heightmap)
+  if (!length(origin)) {
+    return(list(
+      verts = matrix(numeric(), 0L, 3L),
+      inds = matrix(integer(), 3L, 0L),
+      texcoords = matrix(numeric(), 0L, 2L)
+    ))
+  }
   vertex_matrix_row = matrix(seq_len(nr) - 1, nrow = nr, ncol = nc) -
     (nr - 1) / 2
   vertex_matrix_col = matrix(
@@ -32,44 +40,11 @@ generate_surface = function(
     aspect = geographic_aspect
   )
 
-  #Each surface index associated with two triangles
-  offset_row_top = matrix(
-    c(0L, nr, 1L),
-    ncol = 3L,
-    nrow = (nr - 1L) * (nc - 1L),
-    byrow = TRUE
-  )
-  offset_row_bot = matrix(
-    c(1L, nr, nr + 1L),
-    ncol = 3L,
-    nrow = (nr - 1L) * (nc - 1L),
-    byrow = TRUE
-  )
-
-  indices_all = matrix(seq_len(length(heightmap)), nrow = nr, ncol = nc)
-  indices_truncated = indices_all[seq(1L, nr - 1L), seq(1L, nc - 1L)]
-  indices_matrix = matrix(
-    c(indices_truncated),
-    ncol = 3L,
-    nrow = (nr - 1L) * (nc - 1L)
-  )
-  indices_top_triangle = indices_matrix + offset_row_top
-  indices_bot_triangle = indices_matrix + offset_row_bot
-
-  has_no_na = function(x) {
-    na_mat = matrix(is.na(verts[x, 2]), ncol = 3L, nrow = length(x) / 3L)
-    return(na_mat[, 1L] | na_mat[, 2L] | na_mat[, 3L])
-  }
-  remove_tri_top = has_no_na(indices_top_triangle)
-  remove_tri_bot = has_no_na(indices_bot_triangle)
-
-  remove_tri = remove_tri_top | remove_tri_bot
-
-  indices_top_triangle = indices_top_triangle[!remove_tri, ]
-  indices_bot_triangle = indices_bot_triangle[!remove_tri, ]
-
-  interleved_triangles = matrix(
-    c(t(cbind(indices_top_triangle, indices_bot_triangle))),
+  # Both triangles of each complete grid square share the same diagonal.
+  across = origin + nr
+  down = origin + 1L
+  triangles = matrix(
+    rbind(origin, across, down, down, across, across + 1L),
     nrow = 3L
   )
 
@@ -94,7 +69,47 @@ generate_surface = function(
 
   return(list(
     verts = verts,
-    inds = interleved_triangles,
+    inds = triangles,
     texcoords = texcoords
   ))
+}
+
+#' @param heightmap Terrain elevation matrix.
+#' @return Linear indices of the first corner of every complete terrain square.
+#' @keywords internal
+#' @noRd
+terrain_quad_origins = function(heightmap) {
+  nr = nrow(heightmap)
+  nc = ncol(heightmap)
+  if (nr < 2L || nc < 2L) {
+    return(integer())
+  }
+  grid = matrix(seq_along(heightmap), nr, nc)
+  origin = as.vector(grid[-nr, -nc, drop = FALSE])
+  finite = is.finite(heightmap)
+  origin[
+    finite[origin] &
+      finite[origin + 1L] &
+      finite[origin + nr] &
+      finite[origin + nr + 1L]
+  ]
+}
+
+#' @param heightmap Terrain elevation matrix.
+#' @return A rendering copy with samples outside every complete grid square masked.
+#' @keywords internal
+#' @noRd
+terrain_surface_heightmap = function(heightmap) {
+  if (min(dim(heightmap)) >= 2L && all(is.finite(heightmap))) {
+    return(heightmap)
+  }
+  origin = terrain_quad_origins(heightmap)
+  nr = nrow(heightmap)
+  used = rep(FALSE, length(heightmap))
+  used[origin] = TRUE
+  used[origin + 1L] = TRUE
+  used[origin + nr] = TRUE
+  used[origin + nr + 1L] = TRUE
+  heightmap[!used] = NA_real_
+  heightmap
 }

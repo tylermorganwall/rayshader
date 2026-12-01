@@ -215,6 +215,9 @@ make_base = function(
     na_matrix = is.na(heightmap)
     baselist = make_base_cpp(heightmap, na_matrix, basedepth)
     heightlist = baselist$vertices
+    if (!length(heightlist)) {
+      return(invisible(NULL))
+    }
     edge_heights = rev(as.vector(t(cbind(
       baselist$edge_heights,
       baselist$edge_heights,

@@ -11,7 +11,7 @@ deprecated_argument_call = function(
   function_name,
   allow_dots = TRUE
 ) {
-  dots = as.list(call$...)
+  dots = as.list(call[["..."]])
   renamed = which(names(dots) %in% names(aliases))
   if (!allow_dots && length(dots) > length(renamed)) {
     unknown = setdiff(seq_along(dots), renamed)
@@ -56,7 +56,7 @@ deprecated_argument_call = function(
     call. = FALSE
   )
   names(dots)[renamed] = new_names
-  call$... = NULL
+  call[["..."]] = NULL
   # Re-enter before forcing promises, so missing() checks and explicit NULLs
   # behave exactly as they do for current names. Unrelated dots retain order.
   as.call(c(as.list(call), dots))

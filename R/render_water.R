@@ -212,6 +212,12 @@ render_water = function(
   if (rgl::cur3d() == 0) {
     stop("No rgl window currently open.")
   }
+  # Polygon water reads the rendered triangles directly. The grid renderers
+  # use the DEM, which can still contain isolated samples in the scene cache.
+  if (!identical(water_render_method_current, "polygon")) {
+    heightmap = terrain_surface_heightmap(heightmap)
+    if (all(is.na(heightmap))) return(invisible(NULL))
+  }
   heightmap_extent = NULL
   heightmap_crs = NULL
   if (water_input_is_sf || is_spatial_heightmap_input(water_input)) {

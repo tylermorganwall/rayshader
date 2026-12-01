@@ -51,150 +51,85 @@ List make_surface_cpp(NumericMatrix& heightmap,
   return(List::create(_["vertices"] = vectorlist, _["normals"] = normallist, _["texcoords"] = texcoordlist));
 }
 
+namespace {
+struct BaseBoundaryRun {
+  int row, col;
+  int row_step, col_step;
+  int length;
+  bool terrain_after;
+};
+
+// Scan grid edges in both directions. An edge is exposed only when exactly
+// one adjacent square contributes terrain. Consecutive edges facing the same
+// way share a straight base outline, even if their terrain elevations vary.
+std::vector<BaseBoundaryRun> base_boundary_runs(const LogicalMatrix& missing) {
+  const int rows = missing.nrow(), cols = missing.ncol();
+  auto has_face = [&](int row, int col) {
+    return row >= 0 && col >= 0 && row + 1 < rows && col + 1 < cols &&
+      !missing(row, col) && !missing(row + 1, col) &&
+      !missing(row, col + 1) && !missing(row + 1, col + 1);
+  };
+  std::vector<BaseBoundaryRun> runs;
+  for (bool fixed_row : {true, false}) {
+    const int lines = fixed_row ? rows : cols;
+    const int points = fixed_row ? cols : rows;
+    for (int line = 0; line < lines; ++line) {
+      int start = 0, side = 0;
+      for (int along = 0; along < points; ++along) {
+        int row = fixed_row ? line : along;
+        int col = fixed_row ? along : line;
+        bool after = has_face(row, col);
+        bool before = fixed_row ? has_face(row - 1, col) : has_face(row, col - 1);
+        int next_side = int(after) - int(before);
+        if (next_side == side) continue;
+        if (side != 0) {
+          runs.push_back({fixed_row ? line : start, fixed_row ? start : line,
+                          fixed_row ? 0 : 1, fixed_row ? 1 : 0,
+                          along - start, side > 0});
+        }
+        start = along;
+        side = next_side;
+      }
+    }
+  }
+  return runs;
+}
+} // namespace
+
 // [[Rcpp::export]]
-List make_base_cpp(NumericMatrix& heightmap,
-                    LogicalMatrix& na_matrix,
-                    double basedepth) {
+List make_base_cpp(NumericMatrix& heightmap, LogicalMatrix& na_matrix, double basedepth) {
   std::vector<NumericMatrix> vertices;
-  // std::vector<NumericMatrix> normals;
   std::vector<bool> horizontal;
   std::vector<double> height;
-  
-  int rows = heightmap.nrow();
-  int cols = heightmap.ncol();
-  for(int j = 0; j < rows-1; j++) {
-    for(int i = 0; i < cols-1; i++) {
-      if(j == 0) {
-        if(!std::isnan(heightmap(0+j,i)) && !std::isnan(heightmap(0+j,i+1))) {
-          if(!na_matrix(j,i) && !na_matrix(j, i + 1)) {
-            vertices.push_back(vec2matrix(NumericVector::create(1+j,1+j,1+j, heightmap(0+j,i),basedepth,basedepth, -i-1,-i-2,-i-1),3,3));
-            vertices.push_back(vec2matrix(NumericVector::create(1+j,1+j,1+j, heightmap(0+j,i),heightmap(0+j,i+1),basedepth, -i-1,-i-2,-i-2),3,3));
-            // normals.push_back(vec2matrix(NumericVector::create(-1,-1,-1, 0,0,0, 0,0,0),3,3));
-            // normals.push_back(vec2matrix(NumericVector::create(-1,-1,-1, 0,0,0, 0,0,0),3,3));
-            horizontal.push_back(true);
-            horizontal.push_back(true);
-            height.push_back( heightmap(0+j,i) - basedepth);
-            height.push_back( heightmap(0+j,i+1) - basedepth);
-
-          }
-        }
-      } else {
-        if(!std::isnan(heightmap(0+j,i)) && !std::isnan(heightmap(0+j,i+1))) {
-          if((!na_matrix(j,i) && na_matrix(j - 1, i) && !na_matrix(j, i+1)) || (!na_matrix(j,i+1) && na_matrix(j - 1, i+1))) {
-            vertices.push_back(vec2matrix(NumericVector::create(1+j,1+j,1+j, heightmap(0+j,i),basedepth,basedepth, -i-1,-i-2,-i-1),3,3));
-            vertices.push_back(vec2matrix(NumericVector::create(1+j,1+j,1+j, heightmap(0+j,i),heightmap(0+j,i+1),basedepth, -i-1,-i-2,-i-2),3,3));
-            // normals.push_back(vec2matrix(NumericVector::create(-1,-1,-1, 0,0,0, 0,0,0),3,3));
-            // normals.push_back(vec2matrix(NumericVector::create(-1,-1,-1, 0,0,0, 0,0,0),3,3));
-            horizontal.push_back(true);
-            horizontal.push_back(true);
-            height.push_back( heightmap(0+j,i)  - basedepth);
-            height.push_back( heightmap(0+j,i+1)  - basedepth);
-          }
+  for (const auto& run : base_boundary_runs(na_matrix)) {
+    const bool fixed_row = run.row_step == 0;
+    for (int i = 0; i < run.length; ++i) {
+      int row = run.row + i * run.row_step, col = run.col + i * run.col_step;
+      double first = heightmap(row, col);
+      double last = heightmap(row + run.row_step, col + run.col_step);
+      // make_base() expects one-based X and negated one-based Z, and reverses
+      // the triangle ordering on upload. Keep the side facing out of the solid.
+      double x0 = row + 1, x1 = x0 + run.row_step;
+      double z0 = -col - 1, z1 = z0 - run.col_step;
+      auto lower = vec2matrix(NumericVector::create(x0, x0, x1, first, basedepth, basedepth,
+                                                    z0, z0, z1), 3, 3);
+      auto upper = vec2matrix(NumericVector::create(x0, x1, x1, first, basedepth, last,
+                                                    z0, z1, z1), 3, 3);
+      if (fixed_row == run.terrain_after) {
+        for (int axis = 0; axis < 3; ++axis) {
+          std::swap(lower(1, axis), lower(2, axis));
+          std::swap(upper(1, axis), upper(2, axis));
         }
       }
+      vertices.push_back(lower);
+      vertices.push_back(upper);
+      horizontal.insert(horizontal.end(), 2, fixed_row);
+      height.push_back(first - basedepth);
+      height.push_back(last - basedepth);
     }
   }
-  
-  for(int j = 0; j < rows; j++) {
-    for(int i = 0; i < cols-1; i++) {
-      if(j == rows - 1) {
-        if(!std::isnan(heightmap(j,i)) && !std::isnan(heightmap(j,i+1))) {
-          if(!na_matrix(j,i+1)) {
-            vertices.push_back(vec2matrix(NumericVector::create(1+j,1+j,1+j, heightmap(j,i),basedepth,basedepth, -i-1, -i-1, -i-2),3,3));
-            vertices.push_back(vec2matrix(NumericVector::create(1+j,1+j,1+j, heightmap(j,i),basedepth,heightmap(j,i+1), -i-1,-i-2,-i-2),3,3));
-            // normals.push_back(vec2matrix(NumericVector::create(1,1,1, 0,0,0, 0,0,0),3,3));
-            // normals.push_back(vec2matrix(NumericVector::create(1,1,1, 0,0,0, 0,0,0),3,3));
-            horizontal.push_back(true);
-            horizontal.push_back(true);
-            height.push_back( heightmap(j,i)  - basedepth);
-            height.push_back( heightmap(j,i+1)  - basedepth);
-          }
-        }
-      } else {
-        if(!std::isnan(heightmap(j,i)) && !std::isnan(heightmap(j,i+1))) {
-          if((!na_matrix(j,i) && na_matrix(j+1, i) && !na_matrix(j, i+1)) || (!na_matrix(j,i+1) && na_matrix(j+1, i+1))) {
-            vertices.push_back(vec2matrix(NumericVector::create(j+1,j+1,j+1, heightmap(j,i),basedepth,basedepth, -i-1, -i-1, -i-2),3,3));
-            vertices.push_back(vec2matrix(NumericVector::create(j+1,j+1,j+1, heightmap(j,i),basedepth,heightmap(j,i+1), -i-1,-i-2,-i-2),3,3));
-            // normals.push_back(vec2matrix(NumericVector::create(1,1,1, 0,0,0, 0,0,0),3,3));
-            // normals.push_back(vec2matrix(NumericVector::create(1,1,1, 0,0,0, 0,0,0),3,3));
-            horizontal.push_back(true);
-            horizontal.push_back(true);
-            height.push_back( heightmap(0+j,i)  - basedepth);
-            height.push_back( heightmap(0+j,i+1)  - basedepth);
-          }
-        }
-      }
-    }
-  }
-  for(int j = 0; j < cols-1; j++) {
-    for(int i = 0; i < rows-1; i++) {
-      if(j == 0) {
-        if(!std::isnan(heightmap(i,j)) && !std::isnan(heightmap(i+1,j))) {
-          if(!na_matrix(i+1,j)) {
-            vertices.push_back(vec2matrix(NumericVector::create(i+1,i+1,i+2, heightmap(i,0+j),basedepth,basedepth,  -1+j,-1+j,-1+j),3,3));
-            vertices.push_back(vec2matrix(NumericVector::create(i+1,i+2,i+2, heightmap(i,0+j),basedepth,heightmap(i+1,0+j), -1+j,-1+j,-1+j),3,3));
-            // normals.push_back(vec2matrix(NumericVector::create(0,0,0, 0,0,0,-1,-1,-1),3,3));
-            // normals.push_back(vec2matrix(NumericVector::create(0,0,0, 0,0,0,-1,-1,-1),3,3));
-            horizontal.push_back(false);
-            horizontal.push_back(false);
-            height.push_back( heightmap(i,j) - basedepth);
-            height.push_back( heightmap(i+1,j) - basedepth);
-          }
-        }
-      } else {
-        if(!std::isnan(heightmap(i,j)) && !std::isnan(heightmap(i+1,j))) {
-          if((!na_matrix(i,j) && na_matrix(i,j - 1) && !na_matrix(i+1,j)) || (!na_matrix(i,j) && na_matrix(i + 1, j-1) && !na_matrix(i+1,j))) {
-            vertices.push_back(vec2matrix(NumericVector::create(i+1,i+1,i+2, heightmap(i,0+j),basedepth,basedepth,  -1-j,-1-j,-1-j),3,3));
-            vertices.push_back(vec2matrix(NumericVector::create(i+1,i+2,i+2, heightmap(i,0+j),basedepth,heightmap(i+1,0+j), -1-j,-1-j,-1-j),3,3));
-            // normals.push_back(vec2matrix(NumericVector::create(0,0,0, 0,0,0,-1,-1,-1),3,3));
-            // normals.push_back(vec2matrix(NumericVector::create(0,0,0, 0,0,0,-1,-1,-1),3,3));
-            horizontal.push_back(false);
-            horizontal.push_back(false);
-            height.push_back( heightmap(i,j) - basedepth);
-            height.push_back( heightmap(i+1,j) - basedepth);
-          }
-        }
-      }
-    }
-  }
-  for(int j = 0; j < cols; j++) {
-    for(int i = 0; i < rows-1; i++) {
-      if(j == cols - 1) {
-        if(!std::isnan(heightmap(i,j)) && !std::isnan(heightmap(i+1,j))) {
-          if(!na_matrix(i,j) && !na_matrix(i+1,j)) {
-            vertices.push_back(vec2matrix(NumericVector::create(i+1,i+2,i+1, heightmap(i,j),basedepth,basedepth,-j-1,-j-1,-j-1),3,3));
-            vertices.push_back(vec2matrix(NumericVector::create(i+1,i+2,i+2, heightmap(i,j),heightmap(i+1,j),basedepth, -j-1,-j-1,-j-1),3,3));
-            // normals.push_back(vec2matrix(NumericVector::create(0,0,0, 0,0,0,1,1,1),3,3));
-            // normals.push_back(vec2matrix(NumericVector::create(0,0,0, 0,0,0,1,1,1),3,3));
-            horizontal.push_back(false);
-            horizontal.push_back(false);
-            height.push_back( heightmap(i,j) - basedepth);
-            height.push_back( heightmap(i+1,j) - basedepth);
-          }
-        }
-      } else {
-        if(!std::isnan(heightmap(i,j)) && !std::isnan(heightmap(i+1,j))) {
-          if((!na_matrix(i,j) && na_matrix(i,j + 1) && !na_matrix(i+1,j)) || (!na_matrix(i,j) && na_matrix(i+1, j+1) && !na_matrix(i+1,j))) {
-            vertices.push_back(vec2matrix(NumericVector::create(i+1,i+2,i+1, heightmap(i,j),basedepth,basedepth,-j-1,-j-1,-j-1),3,3));
-            vertices.push_back(vec2matrix(NumericVector::create(i+1,i+2,i+2, heightmap(i,j),heightmap(i+1,j),basedepth, -j-1,-j-1,-j-1),3,3));
-            // normals.push_back(vec2matrix(NumericVector::create(0,0,0, 0,0,0,1,1,1),3,3));
-            // normals.push_back(vec2matrix(NumericVector::create(0,0,0, 0,0,0,1,1,1),3,3));
-            horizontal.push_back(false);
-            horizontal.push_back(false);
-            height.push_back( heightmap(i,j) - basedepth);
-            height.push_back( heightmap(i+1,j) - basedepth);
-          }
-        }
-      }
-    }
-  }
-  List vectorlist = wrap(vertices);
-  // List normallist = wrap(normals);
-  LogicalVector directionlist = wrap(horizontal);
-  NumericVector heights = wrap(height);
-  
-  return(List::create(_["vertices"] = vectorlist, //_["normals"] = normallist, 
-                      _["is_horizontal"] = directionlist, _["edge_heights"] = heights));
+  return List::create(_["vertices"] = vertices, _["is_horizontal"] = horizontal,
+                      _["edge_heights"] = height);
 }
 
 // [[Rcpp::export]]
@@ -1143,178 +1078,13 @@ List make_waterlines_cpp(NumericMatrix& heightmap,
 
 
 // [[Rcpp::export]]
-List make_baselines_cpp(NumericMatrix& heightmap,
-                         LogicalMatrix& na_matrix,
-                         double water_input) {
+List make_baselines_cpp(NumericMatrix& heightmap, LogicalMatrix& na_matrix, double water_input) {
   std::vector<NumericMatrix> vertices;
-  int rows = heightmap.nrow();
-  int cols = heightmap.ncol();
-  int offset, offset2 = 0;
-  int offsetside, offsetside2 = 0;
-  bool drawing = false;
-  double startcoord, endcoord = 1;
-
-  for(int j = 0; j < rows; j++) {
-    drawing = false;
-    if(j != 0) {
-      offset = 1;
-    } else {
-      offset = 0;
-    }
-    if(j != rows-1) {
-      offset2 = 1;
-    } else {
-      offset2 = 0;
-    }
-    for(int i = 0; i < cols; i++) {
-      if(i != 0) {
-        offsetside = 1;
-      } else {
-        offsetside = 0;
-      }
-      if(i != cols-1) {
-        offsetside2 = 1;
-      } else {
-        offsetside2 = 0;
-      }
-      //Edges
-      if(drawing && (j == 0 || j == rows - 1)) {
-        if(i == cols-1 || na_matrix(j,i)) {
-          drawing = false;
-          if(i != cols-1) {
-            endcoord = -(double)i;
-          } else {
-            endcoord = -cols;
-          }
-          vertices.push_back(vec2matrix(NumericVector::create(1+j,1+j,water_input,water_input,-startcoord-1,endcoord),2,3));
-        }
-      }
-      if(!drawing && (j == 0 || j == rows - 1)) {
-        if((i == 0 || na_matrix(j,i-offsetside)) && !na_matrix(j,i)) {
-          if(i != 0) {
-            startcoord = (double)i;
-          } else {
-            startcoord = 0;
-          }
-          drawing = true;
-        }
-      }
-      //Interior
-      if(drawing && j != 0 && j != rows - 1) {
-        //Finish drawing if not NA AND
-        //the back left or back right entries are NA AND the front left and front right entries are NOT NA OR
-        //It is NA right in front of that entry
-        if((!na_matrix(j,i) &&
-           (((na_matrix(j+offset2,i-offsetside) || na_matrix(j-offset,i-offsetside)) && (!na_matrix(j+offset2,i+offsetside2) || !na_matrix(j-offset,i+offsetside2))) ||
-           na_matrix(j,i+offsetside2))) || i == cols - 1) {
-          drawing = false;
-          if(i != cols-1) {
-            endcoord = (double)i+1;
-          } else {
-            endcoord = cols;
-          }
-          vertices.push_back(vec2matrix(NumericVector::create(1+j,1+j,water_input,water_input,-startcoord-1,-endcoord),2,3));
-        }
-      }
-      if(!drawing && j != 0 && j != rows - 1) {
-        //Start drawing if under water or the next space is underwater, but only if:
-        //The matrix is not NA in the next entry AND
-        //the current entry is not NA AND
-        //the left OR right OR left front OR right front is NA
-        if((!na_matrix(j,i+offsetside2) &&
-           (!na_matrix(j,i) && (na_matrix(j-offset,i) ||
-           na_matrix(j+offset2,i) ||
-           na_matrix(j+offset2,i+offsetside2) ||
-           na_matrix(j-offset,i+offsetside2))))) {
-          if(i != 0) {
-            startcoord = (double)i;
-          } else {
-            startcoord = 0;
-          }
-          drawing = true;
-        }
-      }
-    }
+  for (const auto& run : base_boundary_runs(na_matrix)) {
+    double x = run.row + 1, z = -run.col - 1;
+    vertices.push_back(vec2matrix(NumericVector::create(
+      x, x + run.length * run.row_step, water_input, water_input,
+      z, z - run.length * run.col_step), 2, 3));
   }
-  for(int j = 0; j < cols; j++) {
-    drawing = false;
-    if(j != 0) {
-      offset = 1;
-    } else {
-      offset = 0;
-    }
-    if(j != cols-1) {
-      offset2 = 1;
-    } else {
-      offset2 = 0;
-    }
-    for(int i = 0; i < rows; i++) {
-      if(i != 0) {
-        offsetside = 1;
-      } else {
-        offsetside = 0;
-      }
-      if(i != rows-1) {
-        offsetside2 = 1;
-      } else {
-        offsetside2 = 0;
-      }
-      //Edges
-      if(drawing && (j == 0 || j == cols - 1)) {
-        if(i == rows-1 || na_matrix(i,j)) {
-          drawing = false;
-          if(i != rows-1) {
-            endcoord = (double)i;
-          } else {
-            endcoord = rows;
-          }
-          vertices.push_back(vec2matrix(NumericVector::create(startcoord+1,endcoord,water_input,water_input,-1-j,-1-j),2,3));
-        }
-      }
-      if(!drawing && (j == 0 || j == cols - 1)) {
-        if((i == 0 || na_matrix(i-offsetside,j)) && !na_matrix(i,j)) {
-          if(i != 0) {
-            startcoord = (double)i;
-          } else {
-            startcoord = 0;
-          }
-          drawing = true;
-        }
-      }
-      //Interior
-      if(drawing && j != 0 && j != cols - 1) {
-        //Finish drawing if not NA AND
-        //the back left or back right entries are NA AND the front left and front right entries are NOT NA OR
-        //It is NA right in front of that entry
-        if((!na_matrix(i,j) &&
-           (((na_matrix(i-offsetside,j-offset) || na_matrix(i-offsetside,j+offset2)) && (!na_matrix(i+offsetside2,j-offset) || !na_matrix(i+offsetside2,j+offset2))) ||
-           na_matrix(i+offsetside2,j)))  || i == rows - 1) {
-          drawing = false;
-          if(i != rows-1) {
-            endcoord = (double)i+1;
-          } else {
-            endcoord = rows;
-          }
-          vertices.push_back(vec2matrix(NumericVector::create(startcoord+1,endcoord,water_input,water_input,-1-j,-1-j),2,3));
-        }
-      }
-      if(!drawing && j != 0 && j != cols - 1) {
-        //Start drawing if under water or the next space is underwater, but only if:
-        //The matrix is not NA in the next entry AND
-        //the current entry is not NA AND
-        //the left OR right OR left front OR right front is NA
-        if(!na_matrix(i+offsetside2,j) &&
-           (!na_matrix(i,j) && (na_matrix(i,j-offset) || na_matrix(i,j+offset2) || na_matrix(i+offsetside2,j-offset) || na_matrix(i+offsetside2,j+offset2)))) {
-          if(i != 0) {
-            startcoord = (double)i;
-          } else {
-            startcoord = 0;
-          }
-          drawing = true;
-        }
-      }
-    }
-  }
-  List vectorlist = wrap(vertices);
-  return(vectorlist);
+  return wrap(vertices);
 }

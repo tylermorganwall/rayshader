@@ -1042,14 +1042,71 @@ plot_3d = function(
       length(window_size)
     ))
   }
-  hillshade = rayimage::render_clamp(hillshade)
-  rgl_hillshade = check_plot_3d_texture_size(hillshade)
-
   if (is.null(heightmap)) {
     stop(
       "heightmap argument missing--need to input both hillshade and original elevation matrix"
     )
   }
+  if (triangulate && !all(is.finite(heightmap))) {
+    if (interactive()) {
+      message(
+        "`triangulate = TRUE` cannot be currently set if any NA values present--settings `triangulate = FALSE`"
+      )
+    }
+    triangulate = FALSE
+  }
+
+  if (close_previous && rgl::cur3d() != 0) {
+    clear_plot_3d_surface_textures()
+    rgl::close3d()
+  }
+  if (plot_new || rgl::cur3d() == 0) {
+    rgl::open3d(
+      windowRect = window_size,
+      mouseMode = c("none", "polar", "fov", "zoom", "pull")
+    )
+  }
+  cache_scene_context_token()
+  assign(
+    "scene_earth_curvature",
+    earth_curvature,
+    envir = ray_cache_scene_envir
+  )
+  rgl::view3d(zoom = zoom, phi = phi, theta = theta, fov = fov)
+  attributes(heightmap) = attributes(heightmap)["dim"]
+  rgl::bg3d(color = background, texture = NULL)
+  cache_scene_triangulate(triangulate)
+  if (earth_curvature) {
+    cache_hillshade_heightmap(hillshade_source, label = heightmap_cache_label)
+    cache_hillshade_extent(extent_cache_value, label = extent_cache_label)
+    cache_hillshade_crs(crs_cache_value, label = crs_cache_label)
+    cache_hillshade_geographic_aspect(geographic_aspect_info)
+  } else {
+    cache_hillshade_heightmap(heightmap, label = heightmap_cache_label)
+  }
+  cache_hillshade_zscale(base_zscale, label = zscale_cache_label)
+  cache_scene_heightmap(
+    heightmap,
+    label = heightmap_cache_label,
+    source_heightmap = source_heightmap
+  )
+  cache_scene_zscale(base_zscale, label = zscale_cache_label)
+  cache_scene_vertical_exaggeration(
+    cached_scene_vertical_exaggeration,
+    label = vertical_exaggeration_cache_label
+  )
+  cache_scene_extent(extent_cache_value, label = extent_cache_label)
+  cache_scene_crs(crs_cache_value, label = crs_cache_label)
+  cache_scene_geographic_aspect(geographic_aspect_info)
+
+  # Keep the input elevations in the cache. Draw geometry and shadows only
+  # from samples belonging to at least one complete terrain square.
+  heightmap = terrain_surface_heightmap(heightmap)
+  if (all(is.na(heightmap))) {
+    return(invisible(NULL))
+  }
+  hillshade = rayimage::render_clamp(hillshade)
+  rgl_hillshade = check_plot_3d_texture_size(hillshade)
   min_height = min(heightmap, na.rm = TRUE)
   max_height = max(heightmap, na.rm = TRUE)
   if (solid_depth == "auto") {
@@ -1156,33 +1213,6 @@ plot_3d = function(
     normal_data = precomputed_normals
     precomputed = TRUE
   }
-  if (triangulate && any(is.na(heightmap))) {
-    if (interactive()) {
-      message(
-        "`triangulate = TRUE` cannot be currently set if any NA values present--settings `triangulate = FALSE`"
-      )
-    }
-    triangulate = FALSE
-  }
-
-  if (close_previous && rgl::cur3d() != 0) {
-    clear_plot_3d_surface_textures()
-    rgl::close3d()
-  }
-  if (plot_new || rgl::cur3d() == 0) {
-    rgl::open3d(
-      windowRect = window_size,
-      mouseMode = c("none", "polar", "fov", "zoom", "pull")
-    )
-  }
-  cache_scene_context_token()
-  assign(
-    "scene_earth_curvature",
-    earth_curvature,
-    envir = ray_cache_scene_envir
-  )
-  rgl::view3d(zoom = zoom, phi = phi, theta = theta, fov = fov)
-  attributes(heightmap) = attributes(heightmap)["dim"]
   tag_surface = sprintf(
     "surface_tris-dim_%i_%i",
     nrow(heightmap),
@@ -1286,10 +1316,7 @@ plot_3d = function(
       tag = tag_surface
     )
   }
-  # Cache the actual terrain representation before constructing water.
-  cache_scene_triangulate(triangulate)
   register_plot_3d_surface_texture(surface_id, full_texture_map, tempmap)
-  rgl::bg3d(color = background, texture = NULL)
   if (solid && !triangulate) {
     make_base(
       heightmap,
@@ -1330,7 +1357,11 @@ plot_3d = function(
       shadow_texture_size = shadow_texture_size
     )
   }
-  water_heightmap = if (earth_curvature) source_heightmap else heightmap
+  water_heightmap = heightmap
+  if (earth_curvature && water) {
+    water_heightmap = source_heightmap
+    water_heightmap[is.na(heightmap)] = NA_real_
+  }
   water_mesh = NULL
   water_render_method_current = water_render_method
   if (water) {
@@ -1386,28 +1417,6 @@ plot_3d = function(
       )
     }
   }
-  if (earth_curvature) {
-    cache_hillshade_heightmap(hillshade_source, label = heightmap_cache_label)
-    cache_hillshade_extent(extent_cache_value, label = extent_cache_label)
-    cache_hillshade_crs(crs_cache_value, label = crs_cache_label)
-    cache_hillshade_geographic_aspect(geographic_aspect_info)
-  } else {
-    cache_hillshade_heightmap(heightmap, label = heightmap_cache_label)
-  }
-  cache_hillshade_zscale(base_zscale, label = zscale_cache_label)
-  cache_scene_heightmap(
-    heightmap,
-    label = heightmap_cache_label,
-    source_heightmap = source_heightmap
-  )
-  cache_scene_zscale(base_zscale, label = zscale_cache_label)
-  cache_scene_vertical_exaggeration(
-    cached_scene_vertical_exaggeration,
-    label = vertical_exaggeration_cache_label
-  )
-  cache_scene_extent(extent_cache_value, label = extent_cache_label)
-  cache_scene_crs(crs_cache_value, label = crs_cache_label)
-  cache_scene_geographic_aspect(geographic_aspect_info)
   invisible(NULL)
 }
 

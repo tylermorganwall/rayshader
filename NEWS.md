@@ -1,3 +1,13 @@
+# rayshader 1.0.1
+
+## Bugfixes
+
+- `plot_3d()` and `render_water()` keep polygon water from showing through
+  the sides of a solid terrain base where the water meets the map edge.
+- `plot_3d()` skips isolated DEM samples and one-sample-wide lines surrounded
+  by missing elevations. Only complete grid squares contribute terrain, base
+  walls, and water. A DEM with no complete squares produces an empty scene.
+
 # rayshader 1.0.0
 
 ## Spatial rasters and scene coordinates

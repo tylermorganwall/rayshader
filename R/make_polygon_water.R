@@ -60,6 +60,7 @@ make_polygon_water = function(
   # Single-precision rgl coordinates require clearance proportional to scene
   # size. Keep the sensitivity distinct from the minimum safe rendered gap.
   clearance = max(1e-4 / zscale, 16 * 2^-23 * terrain$magnitude)
+  footprints$draw_geometry = polygon_water_base_clearance(footprints$geometry)
   tolerance = if (is.null(water_surface_tolerance)) {
     clearance
   } else {
@@ -314,6 +315,86 @@ index_polygon_water_terrain = function(heightmap, zscale) {
 }
 
 
+#' @param geometry Water polygons in scene XZ coordinates.
+#' @return An optional list of WKB drawing footprints for polygons meeting a base wall.
+#' @keywords internal
+#' @noRd
+polygon_water_base_clearance = function(geometry) {
+  objects = rgl::ids3d(tags = TRUE)
+  ids = objects$id[objects$tag %in% c("base", "base_soil1", "base_soil2")]
+  if (!length(ids)) {
+    return(NULL)
+  }
+
+  # Each vertical base triangle projects to a segment with two coincident
+  # corners. This also finds diagonal walls and walls around missing terrain.
+  segments = lapply(ids, function(id) {
+    v = rgl::rgl.attrib(id, "vertices")[, c(1, 3), drop = FALSE]
+    indices = as.integer(rgl::rgl.attrib(id, "indices"))
+    if (length(indices)) {
+      v = v[indices, , drop = FALSE]
+    }
+    first = seq_len(nrow(v) %/% 3L) * 3L - 2L
+    a = v[first, , drop = FALSE]
+    b = v[first + 1L, , drop = FALSE]
+    c = v[first + 2L, , drop = FALSE]
+    ab = rowSums(a != b) == 0L
+    bc = rowSums(b != c) == 0L
+    ca = rowSums(c != a) == 0L
+    rbind(
+      cbind(a, c)[ab & !ca, , drop = FALSE],
+      cbind(b, a)[bc & !ab, , drop = FALSE],
+      cbind(c, b)[ca & !bc, , drop = FALSE]
+    )
+  })
+  segments = do.call(rbind, segments)
+  if (!nrow(segments)) {
+    return(NULL)
+  }
+  walls = sf::st_sfc(sf::st_multilinestring(lapply(
+    seq_len(nrow(segments)),
+    function(i) {
+      matrix(segments[i, ], 2L, 2L, byrow = TRUE)
+    }
+  )))
+  # Use horizontal scene units so vertical exaggeration cannot widen the gap.
+  # Test against the strip as an input edge just inside a wall can round onto
+  # that wall when rgl stores its coordinates as floats.
+  distance = 32 * 2^-23 * max(1, abs(segments))
+  walls = sf::st_line_merge(sf::st_cast(sf::st_union(walls), "MULTILINESTRING"))
+  strip = sf::st_buffer(walls, distance, nQuadSegs = 1L, joinStyle = "MITRE")
+  affected = which(lengths(sf::st_intersects(geometry, strip)) > 0L)
+  if (!length(affected)) {
+    return(NULL)
+  }
+  # Cap the inset for narrow features. Area divided by perimeter gives a
+  # length scale even for a long, thin polygon rotated away from the axes.
+  parts = geometry[affected]
+  local_distance = pmin(
+    distance,
+    0.01 *
+      as.numeric(sf::st_area(parts)) /
+      as.numeric(sf::st_length(sf::st_boundary(parts)))
+  )
+  draw = vector("list", length(geometry))
+  for (j in seq_along(affected)) {
+    local_strip = strip
+    if (local_distance[j] < distance) {
+      local_strip = sf::st_buffer(
+        walls,
+        local_distance[j],
+        nQuadSegs = 1L,
+        joinStyle = "MITRE"
+      )
+    }
+    draw[[affected[j]]] = sf::st_as_binary(sf::st_difference(
+      parts[[j]],
+      local_strip[[1]]
+    ))
+  }
+  draw
+}
+
 #' @param footprints Polygon geometries and corresponding elevation-unit levels.
 #' @param terrain Read-only indexed terrain snapshot in scene coordinates.
 #' @param zscale Elevation units per scene unit.
@@ -431,6 +512,22 @@ build_polygon_water_part = function(
         # omit portions outside the scene or over missing terrain. No cell-sized
         # footprint is introduced, and no area fitting changes the water level.
         geometry = sf::st_union(support$geometry)
+        draw = footprints$draw_geometry[[i]]
+        if (!is.null(draw)) {
+          geometry = sf::st_intersection(
+            geometry,
+            sf::st_as_sfc(list(draw), EWKB = FALSE)
+          )
+          if (!length(geometry) || sum(sf::st_area(geometry)) == 0) {
+            return(list(mesh = NULL, warnings = warnings))
+          }
+          if (inherits(geometry, "sfc_GEOMETRYCOLLECTION")) {
+            geometry = sf::st_combine(sf::st_collection_extract(
+              geometry,
+              "POLYGON"
+            ))
+          }
+        }
         # Triangle intersections split straight shoreline edges into nearly
         # collinear fragments. Remove only double-roundoff-scale deviations,
         # consistently from caps and walls, before the extrusion triangulator
