@@ -75,6 +75,20 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Download the saved package for verification
+        id: download-source
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.artifact-name.outputs.name }}
+          path: ${{ runner.temp }}/source-download
+      - name: Wait before retrying the artifact download
+        if: steps.download-source.outcome == 'failure'
+        shell: bash
+        run: |
+          rm -rf -- "${RUNNER_TEMP:?}/source-download"
+          sleep 10
+      - name: Retry the artifact download
+        if: steps.download-source.outcome == 'failure'
         uses: actions/download-artifact@v4
         with:
           name: ${{ steps.artifact-name.outputs.name }}
