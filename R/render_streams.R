@@ -1618,6 +1618,9 @@ collapse_render_highquality_water_path_line = function(line) {
 
 #' Clamp nearby water path endpoints
 #'
+#' Snap the prepared endpoints of a joined stream group to other paths in
+#' the group before buffering the lines into a stream footprint.
+#'
 #' @param lines List of two-column `x`/`z` line matrices.
 #' @param width Stream width in scene units.
 #' @param snap_distance Default `width`. Maximum endpoint-to-line distance to
@@ -1640,6 +1643,17 @@ clamp_render_highquality_water_path_endpoints = function(
   }
   source_lines = lines
   clamped_lines = lines
+  # A line outside this envelope cannot be within the snap distance.
+  path_bounds = t(vapply(source_lines, function(line) {
+    x = line[is.finite(line[, 1L]), 1L]
+    z = line[is.finite(line[, 2L]), 2L]
+    if (!length(x) || !length(z)) {
+      return(rep(NA_real_, 4L))
+    }
+    bounds = c(min(x), min(z), max(x), max(z))
+    padding = 8 * .Machine$double.eps * max(1, abs(bounds))
+    bounds + c(-padding, -padding, padding, padding)
+  }, numeric(4L)))
   for (line_index in seq_along(source_lines)) {
     line = source_lines[[line_index]]
     if (nrow(line) < 2) {
@@ -1650,10 +1664,18 @@ clamp_render_highquality_water_path_endpoints = function(
       point = line[endpoint_index, ]
       nearest_distance = Inf
       nearest_point = NULL
-      for (candidate_index in seq_along(source_lines)) {
-        if (candidate_index == line_index) {
-          next
-        }
+      if (any(!is.finite(point))) {
+        next
+      }
+      # Leave the exact distance and tie-breaking to the existing projection.
+      tolerance = 8 * .Machine$double.eps * max(1, abs(point), abs(snap_distance))
+      candidates = which(
+        path_bounds[, 1L] - point[1L] <= snap_distance + tolerance &
+          path_bounds[, 2L] - point[2L] <= snap_distance + tolerance &
+          point[1L] - path_bounds[, 3L] <= snap_distance + tolerance &
+          point[2L] - path_bounds[, 4L] <= snap_distance + tolerance
+      )
+      for (candidate_index in candidates[candidates != line_index]) {
         candidate = source_lines[[candidate_index]]
         if (nrow(candidate) < 2) {
           next
