@@ -1271,18 +1271,10 @@ make_render_highquality_joined_water_path_mesh = function(
   if (is.null(footprint) || !length(footprint)) {
     stop("Stream buffering produced an empty footprint.")
   }
-  terrain_triangles = make_render_highquality_water_path_valid_terrain_triangles(
-    heightmap = group$heightmap,
-    bbox = sf::st_bbox(footprint),
-    margin = group$width,
-    terrain_scale = group$terrain_scale
-  )
-  if (!nrow(terrain_triangles)) {
-    stop("No valid terrain triangles intersect the stream footprint bounds.")
-  }
-  fragments = clip_render_highquality_water_path_footprint_to_terrain(
+  fragments = clip_render_highquality_water_path_tiles(
     footprint = footprint,
-    terrain_triangles = terrain_triangles,
+    heightmap = group$heightmap,
+    terrain_scale = group$terrain_scale,
     area_epsilon = max(group$width, 1)^2 * 1e-12
   )
   if (!nrow(fragments)) {
@@ -1302,7 +1294,7 @@ make_render_highquality_joined_water_path_mesh = function(
   terrain_y = sample_render_highquality_water_path_surface(
     points_xz = triangulated$vertices_xz,
     heightmap = group$heightmap,
-    terrain_triangles = terrain_triangles,
+    terrain_triangles = sf::st_drop_geometry(fragments),
     tri_id = triangulated$vertex_tri_id,
     terrain_scale = group$terrain_scale
   )
@@ -1800,10 +1792,16 @@ assert_render_highquality_stream_footprint = function(footprint) {
 
 #' Make valid terrain triangle footprints for water paths
 #'
+#' Converts candidate grid cells from the joined-stream overlay into the two
+#' triangles used by the terrain surface. Cell indices and triangle IDs let
+#' the mesh builder sample the same terrain planes after clipping.
+#'
 #' @param heightmap Heightmap matrix in scene units.
 #' @param bbox Default `NULL`. Optional stream footprint bounding box.
 #' @param margin Default `0`. Extra scene-unit margin around `bbox`.
 #' @param terrain_scale Default `c(1, 1)`. Horizontal x-z terrain scale.
+#' @param cells Default `NULL`. Optional two-column matrix of candidate
+#'   terrain cell row and column indices.
 #'
 #' @return `sf` object containing terrain triangle footprints.
 #' @keywords internal
@@ -1811,7 +1809,8 @@ make_render_highquality_water_path_valid_terrain_triangles = function(
   heightmap,
   bbox = NULL,
   margin = 0,
-  terrain_scale = c(1, 1)
+  terrain_scale = c(1, 1),
+  cells = NULL
 ) {
   if (!requireNamespace("sf", quietly = TRUE)) {
     stop("The `sf` package is required for joined stream meshes.")
@@ -1876,63 +1875,156 @@ make_render_highquality_water_path_valid_terrain_triangles = function(
   if (row_range[[1]] > row_range[[2]] || col_range[[1]] > col_range[[2]]) {
     return(empty)
   }
-  row_center = (nr - 1) / 2
-  col_center = (nc - 1) / 2
-  geometries = list()
-  tri_id = integer(0)
-  rows = integer(0)
-  cols = integer(0)
-  triangle = character(0)
-  next_id = 1L
-  for (row in seq.int(row_range[[1]], row_range[[2]])) {
-    for (col in seq.int(col_range[[1]], col_range[[2]])) {
-      cell_heights = heightmap[cbind(
-        c(row, row + 1L, row, row + 1L),
-        c(col, col, col + 1L, col + 1L)
-      )]
-      if (!all(is.finite(cell_heights))) {
-        next
-      }
-      x0 = (row - 1 - row_center) * terrain_scale[[1L]]
-      x1 = (row - row_center) * terrain_scale[[1L]]
-      z0 = (col - 1 - col_center) * terrain_scale[[2L]]
-      z1 = (col - col_center) * terrain_scale[[2L]]
-      top_ring = rbind(
-        c(x0, z0),
-        c(x1, z0),
-        c(x0, z1),
-        c(x0, z0)
-      )
-      bottom_ring = rbind(
-        c(x1, z1),
-        c(x0, z1),
-        c(x1, z0),
-        c(x1, z1)
-      )
-      geometries[[length(geometries) + 1L]] = sf::st_polygon(list(top_ring))
-      tri_id = c(tri_id, next_id)
-      rows = c(rows, row)
-      cols = c(cols, col)
-      triangle = c(triangle, "top")
-      next_id = next_id + 1L
-      geometries[[length(geometries) + 1L]] = sf::st_polygon(list(bottom_ring))
-      tri_id = c(tri_id, next_id)
-      rows = c(rows, row)
-      cols = c(cols, col)
-      triangle = c(triangle, "bottom")
-      next_id = next_id + 1L
-    }
+  if (is.null(cells)) {
+    rows = seq.int(row_range[[1L]], row_range[[2L]])
+    cols = seq.int(col_range[[1L]], col_range[[2L]])
+    cells = cbind(rep(rows, each = length(cols)), rep(cols, length(rows)))
   }
-  if (!length(geometries)) {
+  row = cells[, 1L]
+  col = cells[, 2L]
+  valid = is.finite(heightmap[cbind(row, col)]) &
+    is.finite(heightmap[cbind(row + 1L, col)]) &
+    is.finite(heightmap[cbind(row, col + 1L)]) &
+    is.finite(heightmap[cbind(row + 1L, col + 1L)])
+  row = row[valid]
+  col = col[valid]
+  if (!length(row)) {
     return(empty)
   }
-  sf::st_sf(
-    tri_id = tri_id,
-    row = rows,
-    col = cols,
-    triangle = triangle,
-    geometry = do.call(sf::st_sfc, c(geometries, list(crs = sf::NA_crs_)))
+
+  # Compute each edge from its grid index so adjacent tiles have identical
+  # coordinates, including when the x and z scales differ.
+  x0 = (row - 1 - (nr - 1) / 2) * terrain_scale[[1L]]
+  x1 = (row - (nr - 1) / 2) * terrain_scale[[1L]]
+  z0 = (col - 1 - (nc - 1) / 2) * terrain_scale[[2L]]
+  z1 = (col - (nc - 1) / 2) * terrain_scale[[2L]]
+  geometry = vector("list", 2L * length(row))
+  for (i in seq_along(row)) {
+    geometry[[2L * i - 1L]] = sf::st_polygon(list(cbind(
+      c(x0[i], x1[i], x0[i], x0[i]),
+      c(z0[i], z0[i], z1[i], z0[i])
+    )))
+    geometry[[2L * i]] = sf::st_polygon(list(cbind(
+      c(x1[i], x0[i], x1[i], x1[i]),
+      c(z1[i], z1[i], z0[i], z1[i])
+    )))
+  }
+  first_id = 2L * ((row - 1L) * (nc - 1L) + col) - 1L
+  return(sf::st_sf(
+    tri_id = as.vector(rbind(first_id, first_id + 1L)),
+    row = rep(row, each = 2L),
+    col = rep(col, each = 2L),
+    triangle = rep(c("top", "bottom"), length(row)),
+    geometry = sf::st_sfc(geometry)
+  ))
+}
+
+#' Clip a joined stream footprint in terrain-grid tiles
+#'
+#' After stream buffers are united, clip the footprint against nearby terrain
+#' cells. Grid-aligned tiles restrict the polygon passed to each overlay.
+#' Return fragments in terrain-triangle order for the global mesh weld.
+#'
+#' @param footprint Buffered stream footprint.
+#' @param heightmap Heightmap matrix in scene units.
+#' @param terrain_scale Horizontal x-z terrain scale.
+#' @param area_epsilon Minimum fragment area.
+#' @param tile_size Default `16L`. Number of terrain cells on a tile edge.
+#' @return Stream polygons with their originating triangle metadata.
+#' @keywords internal
+clip_render_highquality_water_path_tiles = function(
+  footprint,
+  heightmap,
+  terrain_scale,
+  area_epsilon,
+  tile_size = 16L
+) {
+  nr = nrow(heightmap)
+  nc = ncol(heightmap)
+  x = (seq_len(nr) - 1 - (nr - 1) / 2) * terrain_scale[[1L]]
+  z = (seq_len(nc) - 1 - (nc - 1) / 2) * terrain_scale[[2L]]
+  bounds = sf::st_bbox(footprint)
+  rows = which(x[-1L] > bounds[["xmin"]] & x[-nr] < bounds[["xmax"]])
+  cols = which(z[-1L] > bounds[["ymin"]] & z[-nc] < bounds[["ymax"]])
+  empty = make_render_highquality_water_path_valid_terrain_triangles(
+    heightmap,
+    cells = matrix(integer(0), ncol = 2L)
   )
+  if (!length(rows) || !length(cols)) {
+    return(empty)
+  }
+  if (length(rows) <= tile_size && length(cols) <= tile_size) {
+    triangles = make_render_highquality_water_path_valid_terrain_triangles(
+      heightmap,
+      bbox = bounds,
+      terrain_scale = terrain_scale
+    )
+    return(clip_render_highquality_water_path_footprint_to_terrain(
+      footprint, triangles, area_epsilon
+    ))
+  }
+  rectangle = function(x0, x1, z0, z1) {
+    return(sf::st_polygon(list(cbind(
+      c(x0, x1, x1, x0, x0), c(z0, z0, z1, z1, z0)
+    ))))
+  }
+  tiles = expand.grid(
+    row = seq.int(min(rows), max(rows), by = tile_size),
+    col = seq.int(min(cols), max(cols), by = tile_size)
+  )
+  tiles$row_end = pmin(tiles$row + tile_size - 1L, max(rows))
+  tiles$col_end = pmin(tiles$col + tile_size - 1L, max(cols))
+  tile_geometry = do.call(sf::st_sfc, Map(
+    rectangle, x[tiles$row], x[tiles$row_end + 1L],
+    z[tiles$col], z[tiles$col_end + 1L]
+  ))
+  polygons = suppressWarnings(sf::st_cast(footprint, "POLYGON"))
+  tile_parts = suppressWarnings(sf::st_intersection(tile_geometry, polygons))
+  if (!length(tile_parts)) {
+    return(empty)
+  }
+  tile_index = attr(tile_parts, "idx")[, 1L]
+  area_parts = which(sf::st_dimension(tile_parts) == 2L)
+  parts_by_tile = split(area_parts, tile_index[area_parts])
+  fragments = vector("list", length(parts_by_tile))
+  for (i in seq_along(parts_by_tile)) {
+    local_footprint = tile_parts[parts_by_tile[[i]]]
+    if (inherits(local_footprint, c("sfc_GEOMETRY", "sfc_GEOMETRYCOLLECTION"))) {
+      local_footprint = suppressWarnings(sf::st_collection_extract(
+        local_footprint, "POLYGON"
+      ))
+    }
+    tile = tiles[as.integer(names(parts_by_tile)[i]), ]
+    row = seq.int(tile$row, tile$row_end)
+    col = seq.int(tile$col, tile$col_end)
+    cells = cbind(rep(row, each = length(col)), rep(col, length(row)))
+    cell_geometry = do.call(sf::st_sfc, Map(
+      rectangle, x[cells[, 1L]], x[cells[, 1L] + 1L],
+      z[cells[, 2L]], z[cells[, 2L] + 1L]
+    ))
+    hits = sort(unique(unlist(sf::st_intersects(local_footprint, cell_geometry))))
+    if (!length(hits)) {
+      next
+    }
+    triangles = make_render_highquality_water_path_valid_terrain_triangles(
+      heightmap,
+      terrain_scale = terrain_scale,
+      cells = cells[hits, , drop = FALSE]
+    )
+    fragments[[i]] = clip_render_highquality_water_path_footprint_to_terrain(
+      local_footprint, triangles, area_epsilon
+    )
+  }
+  fragments = Filter(function(x) !is.null(x) && nrow(x) > 0L, fragments)
+  if (!length(fragments)) {
+    return(empty)
+  }
+  # Bind attributes and geometries once. rbind.sf rebuilds the geometry
+  # column as each tile is appended.
+  attributes = do.call(rbind, lapply(fragments, sf::st_drop_geometry))
+  geometry = unlist(lapply(fragments, sf::st_geometry), recursive = FALSE)
+  combined = sf::st_sf(attributes, geometry = sf::st_sfc(geometry))
+  return(combined[order(combined$tri_id), , drop = FALSE])
 }
 
 #' Clip water path footprint to valid terrain
@@ -1960,21 +2052,24 @@ clip_render_highquality_water_path_footprint_to_terrain = function(
     return(empty)
   }
   footprint_sf = sf::st_sf(geometry = footprint)
-  fragments = tryCatch(
-    suppressWarnings(sf::st_intersection(terrain_triangles, footprint_sf)),
-    error = function(e) NULL
-  )
-  if (is.null(fragments) || !nrow(fragments)) {
+  fragments = suppressWarnings(sf::st_intersection(terrain_triangles, footprint_sf))
+  if (!nrow(fragments)) {
     return(empty)
   }
-  fragments = suppressWarnings(sf::st_collection_extract(fragments, "POLYGON"))
-  fragments = suppressWarnings(sf::st_cast(fragments, "POLYGON", warn = FALSE))
+  area = sf::st_dimension(fragments)
+  fragments = fragments[which(area == 2L), , drop = FALSE]
+  if (inherits(sf::st_geometry(fragments), c("sfc_GEOMETRY", "sfc_GEOMETRYCOLLECTION"))) {
+    fragments = suppressWarnings(sf::st_collection_extract(fragments, "POLYGON"))
+  }
+  if (!inherits(sf::st_geometry(fragments), "sfc_POLYGON")) {
+    fragments = suppressWarnings(sf::st_cast(fragments, "POLYGON", warn = FALSE))
+  }
   if (!nrow(fragments)) {
     return(empty)
   }
   area = suppressWarnings(as.numeric(sf::st_area(fragments)))
   keep = is.finite(area) & area > area_epsilon & !sf::st_is_empty(fragments)
-  fragments[keep, , drop = FALSE]
+  return(fragments[keep, , drop = FALSE])
 }
 
 #' Triangulate water path footprint fragments
@@ -2146,6 +2241,10 @@ triangulate_render_highquality_water_path_fragments = function(
     triangles
   }
   extract_triangle_vertices = function(geometry) {
+    if (inherits(geometry, "POLYGON") && length(geometry) == 1L &&
+        nrow(geometry[[1L]]) == 4L && ncol(geometry[[1L]]) == 2L) {
+      return(list(geometry[[1L]][1:3, , drop = FALSE]))
+    }
     coords = sf::st_coordinates(geometry)
     if (!nrow(coords)) {
       return(list())
@@ -2176,57 +2275,65 @@ triangulate_render_highquality_water_path_fragments = function(
     return(NULL)
   }
   precision = max(width, 1) * 1e-8
-  vertices = matrix(numeric(0), ncol = 2)
-  indices = matrix(integer(0), ncol = 3)
-  vertex_tri_id = integer(0)
-  vertex_lookup = integer(0)
-  for (fragment_index in seq_len(nrow(fragments))) {
-    fragment = sf::st_geometry(fragments[fragment_index, , drop = FALSE])
-    triangles = triangulate_fragment(fragment)
+  geometry = sf::st_geometry(fragments)
+  # GEOS emits only interior triangles for each input polygon, including
+  # polygons with holes. Batch the call but retain the per-polygon fallback
+  # for older GEOS builds or a failed triangulation.
+  constrained = if (exists("st_triangulate_constrained", envir = asNamespace("sf"))) {
+    tryCatch(
+      suppressWarnings(sf::st_triangulate_constrained(geometry)),
+      error = function(e) NULL
+    )
+  } else {
+    NULL
+  }
+  fragment_vertices = vector("list", length(geometry))
+  for (i in seq_along(geometry)) {
+    triangles = if (length(constrained) &&
+      inherits(constrained[[i]], "GEOMETRYCOLLECTION") &&
+      length(constrained[[i]])) {
+      constrained[[i]]
+    } else {
+      triangulate_fragment(geometry[i])
+    }
     if (is.null(triangles) || !length(triangles)) {
       next
     }
-    for (triangle_index in seq_along(triangles)) {
-      triangle_vertices = extract_triangle_vertices(triangles[[
-        triangle_index
-      ]])
-      for (triangle_vertex in triangle_vertices) {
-        area2 = signed_area2(triangle_vertex)
-        if (!is.finite(area2) || abs(area2) <= precision^2) {
-          next
-        }
-        keys = paste(
-          round(triangle_vertex[, 1] / precision),
-          round(triangle_vertex[, 2] / precision),
-          sep = "_"
-        )
-        triangle_indices = integer(3)
-        for (vertex_index in seq_len(3L)) {
-          key = keys[[vertex_index]]
-          if (key %in% names(vertex_lookup)) {
-            lookup_index = vertex_lookup[[key]]
-          } else {
-            vertices = rbind(vertices, triangle_vertex[vertex_index, ])
-            vertex_tri_id = c(
-              vertex_tri_id,
-              fragments$tri_id[[fragment_index]]
-            )
-            lookup_index = nrow(vertices)
-            vertex_lookup[[key]] = lookup_index
-          }
-          triangle_indices[[vertex_index]] = lookup_index
-        }
-        if (length(unique(triangle_indices)) == 3L) {
-          indices = rbind(indices, triangle_indices)
-        }
-      }
-    }
+    vertices = unlist(lapply(triangles, extract_triangle_vertices), recursive = FALSE)
+    area2 = vapply(vertices, signed_area2, numeric(1L))
+    fragment_vertices[i] = list(do.call(rbind, vertices[
+      is.finite(area2) & abs(area2) > precision^2
+    ]))
   }
-  list(
-    vertices_xz = vertices,
-    indices = indices,
-    vertex_tri_id = vertex_tri_id
+
+  # Weld vertices across all fragments at once, including across tile edges.
+  # Keep the first occurrence to retain the original terrain-triangle lookup.
+  points = do.call(rbind, fragment_vertices)
+  if (is.null(points)) {
+    return(list(
+      vertices_xz = matrix(numeric(0), ncol = 2L),
+      indices = matrix(integer(0), ncol = 3L),
+      vertex_tri_id = integer(0)
+    ))
+  }
+  keys = paste(
+    round(points[, 1L] / precision),
+    round(points[, 2L] / precision),
+    sep = "_"
   )
+  first = !duplicated(keys)
+  indices = matrix(match(keys, keys[first]), ncol = 3L, byrow = TRUE)
+  keep = indices[, 1L] != indices[, 2L] &
+    indices[, 1L] != indices[, 3L] &
+    indices[, 2L] != indices[, 3L]
+  source_id = rep(fragments$tri_id, vapply(
+    fragment_vertices, function(x) NROW(x), integer(1L)
+  ))
+  return(list(
+    vertices_xz = points[first, , drop = FALSE],
+    indices = indices[keep, , drop = FALSE],
+    vertex_tri_id = source_id[first]
+  ))
 }
 
 #' Sample joined water path terrain surface
