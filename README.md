@@ -613,8 +613,6 @@ render_highquality(
 
 ![](man/figures/hq-1.png)<!-- -->
 
-### Streams and standing water
-
 For a real hydrology scene, we can combine polygon water bodies, stream
 linework, and a DEM from public data sources. Here, `tigris` downloads
 TIGER/Line water features for Mono County, California, and `elevatr`
