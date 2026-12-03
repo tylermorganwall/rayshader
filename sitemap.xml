@@ -77,6 +77,7 @@
 <url><loc>https://www.rayshader.com/reference/clear_render_road_path_info.html</loc></url>
 <url><loc>https://www.rayshader.com/reference/clear_render_water_path_info.html</loc></url>
 <url><loc>https://www.rayshader.com/reference/clip_render_highquality_water_path_footprint_to_terrain.html</loc></url>
+<url><loc>https://www.rayshader.com/reference/clip_render_highquality_water_path_tiles.html</loc></url>
 <url><loc>https://www.rayshader.com/reference/cloud_shade.html</loc></url>
 <url><loc>https://www.rayshader.com/reference/coerce_add_water_mask.html</loc></url>
 <url><loc>https://www.rayshader.com/reference/coerce_heightmap_to_scene_grid.html</loc></url>

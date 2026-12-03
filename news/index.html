@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.1</span>
       </span>
     </div>
 
@@ -90,7 +90,7 @@
   <div class="col-md-9 contents">
     <div class="page-header">
       <h1 data-toc-skip>Changelog <small></small></h1>
-      <small>Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/tylermorganwall/rayshader/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
@@ -131,6 +131,8 @@
 <div class="section level3">
 <h3 id="other-1-0-1">Other<a class="anchor" aria-label="anchor" href="#other-1-0-1"></a></h3>
 <ul><li>
+<code>render_highquality(joined_stream_mesh = TRUE)</code> builds joined stream meshes faster by clipping to nearby terrain cells and triangulating fragments in batches.</li>
+<li>
 <code><a href="../reference/sphere_shade.html">sphere_shade()</a></code> uses less memory when making missing elevations transparent by transposing only the logical mask. <a href="https://github.com/tylermorganwall/rayshader/pull/361" class="external-link">#361</a>
 </li>
 <li>

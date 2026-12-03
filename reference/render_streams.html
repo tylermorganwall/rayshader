@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.1</span>
       </span>
     </div>
 
@@ -90,7 +90,7 @@
   <div class="col-md-9 contents">
     <div class="page-header">
     <h1>Render Stream Paths</h1>
-    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/fix/fast-pkgdown-streams-example/R/render_streams.R" class="external-link"><code>R/render_streams.R</code></a></small>
+    <small class="dont-index">Source: <a href="https://github.com/tylermorganwall/rayshader/blob/master/R/render_streams.R" class="external-link"><code>R/render_streams.R</code></a></small>
     <div class="hidden name"><code>render_streams.Rd</code></div>
     </div>
 
@@ -229,53 +229,186 @@ scene. If omitted, this is taken from the cached scene set by <code><a href="plo
     <h2>Value</h2>
     <p>Invisibly returns the rendered stream coordinates.</p>
     </div>
-    <div id="details">
-    <h2>Details</h2>
-    <p>See the <a href="https://github.com/tylermorganwall/rayshader/blob/master/README.md#streams-and-standing-water" class="external-link">Mammoth Lakes example in the README</a>
-for a larger scene with Census stream data and downloaded terrain.</p>
-    </div>
 
     <div id="ref-examples">
     <h2>Examples</h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># A small projected terrain with two streams flowing through a lake.</span></span></span>
-<span class="r-in"><span><span class="va">dem</span> <span class="op">=</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  nrows <span class="op">=</span> <span class="fl">48</span>, ncols <span class="op">=</span> <span class="fl">48</span>,</span></span>
-<span class="r-in"><span>  xmin <span class="op">=</span> <span class="fl">500000</span>, xmax <span class="op">=</span> <span class="fl">500480</span>,</span></span>
-<span class="r-in"><span>  ymin <span class="op">=</span> <span class="fl">4170000</span>, ymax <span class="op">=</span> <span class="fl">4170480</span>,</span></span>
-<span class="r-in"><span>  crs <span class="op">=</span> <span class="st">"EPSG:32611"</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">xy</span> <span class="op">=</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/xyCellFrom.html" class="external-link">xyFromCell</a></span><span class="op">(</span><span class="va">dem</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">ncell</a></span><span class="op">(</span><span class="va">dem</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">x</span> <span class="op">=</span> <span class="op">(</span><span class="va">xy</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">500000</span><span class="op">)</span> <span class="op">/</span> <span class="fl">480</span></span></span>
-<span class="r-in"><span><span class="va">y</span> <span class="op">=</span> <span class="op">(</span><span class="va">xy</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">-</span> <span class="fl">4170000</span><span class="op">)</span> <span class="op">/</span> <span class="fl">480</span></span></span>
-<span class="r-in"><span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/values.html" class="external-link">values</a></span><span class="op">(</span><span class="va">dem</span><span class="op">)</span> <span class="op">=</span> <span class="fl">100</span> <span class="op">+</span> <span class="fl">20</span> <span class="op">*</span> <span class="op">(</span><span class="va">x</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="fl">35</span> <span class="op">*</span> <span class="op">(</span><span class="va">y</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-spatial.github.io/sf/" class="external-link">sf</a></span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://rspatial.org/" class="external-link">terra</a></span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Attaching package: ‘dplyr’</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> The following objects are masked from ‘package:terra’:</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>     intersect, union</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> The following objects are masked from ‘package:stats’:</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>     filter, lag</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> The following objects are masked from ‘package:base’:</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>     intersect, setdiff, setequal, union</span>
+<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/walkerke/tigris" class="external-link">tigris</a></span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> To enable caching of data, set `options(tigris_use_cache = TRUE)`</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> in your R script or .Rprofile.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Attaching package: ‘tigris’</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> The following object is masked from ‘package:terra’:</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>     blocks</span>
+<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/usepa/elevatr/" class="external-link">elevatr</a></span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> elevatr v0.99.0 NOTE: Version 0.99.0 of 'elevatr' uses 'sf' and 'terra'.  Use </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> of the 'sp', 'raster', and underlying 'rgdal' packages by 'elevatr' is being </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> deprecated; however, get_elev_raster continues to return a RasterLayer.  This </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> will be dropped in future versions, so please plan accordingly.</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># The lake is drawn separately. Clip the blue stream paths at its shoreline.</span></span></span>
-<span class="r-in"><span><span class="va">lake</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_as_sfc.html" class="external-link">st_as_sfc</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="st">"POLYGON ((500175 4170180, 500310 4170180, 500310 4170295, 500175 4170295, 500175 4170180))"</span>,</span></span>
-<span class="r-in"><span>  crs <span class="op">=</span> <span class="fl">32611</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>tigris_use_cache <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">target_crs</span> <span class="op">=</span> <span class="st">"EPSG:32611"</span></span></span>
+<span class="r-in"><span><span class="va">dem_z</span> <span class="op">=</span> <span class="fl">12</span></span></span>
+<span class="r-in"><span><span class="va">min_water_area_m2</span> <span class="op">=</span> <span class="fl">5000</span></span></span>
+<span class="r-in"><span><span class="va">min_stream_length_m</span> <span class="op">=</span> <span class="fl">1</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Start with a longitude/latitude bounding box for the Mammoth Lakes,</span></span></span>
+<span class="r-in"><span><span class="co"># June Lake, and Crowley Lake region.</span></span></span>
+<span class="r-in"><span><span class="va">scene_ll</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_as_sfc.html" class="external-link">st_as_sfc</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_bbox.html" class="external-link">st_bbox</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>      xmin <span class="op">=</span> <span class="op">-</span><span class="fl">119.12</span>,</span></span>
+<span class="r-in"><span>      ymin <span class="op">=</span> <span class="fl">37.52</span>,</span></span>
+<span class="r-in"><span>      xmax <span class="op">=</span> <span class="op">-</span><span class="fl">118.68</span>,</span></span>
+<span class="r-in"><span>      ymax <span class="op">=</span> <span class="fl">37.86</span></span></span>
+<span class="r-in"><span>    <span class="op">)</span>,</span></span>
+<span class="r-in"><span>    crs <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_crs.html" class="external-link">st_crs</a></span><span class="op">(</span><span class="fl">4326</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_as_sf.html" class="external-link">st_as_sf</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Transform to UTM zone 11N so areas, lengths, and stream widths are in</span></span></span>
+<span class="r-in"><span><span class="co"># projected meter-like units.</span></span></span>
+<span class="r-in"><span><span class="va">scene</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">st_transform</a></span><span class="op">(</span><span class="va">scene_ll</span>, <span class="va">target_crs</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># TIGER/Line area water includes lakes and reservoirs. We crop to the scene,</span></span></span>
+<span class="r-in"><span><span class="co"># keep larger standing-water features, and later sample each water body's</span></span></span>
+<span class="r-in"><span><span class="co"># representative elevation from the DEM.</span></span></span>
+<span class="r-in"><span><span class="va">water_raw</span> <span class="op">=</span> <span class="fu">tigris</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tigris/man/area_water.html" class="external-link">area_water</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  state <span class="op">=</span> <span class="st">"CA"</span>,</span></span>
+<span class="r-in"><span>  county <span class="op">=</span> <span class="st">"Mono"</span>,</span></span>
+<span class="r-in"><span>  year <span class="op">=</span> <span class="fl">2024</span>,</span></span>
+<span class="r-in"><span>  class <span class="op">=</span> <span class="st">"sf"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">streams</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_as_sfc.html" class="external-link">st_as_sfc</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    <span class="st">"LINESTRING (500030 4170430, 500120 4170340, 500240 4170240, 500430 4170060)"</span>,</span></span>
-<span class="r-in"><span>    <span class="st">"LINESTRING (500450 4170360, 500340 4170280, 500245 4170240)"</span></span></span>
-<span class="r-in"><span>  <span class="op">)</span>,</span></span>
-<span class="r-in"><span>  crs <span class="op">=</span> <span class="fl">32611</span></span></span>
+<span class="r-in"><span><span class="va">water</span> <span class="op">=</span> <span class="va">water_raw</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/valid.html" class="external-link">st_make_valid</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">st_transform</a></span><span class="op">(</span><span class="va">target_crs</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_crop.html" class="external-link">st_crop</a></span><span class="op">(</span><span class="va">scene</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">MTFCC</span> <span class="op"><a href="https://rspatial.github.io/terra/reference/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"H2030"</span>, <span class="st">"H2040"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>area_m2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_measures.html" class="external-link">st_area</a></span><span class="op">(</span><span class="va">geometry</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">area_m2</span> <span class="op">&gt;=</span> <span class="va">min_water_area_m2</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>attribute variables are assumed to be spatially constant throughout all geometries</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">water</span> <span class="op">=</span> <span class="va">water</span><span class="op">[</span><span class="op">!</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_query.html" class="external-link">st_is_empty</a></span><span class="op">(</span><span class="va">water</span><span class="op">)</span>, <span class="op">]</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Download a DEM from AWS via elevatr and aggregate it to keep the example</span></span></span>
+<span class="r-in"><span><span class="co"># light enough for interactive rendering.</span></span></span>
+<span class="r-in"><span><span class="va">dem_raw</span> <span class="op">=</span> <span class="fu">elevatr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/elevatr/man/get_elev_raster.html" class="external-link">get_elev_raster</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  locations <span class="op">=</span> <span class="va">scene</span>,</span></span>
+<span class="r-in"><span>  z <span class="op">=</span> <span class="va">dem_z</span>,</span></span>
+<span class="r-in"><span>  src <span class="op">=</span> <span class="st">"aws"</span>,</span></span>
+<span class="r-in"><span>  clip <span class="op">=</span> <span class="st">"bbox"</span>,</span></span>
+<span class="r-in"><span>  tmp_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Mosaicing &amp; Projecting</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Clipping DEM to bbox</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Note: Elevation units are in meters.</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">dem</span> <span class="op">=</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span><span class="va">dem_raw</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rspatial.github.io/terra/reference/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">dem</span><span class="op">)</span> <span class="op">=</span> <span class="st">"elevation_m"</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">water</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">st_transform</a></span><span class="op">(</span><span class="va">water</span>, <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/crs.html" class="external-link">crs</a></span><span class="op">(</span><span class="va">dem</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">water_level</span> <span class="op">=</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/extract.html" class="external-link">extract</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">dem</span>,</span></span>
+<span class="r-in"><span>  <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/vect.html" class="external-link">vect</a></span><span class="op">(</span><span class="va">water</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  fun <span class="op">=</span> <span class="va">median</span>,</span></span>
+<span class="r-in"><span>  na.rm <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>  touches <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">lake_level</span> <span class="op">=</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/rasterize.html" class="external-link">rasterize</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/vect.html" class="external-link">vect</a></span><span class="op">(</span><span class="va">lake</span><span class="op">)</span>, <span class="va">dem</span>, field <span class="op">=</span> <span class="fl">101</span>, touches <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="va">water</span><span class="op">$</span><span class="va">water_level_m</span> <span class="op">=</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/math-generics.html" class="external-link">round</a></span><span class="op">(</span><span class="va">water_level</span><span class="op">$</span><span class="va">elevation_m</span>, <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">water</span> <span class="op">=</span> <span class="va">water</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">water</span><span class="op">$</span><span class="va">water_level_m</span><span class="op">)</span>, <span class="op">]</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># TIGER/Line linear water gives the stream and canal network. We crop,</span></span></span>
+<span class="r-in"><span><span class="co"># extract line strings, drop empty features, and remove tiny segments.</span></span></span>
+<span class="r-in"><span><span class="va">streams_raw</span> <span class="op">=</span> <span class="fu">tigris</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tigris/man/linear_water.html" class="external-link">linear_water</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  state <span class="op">=</span> <span class="st">"CA"</span>,</span></span>
+<span class="r-in"><span>  county <span class="op">=</span> <span class="st">"Mono"</span>,</span></span>
+<span class="r-in"><span>  year <span class="op">=</span> <span class="fl">2024</span>,</span></span>
+<span class="r-in"><span>  class <span class="op">=</span> <span class="st">"sf"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">dem</span> <span class="op">=</span> <span class="fu"><a href="shift_terrain.html">shift_terrain</a></span><span class="op">(</span><span class="va">dem</span>, <span class="va">lake</span>, amount <span class="op">=</span> <span class="op">-</span><span class="fl">4</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">dem</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">streams</span> <span class="op">=</span> <span class="va">streams_raw</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/valid.html" class="external-link">st_make_valid</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">st_transform</a></span><span class="op">(</span><span class="va">target_crs</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_crop.html" class="external-link">st_crop</a></span><span class="op">(</span><span class="va">scene</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_collection_extract.html" class="external-link">st_collection_extract</a></span><span class="op">(</span><span class="st">"LINESTRING"</span>, warn <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>attribute variables are assumed to be spatially constant throughout all geometries</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">streams</span> <span class="op">=</span> <span class="va">streams</span><span class="op">[</span><span class="op">!</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_query.html" class="external-link">st_is_empty</a></span><span class="op">(</span><span class="va">streams</span><span class="op">)</span>, <span class="op">]</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">streams</span> <span class="op">=</span> <span class="va">streams</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>length_m <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_measures.html" class="external-link">st_length</a></span><span class="op">(</span><span class="va">geometry</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">length_m</span> <span class="op">&gt;=</span> <span class="va">min_stream_length_m</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">streams</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">st_transform</a></span><span class="op">(</span><span class="va">streams</span>, <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/crs.html" class="external-link">crs</a></span><span class="op">(</span><span class="va">dem</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Rasterize per-waterbody elevations for render_water(), then lower the</span></span></span>
+<span class="r-in"><span><span class="co"># terrain under polygon water so the rendered water surface is visible.</span></span></span>
+<span class="r-in"><span><span class="va">water_level_rast</span> <span class="op">=</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/rasterize.html" class="external-link">rasterize</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/vect.html" class="external-link">vect</a></span><span class="op">(</span><span class="va">water</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="va">dem</span>,</span></span>
+<span class="r-in"><span>  field <span class="op">=</span> <span class="st">"water_level_m"</span>,</span></span>
+<span class="r-in"><span>  touches <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">new_dem</span> <span class="op">=</span> <span class="va">dem</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="shift_terrain.html">shift_terrain</a></span><span class="op">(</span><span class="va">water</span>, amount <span class="op">=</span> <span class="op">-</span><span class="fl">10</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">new_dem</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="height_shade.html">height_shade</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="plot_3d.html">plot_3d</a></span><span class="op">(</span>theta <span class="op">=</span> <span class="fl">35</span>, phi <span class="op">=</span> <span class="fl">40</span>, zoom <span class="op">=</span> <span class="fl">0.92</span>, shadow <span class="op">=</span> <span class="cn">FALSE</span>, solid <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="plot_3d.html">plot_3d</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    phi <span class="op">=</span> <span class="fl">10</span>,</span></span>
+<span class="r-in"><span>    zoom <span class="op">=</span> <span class="fl">0.15</span>,</span></span>
+<span class="r-in"><span>    fov <span class="op">=</span> <span class="fl">120</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu"><a href="render_water.html">render_water</a></span><span class="op">(</span>water_input <span class="op">=</span> <span class="va">lake_level</span>, water_color <span class="op">=</span> <span class="st">"dodgerblue"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">render_streams</span><span class="op">(</span><span class="va">streams</span>, water_polygons <span class="op">=</span> <span class="va">lake</span>, water_color <span class="op">=</span> <span class="st">"dodgerblue"</span>, offset <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="render_water.html">render_water</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  water_input <span class="op">=</span> <span class="va">water_level_rast</span>,</span></span>
+<span class="r-in"><span>  water_edge_extension <span class="op">=</span> <span class="fl">0.25</span>,</span></span>
+<span class="r-in"><span>  water_color <span class="op">=</span> <span class="st">"dodgerblue"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Omitted water polygon 33: Polygon rings must not self-intersect, cross, or touch other rings.</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="fu">render_streams</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  streams <span class="op">=</span> <span class="va">streams</span>,</span></span>
+<span class="r-in"><span>  water_polygons <span class="op">=</span> <span class="va">water</span>,</span></span>
+<span class="r-in"><span>  water_color <span class="op">=</span> <span class="st">"dodgerblue"</span>,</span></span>
+<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">0.35</span>,</span></span>
+<span class="r-in"><span>  clear_previous <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="render_highquality.html">render_highquality</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">320</span>, height <span class="op">=</span> <span class="fl">320</span>, samples <span class="op">=</span> <span class="fl">16</span>,</span></span>
-<span class="r-in"><span>  light <span class="op">=</span> <span class="cn">FALSE</span>, ambient_light <span class="op">=</span> <span class="cn">TRUE</span>, water_ior <span class="op">=</span> <span class="fl">1.1</span></span></span>
+<span class="r-in"><span>  joined_stream_mesh <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>  use_extruded_paths <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>  sky_sun_elevation <span class="op">=</span> <span class="fl">30</span>,</span></span>
+<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">800</span>,</span></span>
+<span class="r-in"><span>  height <span class="op">=</span> <span class="fl">800</span>,</span></span>
+<span class="r-in"><span>  sky_sun_azimuth <span class="op">=</span> <span class="op">-</span><span class="fl">113</span>,</span></span>
+<span class="r-in"><span>  sky_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>hosek <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  camera_lookat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">183.38</span>, <span class="op">-</span><span class="fl">1.20</span>, <span class="op">-</span><span class="fl">232.91</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  camera_location <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">279.37</span>, <span class="fl">49.51</span>, <span class="op">-</span><span class="fl">177.42</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  water_ior <span class="op">=</span> <span class="fl">1.2</span>,</span></span>
+<span class="r-in"><span>  water_material <span class="op">=</span> <span class="st">"microfacet"</span>,</span></span>
+<span class="r-in"><span>  iso <span class="op">=</span> <span class="fl">100</span> <span class="op">/</span> <span class="fl">2</span><span class="op">^</span><span class="fl">5</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="render_streams-1.png" alt="" width="768" height="768"></span>
 </code></pre></div>
