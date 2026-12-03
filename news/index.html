@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rayshader</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.1</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.2</span>
       </span>
     </div>
 
@@ -94,6 +94,15 @@
     </div>
 
     <div class="section level2">
+<h2 class="page-header" data-toc-text="1.0.2" id="rayshader-102">rayshader 1.0.2<a class="anchor" aria-label="anchor" href="#rayshader-102"></a></h2>
+<div class="section level3">
+<h3 id="other-1-0-2">Other<a class="anchor" aria-label="anchor" href="#other-1-0-2"></a></h3>
+<ul><li>
+<code>render_highquality(joined_stream_mesh = TRUE)</code> builds joined stream meshes faster by clipping to nearby terrain cells and triangulating fragments in batches. <a href="https://github.com/tylermorganwall/rayshader/pull/369" class="external-link">#369</a>
+</li>
+</ul></div>
+</div>
+    <div class="section level2">
 <h2 class="page-header" data-toc-text="1.0.1" id="rayshader-101">rayshader 1.0.1<a class="anchor" aria-label="anchor" href="#rayshader-101"></a></h2>
 <div class="section level3">
 <h3 id="new-features-1-0-1">New features<a class="anchor" aria-label="anchor" href="#new-features-1-0-1"></a></h3>
@@ -122,7 +131,9 @@
 </ul></div>
 <div class="section level3">
 <h3 id="documentation-1-0-1">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1-0-1"></a></h3>
-<ul><li>The Ubuntu installation guide lists the system packages needed to build from source on Ubuntu 24.04 and explains how to install a binary with r2u. <a href="https://github.com/tylermorganwall/rayshader/pull/359" class="external-link">#359</a>
+<ul><li>The camera animation example in <code><a href="../reference/convert_path_to_animation_coords.html">convert_path_to_animation_coords()</a></code> uses 60 frames, and the <code><a href="../reference/render_beveled_polygons.html">render_beveled_polygons()</a></code> examples use 16 samples with denoising to shorten render times. <a href="https://github.com/tylermorganwall/rayshader/pull/367" class="external-link">#367</a>
+</li>
+<li>The Ubuntu installation guide lists the system packages needed to build from source on Ubuntu 24.04 and explains how to install a binary with r2u. <a href="https://github.com/tylermorganwall/rayshader/pull/359" class="external-link">#359</a>
 </li>
 <li>
 <code><a href="../reference/save_png.html">save_png()</a></code> help shows how to write a 16-bit TIFF directly from an in-memory hillshade with <code><a href="https://www.rayimage.dev/reference/ray_write_image.html" class="external-link">rayimage::ray_write_image()</a></code>. <a href="https://github.com/tylermorganwall/rayshader/pull/360" class="external-link">#360</a>
@@ -131,7 +142,8 @@
 <div class="section level3">
 <h3 id="other-1-0-1">Other<a class="anchor" aria-label="anchor" href="#other-1-0-1"></a></h3>
 <ul><li>
-<code>render_highquality(joined_stream_mesh = TRUE)</code> builds joined stream meshes faster by clipping to nearby terrain cells and triangulating fragments in batches.</li>
+<code>render_highquality(joined_stream_mesh = TRUE)</code> snaps stream endpoints faster on large networks by skipping paths beyond the snapping distance. <a href="https://github.com/tylermorganwall/rayshader/pull/368" class="external-link">#368</a>
+</li>
 <li>
 <code><a href="../reference/sphere_shade.html">sphere_shade()</a></code> uses less memory when making missing elevations transparent by transposing only the logical mask. <a href="https://github.com/tylermorganwall/rayshader/pull/361" class="external-link">#361</a>
 </li>
@@ -139,6 +151,8 @@
 <code><a href="../reference/detect_water.html">detect_water()</a></code> avoids a redundant pass over the surface normals when identifying flat terrain. <a href="https://github.com/tylermorganwall/rayshader/pull/358" class="external-link">#358</a>
 </li>
 <li>GitHub branch builds provide source tarballs with SHA-256 checksums and the source commit. The latest successful <code>master</code> tarball is available from the <a href="https://github.com/tylermorganwall/rayshader/releases/tag/source-master" class="external-link">source-master release</a>. <a href="https://github.com/tylermorganwall/rayshader/pull/353" class="external-link">#353</a>
+</li>
+<li>GitHub source builds retry the tarball download once if it fails during verification. <a href="https://github.com/tylermorganwall/rayshader/pull/366" class="external-link">#366</a>
 </li>
 </ul></div>
 </div>
