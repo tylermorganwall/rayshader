@@ -8,7 +8,8 @@ make_render_highquality_water_path_valid_terrain_triangles(
   heightmap,
   bbox = NULL,
   margin = 0,
-  terrain_scale = c(1, 1)
+  terrain_scale = c(1, 1),
+  cells = NULL
 )
 }
 \arguments{
@@ -19,11 +20,16 @@ make_render_highquality_water_path_valid_terrain_triangles(
 \item{margin}{Default \code{0}. Extra scene-unit margin around \code{bbox}.}
 
 \item{terrain_scale}{Default \code{c(1, 1)}. Horizontal x-z terrain scale.}
+
+\item{cells}{Default \code{NULL}. Optional two-column matrix of candidate
+terrain cell row and column indices.}
 }
 \value{
 \code{sf} object containing terrain triangle footprints.
 }
 \description{
-Make valid terrain triangle footprints for water paths
+Converts candidate grid cells from the joined-stream overlay into the two
+triangles used by the terrain surface. Cell indices and triangle IDs let
+the mesh builder sample the same terrain planes after clipping.
 }
 \keyword{internal}

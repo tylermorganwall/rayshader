@@ -30,6 +30,8 @@
 
 ## Other
 
+- `render_highquality(joined_stream_mesh = TRUE)` builds joined stream meshes
+  faster by clipping to nearby terrain cells and triangulating fragments in batches.
 - `sphere_shade()` uses less memory when making missing elevations transparent
   by transposing only the logical mask. [#361](https://github.com/tylermorganwall/rayshader/pull/361)
 - `detect_water()` avoids a redundant pass over the surface normals when
