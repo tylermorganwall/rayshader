@@ -1,3 +1,10 @@
+# rayshader 1.0.2
+
+## Other
+
+- `render_highquality(joined_stream_mesh = TRUE)` builds joined stream meshes
+  faster by clipping to nearby terrain cells and triangulating fragments in batches. [#369](https://github.com/tylermorganwall/rayshader/pull/369)
+
 # rayshader 1.0.1
 
 ## New features
@@ -23,6 +30,9 @@
 
 ## Documentation
 
+- The camera animation example in `convert_path_to_animation_coords()` uses
+  60 frames, and the `render_beveled_polygons()` examples use 16 samples with
+  denoising to shorten render times. [#367](https://github.com/tylermorganwall/rayshader/pull/367)
 - The Ubuntu installation guide lists the system packages needed to build from
   source on Ubuntu 24.04 and explains how to install a binary with r2u. [#359](https://github.com/tylermorganwall/rayshader/pull/359)
 - `save_png()` help shows how to write a 16-bit TIFF directly from an in-memory
@@ -30,8 +40,8 @@
 
 ## Other
 
-- `render_highquality(joined_stream_mesh = TRUE)` builds joined stream meshes
-  faster by clipping to nearby terrain cells and triangulating fragments in batches.
+- `render_highquality(joined_stream_mesh = TRUE)` snaps stream endpoints
+  faster on large networks by skipping paths beyond the snapping distance. [#368](https://github.com/tylermorganwall/rayshader/pull/368)
 - `sphere_shade()` uses less memory when making missing elevations transparent
   by transposing only the logical mask. [#361](https://github.com/tylermorganwall/rayshader/pull/361)
 - `detect_water()` avoids a redundant pass over the surface normals when
@@ -39,6 +49,8 @@
 - GitHub branch builds provide source tarballs with SHA-256 checksums and the
   source commit. The latest successful `master` tarball is available from the
   [source-master release](https://github.com/tylermorganwall/rayshader/releases/tag/source-master). [#353](https://github.com/tylermorganwall/rayshader/pull/353)
+- GitHub source builds retry the tarball download once if it fails during
+  verification. [#366](https://github.com/tylermorganwall/rayshader/pull/366)
 
 # rayshader 1.0.0
 
