@@ -76,8 +76,14 @@ jobs:
       - name: Install package
         run: R CMD INSTALL .
 
-      - name: Deploy to GitHub pages 🚀
+      - name: Build pkgdown site (deploy outside pull requests)
+        shell: bash
         run: |
-          git config --local user.email "actions@github.com"
-          git config --local user.name "GitHub Actions"
-          Rscript -e 'pkgdown::deploy_to_branch(new_process = FALSE, run_dont_run = TRUE)'
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            build='pkgdown::build_site_github_pages(new_process = FALSE, run_dont_run = TRUE)'
+          else
+            git config --local user.email "actions@github.com"
+            git config --local user.name "GitHub Actions"
+            build='pkgdown::deploy_to_branch(new_process = FALSE, run_dont_run = TRUE)'
+          fi
+          Rscript -e "$build" 2>&1 | python3 -u .github/scripts/pkgdown-timing.py
