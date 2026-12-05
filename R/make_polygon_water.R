@@ -8,6 +8,7 @@
 #' @param water_color Default `"lightblue"`. Water color.
 #' @param water_alpha Default `0.5`. Water opacity.
 #' @param parallel Default `TRUE`. Build large polygon batches with native threads.
+#' @param include_shoreline Include the terrain intersection for a scalar water level.
 #' @return Water triangle components and top boundary segments, invisibly.
 #' @keywords internal
 #' @noRd
@@ -21,7 +22,8 @@ make_polygon_water = function(
   water_surface_tolerance = NULL,
   water_color = "lightblue",
   water_alpha = 0.5,
-  parallel = TRUE
+  parallel = TRUE,
+  include_shoreline = FALSE
 ) {
   parallel = resolve_render_logical(parallel, "parallel")
   if (
@@ -75,6 +77,11 @@ make_polygon_water = function(
     parallel
   )
   vertices = lines = list()
+  shoreline_levels = numeric()
+  add_terrain_outline = include_shoreline &&
+    is.numeric(water_input) &&
+    length(water_input) == 1L &&
+    !is.matrix(water_input)
   # Workers never touch rgl. Replay diagnostics and insert geometry in input
   # order, regardless of which worker finished each polygon first.
   for (record in results) {
@@ -87,6 +94,9 @@ make_polygon_water = function(
         result$vertices
       )
       lines[[length(lines) + 1L]] = curve_scene_primitives(result$lines, 2L)
+      if (add_terrain_outline && nrow(result$lines)) {
+        shoreline_levels = c(shoreline_levels, result$lines[1L, 2L])
+      }
     }
   }
   if (!length(vertices)) {
@@ -122,7 +132,46 @@ make_polygon_water = function(
     texture = NULL,
     tag = 'water'
   )
-  invisible(list(vertices = vertices, lines = do.call(rbind, lines)))
+  lines = do.call(rbind, lines)
+  # A scalar specifies a water plane across the scene. Its polygon rim is the
+  # scene boundary, while the shoreline is where the terrain meets the plane.
+  for (level in unique(shoreline_levels)) {
+    shoreline = polygon_water_terrain_shoreline(terrain, level)
+    lines = rbind(lines, curve_scene_primitives(shoreline, 2L))
+  }
+  invisible(list(vertices = vertices, lines = lines))
+}
+
+# Intersect the actual indexed terrain triangles with a horizontal water plane.
+# Keep only triangles that have both wet and dry vertices. Use linear edge
+# interpolation so the outline agrees with either terrain triangulation.
+polygon_water_terrain_shoreline = function(terrain, level) {
+  vertices = list(terrain$a, terrain$b, terrain$c)
+  wet = lapply(vertices, function(v) v[, 2L] < level)
+  intersect_edge = function(i, j) {
+    rows = which(wet[[i]] != wet[[j]])
+    a = vertices[[i]][rows, , drop = FALSE]
+    b = vertices[[j]][rows, , drop = FALSE]
+    t = (level - a[, 2L]) / (b[, 2L] - a[, 2L])
+    hit = a + (b - a) * t
+    hit[, 2L] = rep(level, nrow(hit))
+    cbind(rows, hit)
+  }
+  hits = rbind(
+    intersect_edge(1L, 2L),
+    intersect_edge(2L, 3L),
+    intersect_edge(3L, 1L)
+  )
+  if (!nrow(hits)) {
+    return(matrix(numeric(), ncol = 3L))
+  }
+  # Each crossing face contributes exactly two vertices. Skip a tangency
+  # where both edges meet at the same point.
+  hits = hits[order(hits[, 1L]), -1L, drop = FALSE]
+  start = seq.int(1L, nrow(hits), by = 2L)
+  end = start + 1L
+  keep = rowSums(hits[start, , drop = FALSE] != hits[end, , drop = FALSE]) > 0L
+  hits[as.vector(rbind(start[keep], end[keep])), , drop = FALSE]
 }
 
 #' @param water_input Water levels or footprints.

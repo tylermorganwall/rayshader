@@ -270,7 +270,8 @@ render_water = function(
       heightmap_crs = heightmap_crs,
       water_elevation = water_elevation,
       water_surface_tolerance = water_surface_tolerance,
-      parallel = parallel
+      parallel = parallel,
+      include_shoreline = !is.null(water_line_color)
     )
   }
   if (!is.null(water_line_color)) {

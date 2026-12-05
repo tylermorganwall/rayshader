@@ -1,5 +1,10 @@
 # rayshader 1.0.2
 
+## Bugfixes
+
+- `plot_3d()` and `render_water()` draw the terrain shoreline for scalar
+  polygon water when `water_line_color` is set.
+
 ## Other
 
 - `render_highquality(joined_stream_mesh = TRUE)` builds joined stream meshes
