@@ -18,7 +18,8 @@ make_water(
   heightmap_crs = NULL,
   water_surface_tolerance = NULL,
   water_elevation = NULL,
-  parallel = TRUE
+  parallel = TRUE,
+  include_shoreline = FALSE
 )
 }
 \arguments{
@@ -50,6 +51,8 @@ of 1 meter and the grid values are separated by 10 meters, \code{zscale} would b
 \item{water_elevation}{Default \code{NULL}. Explicit elevations for polygon footprints.}
 
 \item{parallel}{Default \code{TRUE}. Build large exact-polygon water batches in separate R workers.}
+
+\item{include_shoreline}{Include the intersection of the water surface and terrain in the outline for a scalar water level with the polygon method. Default \code{FALSE}.}
 }
 \description{
 Makes the water in the 3D elevation map.
