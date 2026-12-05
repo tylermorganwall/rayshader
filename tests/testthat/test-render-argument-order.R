@@ -41,7 +41,7 @@ test_that("scene-aware render functions put their primary input first", {
   }
 })
 
-test_that("scene-aware render functions put shared scene inputs last", {
+test_that("scene-aware render functions keep shared scene inputs together", {
   cache_suffixes = list(
     render_beveled_polygons = c(
       "extent",
@@ -143,9 +143,23 @@ test_that("scene-aware render functions put shared scene inputs last", {
     )
   )
 
+  # Keep the shared argument groups in their published positions. These
+  # newer options were appended to preserve existing positional calls.
+  appended_arguments = list(
+    render_highquality = c("fov", "panel"),
+    render_multipolygonz = "verbose",
+    render_people = "simple_rgl",
+    render_roads = c("terrain_grading", "bridge"),
+    render_tree = "load_normals",
+    render_water = c("water_elevation", "water_surface_tolerance", "parallel")
+  )
+
   for (function_name in names(cache_suffixes)) {
     function_arguments = render_formal_names(function_name)
-    expected_suffix = cache_suffixes[[function_name]]
+    expected_suffix = c(
+      cache_suffixes[[function_name]],
+      appended_arguments[[function_name]]
+    )
     expect_identical(
       tail(function_arguments, length(expected_suffix)),
       expected_suffix,

@@ -105,7 +105,7 @@ densify_render_highquality_path_points_reference = function(
     position = next_position + 1L
   }
   y_vals = interpolate_render_heightmap_height(heightmap_scene, x_vals, z_vals)
-  cbind(x_vals, y_vals + offset_vals, z_vals)
+  cbind(x_vals, y_vals + offset_vals, z_vals, deparse.level = 0L)
 }
 
 test_that("compiled high-quality path densification matches the R reference", {

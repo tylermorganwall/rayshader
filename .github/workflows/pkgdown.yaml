@@ -9,16 +9,92 @@ on:
 
 name: pkgdown
 
+permissions:
+  contents: read
+
+concurrency:
+  group: pkgdown-${{ github.event_name == 'pull_request' && github.run_id || 'publish' }}
+  cancel-in-progress: false
+
 jobs:
+  coverage:
+    name: Measure coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      artifact-id: ${{ steps.coverage-artifact.outputs.artifact-id }}
+    env:
+      RGL_USE_NULL: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libavfilter-dev libblosc1 xz-utils
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+          extra-repositories: https://tylermorganwall.r-universe.dev
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          # covr 4.1.0, pinned to the upstream release commit.
+          extra-packages: github::r-lib/covr@97f4b1e0fdd9c4a68f7bf93ea9343bc3e42490ce, any::htmltools
+          needs: check
+
+      - name: Build SVG and HTML report
+        id: coverage-run
+        run: >-
+          Rscript --vanilla .github/scripts/coverage.R
+          "$RUNNER_TEMP/coverage-install"
+          "$RUNNER_TEMP/coverage-report"
+
+      - name: Show failed test output
+        if: failure()
+        run: |
+          dir="$RUNNER_TEMP/coverage-install"
+          if [ -d "$dir" ]; then
+            find "$dir" -type f -name '*.Rout*' -print -exec tail -n 150 {} \;
+          fi
+
+      - name: Upload failed test logs and changed snapshots
+        if: failure() && steps.coverage-run.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-test-failures
+          path: |
+            ${{ runner.temp }}/coverage-install/**/*.Rout*
+            ${{ runner.temp }}/coverage-install/**/_snaps/**/*.new.*
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v7
+        id: coverage-artifact
+        with:
+          name: coverage-report
+          path: ${{ runner.temp }}/coverage-report/
+          if-no-files-found: error
+          retention-days: 30
+
   pkgdown:
+    name: Build pkgdown site with coverage
+    needs: coverage
     runs-on: macOS-latest
+    outputs:
+      artifact-id: ${{ steps.site-artifact.outputs.artifact-id }}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       RGL_USE_NULL: true
       _SF_USE_S2: false
       IN_PKGDOWN: true
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: r-lib/actions/setup-r@v2
         with:
@@ -53,14 +129,14 @@ jobs:
           saveRDS(remotes::dev_package_deps(dependencies = TRUE), ".github/depends.Rds", version = 2)
           writeLines(sprintf("R-%i.%i", getRversion()$major, getRversion()$minor), ".github/R-version")
         shell: Rscript {0}
-          
+
       - name: Restore R package cache
         uses: actions/cache@v4
         with:
           path: ${{ env.R_LIBS_USER }}
           key: ${{ runner.os }}-${{ hashFiles('.github/R-version') }}-7-${{ hashFiles('.github/depends.Rds') }}
           restore-keys: ${{ runner.os }}-${{ hashFiles('.github/R-version') }}-7-
-          
+
       - name: Install dependencies
         run: |
           install.packages("sf")
@@ -76,14 +152,59 @@ jobs:
       - name: Install package
         run: R CMD INSTALL .
 
-      - name: Build pkgdown site (deploy outside pull requests)
+      - name: Build pkgdown site
         shell: bash
         run: |
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            build='pkgdown::build_site_github_pages(new_process = FALSE, run_dont_run = TRUE)'
-          else
-            git config --local user.email "actions@github.com"
-            git config --local user.name "GitHub Actions"
-            build='pkgdown::deploy_to_branch(new_process = FALSE, run_dont_run = TRUE)'
-          fi
-          Rscript -e "$build" 2>&1 | python3 -u .github/scripts/pkgdown-timing.py
+          set -euo pipefail
+          Rscript -e 'pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE, run_dont_run = TRUE)' \
+            2>&1 | python3 -u .github/scripts/pkgdown-timing.py
+
+      - name: Add this run's coverage report
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.coverage.outputs.artifact-id }}
+          merge-multiple: true
+          path: docs/coverage
+
+      - name: Verify the coverage links, assets, and site domain
+        run: |
+          touch docs/.nojekyll
+          test "$(cat docs/CNAME)" = www.rayshader.com
+          python3 .github/scripts/verify-coverage-site.py docs
+
+      - uses: actions/upload-artifact@v7
+        id: site-artifact
+        with:
+          name: pkgdown-site
+          path: docs/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+  deploy:
+    name: Publish the combined site
+    needs: pkgdown
+    if: >-
+      github.repository == 'tylermorganwall/rayshader' &&
+      github.event_name != 'pull_request' &&
+      (github.event_name == 'release' ||
+       github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.pkgdown.outputs.artifact-id }}
+          merge-multiple: true
+          path: docs
+
+      - name: Deploy to the existing GitHub Pages branch
+        uses: JamesIves/github-pages-deploy-action@v4.5.0
+        with:
+          clean: true
+          branch: gh-pages
+          folder: docs

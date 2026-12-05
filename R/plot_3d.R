@@ -1382,7 +1382,8 @@ plot_3d = function(
       heightmap_extent = extent_cache_value,
       heightmap_crs = crs_cache_value,
       water_elevation = water_elevation,
-      water_surface_tolerance = water_surface_tolerance
+      water_surface_tolerance = water_surface_tolerance,
+      include_shoreline = !is.null(water_line_color)
     )
   }
   if (!is.null(water_line_color) && water) {

@@ -1,6 +1,8 @@
 
 # rayshader<img src="man/figures/raylogosmall.png" align="right" />
 
+[![Test coverage](https://www.rayshader.com/coverage/coverage.svg)](https://www.rayshader.com/coverage/)
+
 <img src="man/figures/smallhobart.gif" ></img>
 
 ## Overview

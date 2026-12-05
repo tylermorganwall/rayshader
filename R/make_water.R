@@ -17,6 +17,7 @@
 #'@param water_surface_tolerance Default `NULL`. Near-coincidence tolerance for exact polygon water, in terrain elevation units.
 #'@param water_elevation Default `NULL`. Explicit elevations for polygon footprints.
 #' @param parallel Default `TRUE`. Build large exact-polygon water batches in separate R workers.
+#' @param include_shoreline Include the intersection of the water surface and terrain in the outline for a scalar water level with the polygon method. Default `FALSE`.
 #'@keywords internal
 make_water = function(
   heightmap,
@@ -32,7 +33,8 @@ make_water = function(
   heightmap_crs = NULL,
   water_surface_tolerance = NULL,
   water_elevation = NULL,
-  parallel = TRUE
+  parallel = TRUE,
+  include_shoreline = FALSE
 ) {
   water_render_method = match.arg(water_render_method)
   water_polygon_failure = match.arg(water_polygon_failure)
@@ -47,7 +49,8 @@ make_water = function(
       water_surface_tolerance = water_surface_tolerance,
       water_color = water_color,
       water_alpha = water_alpha,
-      parallel = parallel
+      parallel = parallel,
+      include_shoreline = include_shoreline
     ))
   }
   if (is_sf_water_input(waterheight)) {
