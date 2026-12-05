@@ -66,6 +66,9 @@
     Changelog
   </a>
 </li>
+<li>
+  <a href="../coverage/index.html">Coverage</a>
+</li>
       </ul><ul class="nav navbar-nav navbar-right"><li>
   <a href="../reference/index.html">
     <span class="fa fa-file-code-o"></span>
@@ -113,7 +116,8 @@
 <span>  heightmap_crs <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  water_surface_tolerance <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  water_elevation <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  parallel <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  parallel <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  include_shoreline <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -176,6 +180,10 @@ of 1 meter and the grid values are separated by 10 meters, <code>zscale</code> w
 
 <dt id="arg-parallel">parallel<a class="anchor" aria-label="anchor" href="#arg-parallel"></a></dt>
 <dd><p>Default <code>TRUE</code>. Build large exact-polygon water batches in separate R workers.</p></dd>
+
+
+<dt id="arg-include-shoreline">include_shoreline<a class="anchor" aria-label="anchor" href="#arg-include-shoreline"></a></dt>
+<dd><p>Include the intersection of the water surface and terrain in the outline for a scalar water level with the polygon method. Default <code>FALSE</code>.</p></dd>
 
 </dl></div>
 
