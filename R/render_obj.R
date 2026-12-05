@@ -231,7 +231,7 @@ render_obj = function(
   }
   if (
     is.null(xyz) &&
-      (!single_obj || raw_coords) &&
+      !single_obj &&
       isTRUE(transform_scene_input) &&
       !location_supplied
   ) {

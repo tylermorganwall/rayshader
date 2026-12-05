@@ -47,6 +47,7 @@ jobs:
           needs: check
 
       - name: Build SVG and HTML report
+        id: coverage-run
         run: >-
           Rscript --vanilla .github/scripts/coverage.R
           "$RUNNER_TEMP/coverage-install"
@@ -59,6 +60,17 @@ jobs:
           if [ -d "$dir" ]; then
             find "$dir" -type f -name '*.Rout*' -print -exec tail -n 150 {} \;
           fi
+
+      - name: Upload failed test logs and changed snapshots
+        if: failure() && steps.coverage-run.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-test-failures
+          path: |
+            ${{ runner.temp }}/coverage-install/**/*.Rout*
+            ${{ runner.temp }}/coverage-install/**/_snaps/**/*.new.*
+          if-no-files-found: ignore
+          retention-days: 14
 
       - uses: actions/upload-artifact@v7
         id: coverage-artifact
