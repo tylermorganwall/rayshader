@@ -17,12 +17,18 @@ parallel_water_fixture = function(count = 4096L) {
   geometry = sf::st_as_sfc(c(
     'POLYGON ((0.1 0.1,0.4 0.1,0.4 0.4,0.1 0.4,0.1 0.1))',
     'POLYGON ((0.1 0.1,0.9 0.1,0.9 0.9,0.1 0.9,0.1 0.1),(0.3 0.3,0.3 0.7,0.7 0.7,0.7 0.3,0.3 0.3))',
-    'POLYGON ((2 2,3 2,3 3,2 3,2 2))',
-    'POLYGON ((0.1 0.1,0.9 0.9,0.1 0.9,0.9 0.1,0.1 0.1))'
+    'POLYGON ((2 2,3 2,3 3,2 3,2 2))'
   ))
+  # A corrupt WKB drawing footprint always exercises the worker's error
+  # handler. GEOS can quietly omit a self-crossing ring in some versions.
+  input_index = rep(c(1L, 2L, 3L, 1L), length.out = count)
+  invalid_drawing = rep(c(FALSE, FALSE, FALSE, TRUE), length.out = count)
+  draw_geometry = vector('list', count)
+  draw_geometry[invalid_drawing] = rep(list(as.raw(1L)), sum(invalid_drawing))
   list(
     footprints = list(
-      geometry = geometry[rep(1:4, length.out = count)],
+      geometry = geometry[input_index],
+      draw_geometry = draw_geometry,
       levels = rep(c(1, NA, 1, 1), length.out = count)
     ),
     terrain = terrain,
@@ -135,6 +141,7 @@ test_that('native geometry failures retain order and subsequent calls recover', 
   expect_identical(again, serial)
   fixture$footprints$geometry = fixture$footprints$geometry[FALSE]
   fixture$footprints$levels = numeric()
+  fixture$footprints$draw_geometry = list()
   expect_identical(
     do.call(build_polygon_water_meshes_cpp, c(fixture, list(threads = 4L))),
     list()

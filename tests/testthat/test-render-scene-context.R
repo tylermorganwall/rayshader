@@ -37,7 +37,8 @@ test_that("render_label() groups aesthetics before placement and scene context",
       "panel",
       "zscale",
       "vertical_exaggeration",
-      "heightmap"
+      "heightmap",
+      "..."
     )
   )
 })
