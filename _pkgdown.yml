@@ -99,6 +99,8 @@ navbar:
     - icon: fa-newspaper-o
       text: "Changelog"
       href: news/index.html
+    - text: "Coverage"
+      href: coverage/index.html
   right:
     - icon: fa-file-code-o 
       text: "functions"
