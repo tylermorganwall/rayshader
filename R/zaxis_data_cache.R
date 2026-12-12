@@ -193,8 +193,13 @@ get_scene_zaxis_data = function(source = "auto", default = NULL) {
   zaxis_data[[source]]
 }
 
-clear_scene_zaxis_data = function() {
-  assign("scene_zaxis_data", NULL, envir = ray_cache_scene_envir)
+clear_scene_zaxis_data = function(source = NULL) {
+  remaining = NULL
+  if (!is.null(source)) {
+    remaining = get_scene_context_value("scene_zaxis_data", list())
+    remaining[[canonicalize_zaxis_data_source(source)]] = NULL
+  }
+  assign("scene_zaxis_data", remaining, envir = ray_cache_scene_envir)
   invisible(NULL)
 }
 

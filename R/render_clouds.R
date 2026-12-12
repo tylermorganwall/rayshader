@@ -170,7 +170,7 @@ generate_cloud_layer = function(
 #'
 #'@param start_altitude Default `1000`. The bottom of the cloud layer.
 #'@param end_altitude Default `2000`. The top of the cloud layer.
-#'@param sun_altitude Default `90`. The angle, in degrees (as measured from the horizon) from which the light originates.
+#'@param sun_altitude Default `10`. The angle, in degrees (as measured from the horizon) from which the light originates.
 #'@param sun_angle Default `315` (NW). The angle, in degrees, around the matrix from which the light originates. Zero degrees is North, increasing clockwise
 #'@param time Default `0`. Advance this to make the clouds evolve and change in shape.
 #'@param cloud_cover Default `0.5`. The percentage of cloud cover.
@@ -192,14 +192,86 @@ generate_cloud_layer = function(
 #'@param heightmap Default `NULL`. Height matrix whose existing `NA` cells mask
 #'the cloud layers. If omitted, this is taken from the cached scene set by
 #'[plot_3d()] or [plot_gg()]. Pass explicitly to override the cached value.
-#'@return Adds a 3D floating cloud layer to the map. No return value.
+#'@param datetime Default `NULL`. Supply one POSIXct/POSIXlt instant or an ISO
+#' date-time string to use observed GOES cloud cover. Strings without an offset
+#' use UTC. A single date-time can also be supplied as the first argument.
+#' @param cloud_source Default `NULL`. Optional single-band georeferenced raster
+#' or raster file path supplying finer cloud cover for `datetime`. Supply a
+#' scene from near the requested time. Its CRS and extent can differ from the terrain.
+#' @param cloud_source_type Default `"fraction"`. Use `"fraction"` for a binary
+#' mask or fractional cover from 0 (clear) to 1 (cloudy), with `NA` for unknown.
+#' Use `"sen2cor"` for a Sentinel-2 Scene Classification Layer (SCL).
+#' @param billow_texture Default `"uniform"`. Horizontal distribution of cloud-top
+#' relief in satellite mode. Use `"clustered"` to group smooth and rough areas
+#' with a seeded multi-scale field, or pass a texture map returned by
+#' [estimate_cloud_texture()] (or its three-band raster file) to place them
+#' using matched satellite imagery. `"uniform"` uses the original two noise scales.
+#'@return Satellite mode invisibly returns the satellite, product, scan interval,
+#' requested time, cached NetCDF paths, billow texture mode, and fraction of cloudy render columns
+#' with measured optical depth. With an additional source, `cloud_source`
+#' records its type, backing file(s) if available, and `coverage_fraction`, the
+#' fraction of the active terrain covered by valid source observations.
+#' Procedural mode adds layers invisibly.
 #'@export
+#'@details With `datetime`, the active scene must have a georeferenced extent
+#' and CRS. Rayshader selects the operational GOES-East or GOES-West satellite
+#' with the better view, and compares regional and full-disk ABI clear sky mask
+#' scans by midpoint in the [NOAA GOES archive](https://registry.opendata.aws/noaa-goes/).
+#' It prefers the earlier midpoint on a tie. Archived
+#' files are reused from `tools::R_user_dir("rayshader", "cache")`; override
+#' the GOES cache directory with `options(rayshader.goes_cache = path)`.
+#' Good-quality cloudy pixels guide illustrative puffs with up to 2 km of
+#' horizontal edge noise. A good optical-depth retrieval from the same scan
+#' sets the opacity of a cloudy column. Other cloudy columns use a nominal
+#' optical depth of 6. Missing cloud-mask observations remain transparent.
+#'
+#' The optional source controls the cloud footprint wherever it has data.
+#' Clear pixels remove GOES clouds and cloudy pixels can add puffs in GOES-clear
+#' areas. Within each render cell, cover is averaged by area and GOES supplies
+#' the uncovered fraction. Areas missing in both sources stay transparent.
+#' GOES horizontal edge noise applies only to the GOES contribution. The render
+#' grid samples finer sources down to their pixel spacing, up to 512 cells on
+#' its longest side. The extra source supplies horizontal cover only.
+#'
+#' The Sen2Cor puff mask uses classes 8 and 9 (medium- and high-probability
+#' cloud). Classes 0, 1, and 7 (no data, defective, and unclassified) fall back
+#' to GOES. The remaining classes, including thin cirrus (10) and snow/ice
+#' (11), are clear for this puff layer. To include cirrus or use another
+#' classification, recode the desired classes to a binary raster, keeping unknowns
+#' as `NA`, and use `cloud_source_type = "fraction"`.
+#' Billow texture changes the depth of each cloudy column while preserving its
+#' integrated optical depth and footprint. The clustered preset uses rounded
+#' texture quantiles from three matched Sentinel scenes in Arkansas, Missouri,
+#' and Illinois. A measured map controls local contrast, correlation distance,
+#' and fine-scale roughness. At gaps and outer tile edges the estimates blend
+#' into the clustered preset.
+#' The conversion from brightness contrast to vertical relief is illustrative.
+#'
+#' In satellite mode `start_altitude` and `end_altitude` are nominal heights
+#' in metres above terrain or sea level, whichever is higher. Terrain elevations
+#' should be in metres. `layers` sets the
+#' number of vertical slices and `seed` controls billow texture. Lighting in
+#' [render_highquality()] acts on the resulting scattering volume. The other
+#' procedural noise and shading controls apply to procedural mode.
 #'@examplesIf interactive() || identical(Sys.getenv("IN_PKGDOWN"), "true")
 #'#Render a cloud layer over Monterey Bay
 #'montereybay_spatial  |>
 #'  sphere_shade(vertical_exaggeration = 10)  |>
 #'  plot_3d(background="brown", vertical_exaggeration = 4)
 #'
+#'if (interactive()) {
+#'  # Use the closest archived scan over the active Monterey Bay map.
+#'  scan = render_clouds(datetime = "2024-06-01T17:03:00Z")
+#'  # Group billows into smooth and rough regions from the same scan.
+#'  render_clouds(scan$requested, billow_texture = "clustered", clear_clouds = TRUE)
+#'  # Refine the footprint if a matching local Sentinel-2 SCL tile is available.
+#'  if (file.exists("SCL.tif")) {
+#'    scan = render_clouds(scan$requested, cloud_source = "SCL.tif",
+#'                         cloud_source_type = "sen2cor", clear_clouds = TRUE)
+#'  }
+#'  render_highquality()
+#'  render_floating_overlay(clear_layers = TRUE)
+#'}
 #'#Render some clouds
 #'render_clouds()
 #'render_snapshot()
@@ -272,127 +344,29 @@ render_clouds = function(
   clear_clouds = FALSE,
   zscale = 1,
   vertical_exaggeration = 1,
-  heightmap = NULL
+  heightmap = NULL,
+  datetime = NULL,
+  cloud_source = NULL,
+  cloud_source_type = "fraction",
+  billow_texture = "uniform"
 ) {
-  sun_angle_missing = missing(sun_angle)
-  if (all(length(find.package("ambient", quiet = TRUE)) == 0)) {
-    stop("`render_clouds()` requires the `ambient` package to be installed")
-  }
-  validate_cloud_parameters(
-    start_altitude = start_altitude,
-    end_altitude = end_altitude,
-    layers = layers,
-    sun_altitude = sun_altitude
-  )
-  time = -time
-  if (start_altitude > end_altitude) {
-    temp_alt = start_altitude
-    start_altitude = end_altitude
-    end_altitude = temp_alt
-  }
-  if (end_altitude != start_altitude) {
-    scale_layers = layers / (end_altitude - start_altitude)
-  } else {
-    scale_layers = 1
-    layers = 1
-  }
-  sun_angle = sun_angle + 180
-  if (clear_clouds) {
-    rgl::pop3d(tag = c("floating_overlay", "floating_overlay_tris"))
-    if (missing(heightmap) && is.null(get_scene_heightmap(default = NULL))) {
-      return(invisible())
-    }
-  }
-  zscale = resolve_scene_render_effective_zscale(
-    zscale = zscale,
-    zscale_missing = missing(zscale),
-    vertical_exaggeration = vertical_exaggeration,
-    vertical_exaggeration_missing = missing(vertical_exaggeration),
-    caller = "render_clouds"
-  )
-  heightmap = resolve_scene_render_heightmap(
-    heightmap,
-    caller = "render_clouds"
-  )
-  if (is.null(heightmap)) {
-    stop(
-      "No heightmap found. Call `plot_3d()` or `plot_gg()` first, or pass `heightmap` explicitly."
-    )
-  }
-  scene_aspect = get_scene_geographic_aspect()
   if (
-    isTRUE(sun_angle_missing) &&
-      isTRUE(scene_aspect$active) &&
-      is.finite(scene_aspect$north_rotation)
+    is.null(datetime) &&
+      (inherits(start_altitude, "POSIXt") || is.character(start_altitude))
   ) {
-    sun_angle = sun_angle + scene_aspect$north_rotation
+    datetime = start_altitude
+    start_altitude = 1000
   }
-  if (cloud_cover < 0 || cloud_cover > 1) {
-    stop("`cloud_cover` must be between zero and one.")
-  }
-  alpha_coef = 1 - 1 / cloud_cover
-  layers = layers[1]
-  altitudes = seq(start_altitude, end_altitude, length.out = layers)
-
-  altitudes = seq(start_altitude, end_altitude, length.out = layers + 1)
-  attenuation_coef = attenuation_coef / layers
-
-  if (sun_altitude != 90) {
-    scaled_angle = zscale * tanpi(sun_altitude / 180)
-    sun_altitude = atan(scaled_angle) * 180 / pi
-  }
-
-  #Generate single slices, ranging from 0 to n_layers
-  for (i in seq_len(layers)) {
-    render_floating_overlay(
-      generate_cloud_layer(
-        heightmap,
-        coef = attenuation_coef,
-        start_altitude = (altitudes[i] - start_altitude) * scale_layers,
-        end_altitude = (end_altitude - start_altitude) * scale_layers,
-        time = time,
-        sun_altitude = sun_altitude,
-        alpha_coef = alpha_coef,
-        sun_angle = sun_angle,
-        levels = fractal_levels,
-        offset_x = offset_x,
-        offset_y = offset_y,
-        scale_x = scale_x,
-        scale_y = scale_y,
-        scale_z = scale_z,
-        seed = seed,
-        freq = frequency,
-        geographic_aspect = scene_aspect
-      ),
-      altitudes[i],
-      heightmap = heightmap,
-      zscale = zscale,
-      vertical_exaggeration = 1
+  if (!is.null(cloud_source) && is.null(datetime)) {
+    stop(
+      "Supply `datetime` with `cloud_source` to refine GOES clouds.",
+      call. = FALSE
     )
   }
-}
-render_clouds = function(
-  start_altitude = 1000,
-  end_altitude = 2000,
-  sun_altitude = 10,
-  sun_angle = 315,
-  time = 0,
-  cloud_cover = 0.5,
-  layers = 10,
-  offset_x = 0,
-  offset_y = 0,
-  scale_x = 1,
-  scale_y = 1,
-  scale_z = 1,
-  frequency = 0.005,
-  fractal_levels = 16,
-  attenuation_coef = 1,
-  seed = 1,
-  clear_clouds = FALSE,
-  zscale = 1,
-  vertical_exaggeration = 1,
-  heightmap = NULL
-) {
+  if (is.null(datetime) && !identical(billow_texture, "uniform")) {
+    stop("Supply `datetime` to use satellite billow textures.", call. = FALSE)
+  }
+  cloud_source_type = match.arg(cloud_source_type, c("fraction", "sen2cor"))
   sun_angle_missing = missing(sun_angle)
   if (all(length(find.package("ambient", quiet = TRUE)) == 0)) {
     stop("`render_clouds()` requires the `ambient` package to be installed")
@@ -401,22 +375,19 @@ render_clouds = function(
     start_altitude = start_altitude,
     end_altitude = end_altitude,
     layers = layers,
-    sun_altitude = sun_altitude
+    sun_altitude = if (is.null(datetime)) sun_altitude
   )
-  time = -time
   if (start_altitude > end_altitude) {
     temp_alt = start_altitude
     start_altitude = end_altitude
     end_altitude = temp_alt
   }
-  if (end_altitude != start_altitude) {
-    scale_layers = layers / (end_altitude - start_altitude)
-  } else {
-    scale_layers = 1
-    layers = 1
-  }
-  sun_angle = sun_angle + 180
-  if (clear_clouds) {
+  if (clear_clouds && is.null(datetime)) {
+    if (length(get_scene_context_value("goes_cloud_volumes"))) {
+      assign("goes_cloud_volumes", NULL, envir = ray_cache_scene_envir)
+      cache_scene_cache(NULL)
+      clear_scene_zaxis_data("cloud")
+    }
     rgl::pop3d(tag = c("floating_overlay", "floating_overlay_tris"))
     if (missing(heightmap) && is.null(get_scene_heightmap(default = NULL))) {
       return(invisible())
@@ -438,6 +409,24 @@ render_clouds = function(
       "No heightmap found. Call `plot_3d()` or `plot_gg()` first, or pass `heightmap` explicitly."
     )
   }
+  if (!is.null(datetime)) {
+    return(invisible(render_goes_clouds(
+      datetime,
+      heightmap,
+      zscale,
+      start_altitude,
+      end_altitude,
+      layers[1],
+      seed,
+      clear_clouds,
+      cloud_source,
+      cloud_source_type,
+      billow_texture
+    )))
+  }
+  time = -time
+  sun_angle = sun_angle + 180
+  scale_layers = layers / (end_altitude - start_altitude)
   scene_aspect = get_scene_geographic_aspect()
   if (
     isTRUE(sun_angle_missing) &&

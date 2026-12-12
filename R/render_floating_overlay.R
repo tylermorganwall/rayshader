@@ -88,6 +88,11 @@ render_floating_overlay = function(
     caller = "render_floating_overlay"
   )
   if (clear_layers) {
+    if (length(get_scene_context_value("goes_cloud_volumes"))) {
+      assign("goes_cloud_volumes", NULL, envir = ray_cache_scene_envir)
+      cache_scene_cache(NULL)
+      clear_scene_zaxis_data("cloud")
+    }
     rgl::pop3d(tag = c("floating_overlay", "floating_overlay_tris"))
     if (is.null(overlay)) {
       return(invisible())

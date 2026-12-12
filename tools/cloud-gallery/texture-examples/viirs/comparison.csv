@@ -1,0 +1,3 @@
+"method","valid_pct","flagged_pct_of_valid","mean_model_tau","mean_added_tau","max_parent_layer_mean_error_g_kg","goes_navigation_height_m"
+"perlin",100,NA,1.72322491706132,0,2.00109990306569e-15,2885.20219386632
+"viirs",85.9982031857032,69.6096562433799,1.72322491706132,2.44561694116165,1.51691930621527e-15,2885.20219386632

@@ -1,0 +1,7 @@
+example,cycle,lon,lat,base_agl,title
+summer,20240601-17,-94.54146,30.95047,950,Scattered clouds over East Texas
+midwest,20240601-17,-90.35033,38.27936,950,Low clouds south of St. Louis
+snow,20230106-18,-102.40560,46.60699,250,Low clouds over snowy North Dakota
+viirs,20261001-19,-93.99434,29.91788,900,NOAA-20 VIIRS near Port Arthur
+modis,20240601-16,-95.06351,30.24158,900,Terra MODIS northeast of Houston
+landsat,20240601-17,-98.27737,33.32153,950,Landsat 8 near Jacksboro

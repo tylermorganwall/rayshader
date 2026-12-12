@@ -1,0 +1,3 @@
+"method","valid_pct","flagged_pct_of_valid","mean_model_tau","mean_added_tau","max_parent_layer_mean_error_g_kg","goes_navigation_height_m"
+"perlin",100,NA,0,0,0,1725.3219909668
+"landsat",89.2458236208236,26.8716645123096,0,1.38682045215445,0,1725.3219909668

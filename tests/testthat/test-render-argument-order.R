@@ -58,7 +58,16 @@ test_that("scene-aware render functions put shared scene inputs last", {
       "heightmap"
     ),
     render_camera = "panel",
-    render_clouds = c("zscale", "vertical_exaggeration", "heightmap"),
+    # Satellite arguments follow the existing positional scene arguments.
+    render_clouds = c(
+      "zscale",
+      "vertical_exaggeration",
+      "heightmap",
+      "datetime",
+      "cloud_source",
+      "cloud_source_type",
+      "billow_texture"
+    ),
     render_compass = c("zscale", "vertical_exaggeration"),
     render_contours = c("zscale", "vertical_exaggeration", "heightmap"),
     render_depth = c(

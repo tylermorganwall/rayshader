@@ -1199,9 +1199,22 @@ render_highquality = function(
     bbox_center = bbox_center,
     caller = "render_highquality"
   )
+  # Only substitute a scattering volume for its own live preview objects.
+  cloud_volumes = Filter(
+    function(v) all(v$ids %in% rgl_object_ids$id),
+    get_scene_context_value("goes_cloud_volumes", list())
+  )
+  cloud_preview_ids = unlist(
+    lapply(cloud_volumes, "[[", "ids"),
+    use.names = FALSE
+  )
   rgl_material_info = get_render_highquality_rgl_material_info(
     rgl_materials,
-    id_table = rgl_object_ids
+    id_table = rgl_object_ids[
+      !rgl_object_ids$id %in% cloud_preview_ids,
+      ,
+      drop = FALSE
+    ]
   )
   raymesh_material_info = get_render_highquality_raymesh_material_info(
     rgl_material_info
@@ -1223,6 +1236,7 @@ render_highquality = function(
   person_preview_ids = scene_object_info(typeval = "person_preview")$id
   cached_person_instances = get_scene_person_instances(default = list())
   raymesh_exclude_ids = unique(c(
+    cloud_preview_ids,
     raymesh_material_ids,
     road_mesh_preview_ids,
     trail_mesh_preview_ids,
@@ -1274,7 +1288,9 @@ render_highquality = function(
     water_attenuation[water_attenuation > 1] = 1
   }
   report_phase("rgl mesh conversion")
-  if (cache_scene && length(raymesh_material_ids) == 0) {
+  if (
+    cache_scene && length(raymesh_material_ids) == 0 && !length(cloud_volumes)
+  ) {
     ray_scene = get_scene_cache(default = NULL)
     if (is.null(ray_scene)) {
       ray_scene = convert_rgl_to_raymesh(
@@ -2037,6 +2053,27 @@ render_highquality = function(
         material = ground_material
       )
     )
+  }
+  for (cloud in cloud_volumes) {
+    center = cloud$center - bbox_center
+    size = cloud$size
+    box = rayrender::cube(
+      x = center[1],
+      y = center[2],
+      z = center[3],
+      xwidth = size[1],
+      ywidth = size[2],
+      zwidth = size[3]
+    )
+    medium = rayrender::grid_medium(
+      cloud$density,
+      bounds = rbind(-size / 2, size / 2),
+      sigma_s = .999,
+      sigma_a = .001,
+      g = .65,
+      haze = FALSE
+    )
+    scene = rayrender::add_object(scene, rayrender::set_medium(box, medium))
   }
   if (any(round(scalevals, 4) != 1)) {
     scene = rayrender::group_objects(

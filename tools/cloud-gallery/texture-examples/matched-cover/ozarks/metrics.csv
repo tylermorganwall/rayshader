@@ -1,0 +1,4 @@
+"method","valid_pct","flagged_pct_of_valid","mean_model_tau","mean_added_tau","max_parent_layer_mean_error_g_kg","goes_navigation_height_m","common_valid_pct","common_cover_pct","common_edge_count","agreement_sen2cor_pct"
+"goes",100,100,0,5.96036479342561,0,1697.4967956543,99.5180167055167,100,0,47.8571689987923
+"goes-edge-2000m",100,100,0,5.96036479342561,0,1697.4967956543,99.5180167055167,100,0,47.8571689987923
+"sen2cor",99.5180167055167,47.978485410224,0,2.6676301263615,0,1697.4967956543,99.5180167055167,47.978485410224,7692,100

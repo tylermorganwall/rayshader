@@ -276,6 +276,7 @@ build_gh_pages_rayshader.R
 build_gh_pages_rayshader.R
 *\.png
 !man/figures/README_streams-mammoth-1.png
+!tools/readme/smallhobart-demo/sky-*.png
 !tests/testthat/_snaps/
 !tests/testthat/_snaps/**/*.png
 *\.mp4

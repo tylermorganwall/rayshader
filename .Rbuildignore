@@ -1,6 +1,7 @@
 ^build_gh_pages_rayshader\.R$
 ^man/figures$
 ^tools/readme$
+^tools/cloud-gallery$
 ^tools/*.R$
 ^tools/*.md$
 ^tic\.R$

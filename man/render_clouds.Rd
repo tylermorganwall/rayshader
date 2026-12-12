@@ -24,7 +24,11 @@ render_clouds(
   clear_clouds = FALSE,
   zscale = 1,
   vertical_exaggeration = 1,
-  heightmap = NULL
+  heightmap = NULL,
+  datetime = NULL,
+  cloud_source = NULL,
+  cloud_source_type = "fraction",
+  billow_texture = "uniform"
 )
 }
 \arguments{
@@ -32,7 +36,7 @@ render_clouds(
 
 \item{end_altitude}{Default \code{2000}. The top of the cloud layer.}
 
-\item{sun_altitude}{Default \code{90}. The angle, in degrees (as measured from the horizon) from which the light originates.}
+\item{sun_altitude}{Default \code{10}. The angle, in degrees (as measured from the horizon) from which the light originates.}
 
 \item{sun_angle}{Default \code{315} (NW). The angle, in degrees, around the matrix from which the light originates. Zero degrees is North, increasing clockwise}
 
@@ -71,9 +75,32 @@ of 1 meter and the grid values are separated by 10 meters, \code{zscale} would b
 \item{heightmap}{Default \code{NULL}. Height matrix whose existing \code{NA} cells mask
 the cloud layers. If omitted, this is taken from the cached scene set by
 \code{\link[=plot_3d]{plot_3d()}} or \code{\link[=plot_gg]{plot_gg()}}. Pass explicitly to override the cached value.}
+
+\item{datetime}{Default \code{NULL}. Supply one POSIXct/POSIXlt instant or an ISO
+date-time string to use observed GOES cloud cover. Strings without an offset
+use UTC. A single date-time can also be supplied as the first argument.}
+
+\item{cloud_source}{Default \code{NULL}. Optional single-band georeferenced raster
+or raster file path supplying finer cloud cover for \code{datetime}. Supply a
+scene from near the requested time. Its CRS and extent can differ from the terrain.}
+
+\item{cloud_source_type}{Default \code{"fraction"}. Use \code{"fraction"} for a binary
+mask or fractional cover from 0 (clear) to 1 (cloudy), with \code{NA} for unknown.
+Use \code{"sen2cor"} for a Sentinel-2 Scene Classification Layer (SCL).}
+
+\item{billow_texture}{Default \code{"uniform"}. Horizontal distribution of cloud-top
+relief in satellite mode. Use \code{"clustered"} to group smooth and rough areas
+with a seeded multi-scale field, or pass a texture map returned by
+\code{\link[=estimate_cloud_texture]{estimate_cloud_texture()}} (or its three-band raster file) to place them
+using matched satellite imagery. \code{"uniform"} uses the original two noise scales.}
 }
 \value{
-Adds a 3D floating cloud layer to the map. No return value.
+Satellite mode invisibly returns the satellite, product, scan interval,
+requested time, cached NetCDF paths, billow texture mode, and fraction of cloudy render columns
+with measured optical depth. With an additional source, \code{cloud_source}
+records its type, backing file(s) if available, and \code{coverage_fraction}, the
+fraction of the active terrain covered by valid source observations.
+Procedural mode adds layers invisibly.
 }
 \description{
 Render a 3D floating cloud layer of the map.
@@ -82,6 +109,48 @@ Cache fallback messages are disabled by default. Set \code{options(rayshader.ver
 
 Note: Underlying layers with transparency can cause rendering issues in rgl.
 }
+\details{
+With \code{datetime}, the active scene must have a georeferenced extent
+and CRS. Rayshader selects the operational GOES-East or GOES-West satellite
+with the better view, and compares regional and full-disk ABI clear sky mask
+scans by midpoint in the \href{https://registry.opendata.aws/noaa-goes/}{NOAA GOES archive}.
+It prefers the earlier midpoint on a tie. Archived
+files are reused from \code{tools::R_user_dir("rayshader", "cache")}; override
+the GOES cache directory with \code{options(rayshader.goes_cache = path)}.
+Good-quality cloudy pixels guide illustrative puffs with up to 2 km of
+horizontal edge noise. A good optical-depth retrieval from the same scan
+sets the opacity of a cloudy column. Other cloudy columns use a nominal
+optical depth of 6. Missing cloud-mask observations remain transparent.
+
+The optional source controls the cloud footprint wherever it has data.
+Clear pixels remove GOES clouds and cloudy pixels can add puffs in GOES-clear
+areas. Within each render cell, cover is averaged by area and GOES supplies
+the uncovered fraction. Areas missing in both sources stay transparent.
+GOES horizontal edge noise applies only to the GOES contribution. The render
+grid samples finer sources down to their pixel spacing, up to 512 cells on
+its longest side. The extra source supplies horizontal cover only.
+
+The Sen2Cor puff mask uses classes 8 and 9 (medium- and high-probability
+cloud). Classes 0, 1, and 7 (no data, defective, and unclassified) fall back
+to GOES. The remaining classes, including thin cirrus (10) and snow/ice
+(11), are clear for this puff layer. To include cirrus or use another
+classification, recode the desired classes to a binary raster, keeping unknowns
+as \code{NA}, and use \code{cloud_source_type = "fraction"}.
+Billow texture changes the depth of each cloudy column while preserving its
+integrated optical depth and footprint. The clustered preset uses rounded
+texture quantiles from three matched Sentinel scenes in Arkansas, Missouri,
+and Illinois. A measured map controls local contrast, correlation distance,
+and fine-scale roughness. At gaps and outer tile edges the estimates blend
+into the clustered preset.
+The conversion from brightness contrast to vertical relief is illustrative.
+
+In satellite mode \code{start_altitude} and \code{end_altitude} are nominal heights
+in metres above terrain or sea level, whichever is higher. Terrain elevations
+should be in metres. \code{layers} sets the
+number of vertical slices and \code{seed} controls billow texture. Lighting in
+\code{\link[=render_highquality]{render_highquality()}} acts on the resulting scattering volume. The other
+procedural noise and shading controls apply to procedural mode.
+}
 \examples{
 \dontshow{if (interactive() || identical(Sys.getenv("IN_PKGDOWN"), "true")) withAutoprint(\{ # examplesIf}
 #Render a cloud layer over Monterey Bay
@@ -89,6 +158,19 @@ montereybay_spatial  |>
  sphere_shade(vertical_exaggeration = 10)  |>
  plot_3d(background="brown", vertical_exaggeration = 4)
 
+if (interactive()) {
+ # Use the closest archived scan over the active Monterey Bay map.
+ scan = render_clouds(datetime = "2024-06-01T17:03:00Z")
+ # Group billows into smooth and rough regions from the same scan.
+ render_clouds(scan$requested, billow_texture = "clustered", clear_clouds = TRUE)
+ # Refine the footprint if a matching local Sentinel-2 SCL tile is available.
+ if (file.exists("SCL.tif")) {
+   scan = render_clouds(scan$requested, cloud_source = "SCL.tif",
+                        cloud_source_type = "sen2cor", clear_clouds = TRUE)
+ }
+ render_highquality()
+ render_floating_overlay(clear_layers = TRUE)
+}
 #Render some clouds
 render_clouds()
 render_snapshot()

@@ -1,0 +1,10 @@
+id,title,input,pressure_set,aggregate_factor,lon,lat,width_km,depth_km,top_m,dz,exaggeration,caption
+bay-close,Monterey Bay,profile,low,1,-121.95,36.85,48,36,2000,100,4,Liquid + ice on 9 pressure levels
+bay-middle,Monterey Bay,profile,low,1,-121.95,36.85,144,108,2000,100,4,Same analysis at three times the map width
+bay-wide,Central California,profile,low,1,-121.95,36.85,432,324,2000,100,4,Same analysis at nine times the map width
+gulf-volume,Gulf Coast,profile,full,1,-87.05,30.60,288,216,16000,250,2,Liquid + ice on 21 pressure levels
+gulf-slice,Gulf Coast,slice,700,1,-87.05,30.60,288,216,16000,250,2,700 hPa field in a 1 km thick layer
+gulf-satellite,Gulf Coast,satellite,,1,-87.05,30.60,288,216,16000,250,2,GOES-16 tops with 1.5 km assumed depth
+big-sur,Big Sur,procedural,,1,-121.81,36.31,9,6,,,1,One procedural cumulus over coastal terrain
+bay-cover,Monterey Bay,cover,,1,-121.95,36.85,144,108,2000,100,4,Low cloud cover in a fixed 300–800 m layer
+great-lakes,Great Lakes,profile,full,2,-86.5,44.25,864,576,14000,350,4,21 pressure levels averaged to a 6 km grid

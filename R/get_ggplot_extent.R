@@ -1987,6 +1987,7 @@ reset_scene_context = function(
     cache_scene_person_instances(NULL)
   }
   if (isTRUE(clear_scene_metadata)) {
+    assign("goes_cloud_volumes", NULL, envir = ray_cache_scene_envir)
     cache_scene_context_token(NULL)
     cache_scene_zscale(NULL, label = NULL)
     cache_scene_vertical_exaggeration(NULL, label = NULL)

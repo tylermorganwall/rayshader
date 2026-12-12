@@ -1,3 +1,11 @@
+# rayshader 1.0.2.9000
+
+## New features
+
+- `render_clouds(datetime = ...)` uses the active map to find the closest GOES cloud mask and matching optical depth, preview the clouds in 3D, and add a scattering volume to `render_highquality()`.
+- `render_clouds()` accepts a georeferenced `cloud_source` to refine GOES footprints with a Sen2Cor scene classification layer or a 0–1 cloud-cover raster. GOES fills gaps in the supplied observations.
+- `render_clouds()` can cluster billows or place them using a map from `estimate_cloud_texture()`, which measures local contrast, correlation distance and fine-scale roughness in cloud-masked imagery.
+
 # rayshader 1.0.2
 
 ## Other
