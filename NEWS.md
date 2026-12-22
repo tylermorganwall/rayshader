@@ -4,7 +4,21 @@
 
 - `render_clouds(datetime = ...)` uses the active map to find the closest GOES cloud mask and matching optical depth, preview the clouds in 3D, and add a scattering volume to `render_highquality()`.
 - `render_clouds()` accepts a georeferenced `cloud_source` to refine GOES footprints with a Sen2Cor scene classification layer or a 0–1 cloud-cover raster. GOES fills gaps in the supplied observations.
-- `render_clouds()` can cluster billows or place them using a map from `estimate_cloud_texture()`, which measures local contrast, correlation distance and fine-scale roughness in cloud-masked imagery.
+- Set `cirrus_optical_depth` in `render_clouds()` to include Sen2Cor class 10 as a translucent upper layer. Existing high clouds from HRRR count toward the requested depth.
+- Daylight scenes with no clear reference can now use relative GOES red-band contrast to shape overcast clouds. The source report identifies when this happens.
+- `render_clouds()` automatically measures billow texture when you supply cloud cover and suitable fine red reflectance. Set `billow_window` to change the window width in metres or choose `billow_texture = "uniform"` or `"clustered"` to override measurement.
+- `render_clouds(cloud_structure = "goes_red")` uses same-scan daylight GOES red reflectance to shape brighter cloud cores and thinner shoulders while preserving native-pixel optical depth.
+- `render_clouds()` now defaults to automatic GOES and HRRR reconstruction for dated scenes. It reports the contributing sources and acquisition times, continues with available inputs when an archive is missing, and accepts local cover and reflectance for finer detail.
+- `render_highquality()` uses acquisition daylight for automatic cloud scenes and accepts `cloud_view = "satellite"` for a GOES comparison. The new `cloud_view` argument comes immediately before `...`. Pass additional rayrender arguments by name.
+
+## Bugfixes
+
+- `render_clouds()` uses the native GOES optical-depth grid when its resolution differs from the cloud mask, including 4 km full-disk retrievals.
+- `render_clouds(datetime = ...)` uses all finite, nonnegative optical depths from the matched GOES scan, including flagged values and zero. Each requested time is matched independently by scan midpoint.
+- `render_clouds()` estimates missing daytime optical depth when red reflectance tracks measured depth within the same cloud, reducing straight-edged gaps in cloud banks. The source report identifies estimated columns.
+- `render_clouds()` blends partially supported GOES cloud-top heights into the nominal layer to avoid artificial cliffs at retrieval boundaries.
+- `render_highquality()` avoids striped water and terrain where a cloud volume reaches a flat surface.
+- `render_highquality()` retains more multiply scattered light in thick GOES cloud interiors. The rayrender path-depth settings can be overridden explicitly.
 
 # rayshader 1.0.2
 
