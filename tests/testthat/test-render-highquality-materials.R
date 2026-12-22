@@ -621,11 +621,11 @@ test_that("rgl bitmap fallback preserves high-quality label appearance", {
     )
   system_file = base::system.file
   testthat::local_mocked_bindings(
-    system.file = function(..., package = "base") {
-      if (identical(package, "rgl")) {
+    system.file = function(...) {
+      if (identical(list(...)[["package"]], "rgl")) {
         return("")
       }
-      system_file(..., package = package)
+      system_file(...)
     },
     .package = "base"
   )

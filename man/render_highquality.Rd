@@ -84,6 +84,7 @@ render_highquality(
   reset_scene_cache = FALSE,
   fov = NULL,
   panel = NULL,
+  cloud_view = "scene",
   ...
 )
 }
@@ -354,7 +355,15 @@ When omitted, sky inference uses \code{camera_lookat$panel}, then
 \code{camera_location$panel}. Faceted maps require a selection when inferring
 latitude or longitude. Explicit \code{lat} and \code{long} bypass this inference.}
 
-\item{...}{Additional parameters to pass to \code{rayrender::render_scene()}.
+\item{cloud_view}{Default \code{"scene"}. Use \code{"satellite"} to view the most
+recently added live automatic cloud volume from the nominal GOES direction
+at the scene centre with an orthographic camera. Set \code{ortho_dimensions} to
+control framing. Daytime automatic clouds supply the acquisition solar
+angles when the directional light uses its defaults. The default sunlight turns
+off below the horizon. Explicit light angles
+and custom sky lighting take precedence.}
+
+\item{...}{Additional parameters to pass by name to \code{rayrender::render_scene()}.
 Deprecated argument spellings are accepted with a warning and forwarded to their current names.}
 }
 \description{

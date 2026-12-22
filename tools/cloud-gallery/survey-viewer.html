@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fifty skies · GOES and HRRR</title>
+<style>
+:root{--bg:#f6f6f0;--ink:#153438;--mute:#4e6665;--pine:#106557;--dark:#0e4545;--line:#c9d5cb;--paper:#fff;--tint:#e8eee7;--rust:#aa4a22;--focus:#eea24a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main,header,.rail,footer{width:min(1510px,94%);margin:auto}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.1;letter-spacing:-.025em}
+h1{font-size:clamp(2.9rem,5.5vw,5rem);margin:.12em 0 .16em}
+h2{font-size:clamp(1.5rem,2.7vw,2.3rem)}
+h3{font-size:1.42rem}
+p,small,.muted{color:var(--mute)}
+a{color:var(--pine)}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select,input[type=search],textarea{background:var(--paper);border:1px solid #a9bdb4;border-radius:6px;padding:.46em .74em}
+button,select,summary{cursor:pointer}
+button,select{font-weight:550}
+button:hover,select:hover{background:var(--tint);border-color:var(--pine)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.on,button[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:#fff}
+.on:hover,button[aria-pressed=true]:hover{background:var(--pine)}
+.row,.actions,.badges,.bar,.rail{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.bar,.rail{justify-content:space-between}
+header{display:grid;grid-template-columns:1.27fr 1fr;gap:5%;align-items:center;padding:26px 0 19px}
+header p{max-width:60ch;font-size:1.04rem}
+.eyebrow,.overline{font-size:.73rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--pine)}
+.actions{font-size:.86rem;margin-top:17px}
+#notice{font-size:.82rem;color:var(--mute)}
+#locator{display:grid;grid-template-columns:1fr;justify-items:center}
+#map{width:100%;height:218px;overflow:visible}
+#map path{fill:#dfe7de;stroke:#fff;stroke-width:1.75;fill-rule:evenodd}
+#map circle{cursor:pointer;fill:#137668;stroke:var(--bg);stroke-width:3}
+#map circle.clear{fill:#fdfffa;stroke:#406c72;stroke-width:4}
+#map circle.inactive{opacity:.13;pointer-events:none}
+#map circle.active,#map circle:hover{fill:#e67d32;stroke:#553519;stroke-width:3}
+#locator figcaption{font-size:.81rem;text-align:center;color:var(--mute)}
+.legend{display:inline-block;width:10px;height:10px;border-radius:100%;background:#137668;vertical-align:baseline}
+.legend.clear{background:white;border:2px solid #406c72}
+#counts{border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:14px 0;gap:12px}
+.stat{display:flex;align-items:center;gap:11px;font-size:.86rem;color:var(--mute)}
+.stat strong{font-size:1.7rem;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+nav{position:sticky;top:0;background:var(--bg);border-block:1px solid var(--line);z-index:3}
+.rail{padding:12px 0;font-size:.87rem}
+.rail input{width:160px}
+.rail select,.rail button{padding:.48em .64em}
+#number{font-size:.9rem;white-space:nowrap}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:27px 21px;padding:20px 0 42px}
+article{background:#fff;border:1px solid #d6dfd6;border-radius:9px;overflow:hidden;min-width:0}
+article.flagged{border-color:var(--rust)}
+.head{padding:16px 16px 12px;min-height:96px;display:flex;flex-direction:column;gap:6px}
+.head .overline{font-size:.68rem;letter-spacing:.09em}
+.head small{font-size:.81rem;font-variant-numeric:tabular-nums}
+.open{padding:0;width:100%;display:block;position:relative;border:0;border-radius:0;background:#1f3943;cursor:zoom-in}
+img{display:block;width:100%;height:auto}
+.open .stamp{position:absolute;bottom:8px;left:9px;background:#0a222dc4;padding:3px 7px;color:white;font-size:.73rem;border-radius:3px;font-weight:500}
+.twins{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:white}
+.twins img{aspect-ratio:4/3}
+.badges{gap:6px;font-size:.75rem}
+.badge{padding:3px 8px;background:var(--tint);border-radius:4px;color:var(--dark)}
+.badge.attn{background:#f9e9d9;color:#85381b}
+.bottom{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;font-size:.84rem}
+.bottom button{padding:.32em .64em}
+.mark{color:var(--rust);font-weight:600}
+#empty{padding:32px 0 40px}
+#guide{padding:14px 0;border-bottom:1px solid var(--line)}
+#guide p{margin:8px 0;max-width:110ch;font-size:.93rem}
+summary{color:var(--pine);font-weight:600;width:fit-content}
+footer{padding:18px 0 36px;border-top:1px solid var(--line);font-size:.88rem;color:var(--mute)}
+dialog{width:min(1260px,96vw);max-height:94vh;padding:0;border:0;border-radius:11px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0c222bc9}
+dialog .top{background:var(--bg);position:sticky;top:0;z-index:2;padding:16px 22px 13px;border-bottom:1px solid var(--line)}
+dialog .top p{margin-top:.32em;font-size:.9rem}
+dialog .top button{font-size:.88rem}
+.detail{padding:16px 22px 22px}
+#frames{display:grid;grid-template-columns:1.38fr 1fr 1fr;gap:12px}
+#frames figcaption,#compare figcaption{font-size:.9rem;font-weight:650;margin-bottom:6px}
+#frames .wide{grid-column:span 2}
+#frames img{border-radius:4px}
+#frames .mini{display:grid;gap:10px;grid-template-columns:1fr 1fr;grid-column:span 2;align-self:start}
+#frames .large{grid-column:span 2}
+#frames .sources{display:grid;gap:9px}
+#frames .mapframe{position:relative}
+.arrow{display:block;position:absolute;top:50%;left:50%;width:16px;transform:translate(-50%,-50%) rotate(var(--az));filter:drop-shadow(0 1px 2px #183439)}
+#frames .mapframe img{aspect-ratio:4/3}
+#frames .row4{display:grid;gap:12px;grid-column:1/-1;grid-template-columns:repeat(4,1fr)}
+#skyspot{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;grid-column:1/-1;align-items:start}
+#skyspot img{aspect-ratio:16/9}
+#skyspot figure{min-width:0}
+.inspect-light{display:flex;align-items:center;gap:9px;margin-top:8px;font-size:.8rem;color:var(--mute)}
+.inspect-light input{min-width:30px;max-width:200px;flex:1;accent-color:var(--pine)}
+.inspect-light button{padding:.14em .5em}
+.inspect-light output{font-variant-numeric:tabular-nums;min-width:38px}
+#review{margin-top:10px}
+#review textarea{display:block;width:100%;resize:vertical;min-height:70px;font-size:.9rem;margin-top:8px}
+#review label{font-size:.9rem;font-weight:600}
+#review select{font-size:.8rem;padding:5px}
+#review input{accent-color:var(--rust)}
+#review small{display:block;margin-top:5px}
+#facts{font-size:.93rem;line-height:1.55;color:var(--mute)}
+#facts b{color:var(--ink)}
+#facts .badges{margin:8px 0}
+.panel{margin:16px 0 5px;background:#e8eee7;padding:14px 18px;border-radius:5px;font-size:.89rem}
+.panel p{margin-top:7px}
+#compare{max-width:820px;margin:12px auto 0}
+#wipe{position:relative;overflow:hidden;cursor:ew-resize;--split:50%;touch-action:pan-y}
+#wipe img{aspect-ratio:4/3}
+#wipe #before{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#wipe::after{content:"";position:absolute;left:var(--split);width:2px;background:white;box-shadow:0 0 4px #082828;top:0;bottom:0}
+#slider{width:100%;accent-color:var(--pine);margin:10px 0;display:block}
+#sources{overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:left;margin:10px 0}
+th,td{padding:7px;border-bottom:1px solid #c1cdc3;vertical-align:top}
+td:first-child,td:nth-child(2){min-width:115px}
+#sources a{overflow-wrap:anywhere}
+#boundary .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#boundary figcaption{font-weight:600;margin-bottom:4px}
+#boundary img{border-radius:4px}
+code{font-size:.9em}
+[hidden]{display:none!important}
+@media(min-width:1750px){#cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1120px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}.rail{justify-content:start}#map{height:180px}.head{min-height:0}.stat{font-size:.78rem}.stat strong{font-size:1.4rem}}
+@media(max-width:840px){header{grid-template-columns:1fr;gap:10px}#map{height:150px}#counts{grid-template-columns:1fr 1fr;gap:3px 12px}.rail{font-size:.81rem}.row{gap:6px}#skyspot{grid-template-columns:1fr}#frames .row4{grid-template-columns:1fr 1fr}#frames{gap:10px}.detail,dialog .top{padding:12px}nav{position:static}#guide{font-size:.88rem}.panel{padding:12px}#cards{gap:14px}#frames figcaption{font-size:.82rem}}
+@media(max-width:620px){#cards{grid-template-columns:1fr}.stat strong{font-size:1.25rem}#map{height:155px}.rail input{width:130px}.rail .row{gap:7px}.rail select{max-width:160px}header p{font-size:.94rem}h1{font-size:2.75rem}#frames .row4{gap:10px}dialog{width:98vw}.top h2{font-size:1.4rem}.top p{font-size:.79rem}dialog .top{gap:8px}#facts{font-size:.86rem}.panel{font-size:.83rem}header{padding:16px 0}#cards{padding-top:12px}.stat{gap:6px}.head h3{font-size:1.36rem}.head{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+<div>
+<div class="eyebrow">Rayshader &nbsp; / &nbsp; 2024 field review</div>
+<h1>Fifty skies</h1>
+<p>One datetime per map. See the sky from the ground, then compare the same cloud volume with the GOES scan and HRRR analysis that shaped it.</p>
+<div class="actions"><button class="on" id="export">Export notes</button><button id="import">Import notes</button><input type="file" accept=".json,application/json" id="upload" hidden><span id="notice" role="status"></span></div>
+</div>
+<figure id="locator"><svg id="map" role="group" aria-label="Select a location on the United States map"></svg>
+<figcaption id="maplabel"></figcaption></figure>
+</header>
+<main><div id="counts"></div></main>
+<nav aria-label="Filter survey"><div class="rail">
+<div class="row">
+<input type="search" id="query" placeholder="Search places or ID" aria-label="Search places or ID">
+<select id="surface" aria-label="Surface"><option value="">All surfaces</option><option>Inland</option><option>Shore</option><option>Water</option></select>
+<select id="cover" aria-label="GOES footprint"><option value="">All cloud cover</option><option value="clear">0–5% cover</option><option value="broken">5–50% cover</option><option value="mostly">50–95% cover</option><option value="full">95–100% cover</option></select>
+<select id="model" aria-label="Model status"><option value="">All HRRR results</option><option value="present">Above trace</option><option value="trace">Trace or zero</option></select>
+<select id="width" aria-label="Map size"><option value="">All widths</option></select>
+<select id="light" aria-label="Solar elevation"><option value="">All sun angles</option><option value="low">Below 20°</option><option value="mid">20–45°</option><option value="high">Above 45°</option></select>
+<select id="sort" aria-label="Sort"><option value="id">Site order</option><option value="cover">Cloudiest first</option><option value="sun">Lowest sun first</option><option value="lat">North to south</option><option value="runtime">Slowest first</option></select>
+<button id="flagged" aria-pressed="false">Flagged</button><button id="reset">Reset</button>
+</div><span id="number"></span></div></nav>
+<main>
+<details id="guide"><summary>How to read the comparisons</summary>
+<p>The 50 locations were generated around regional anchors before checking the weather. Each of ten 2024 dates has five sites at widths of 40, 56, 72, 96 and 128 km. The locations sample different conditions and share source files within a date. They are not independent weather events.</p>
+<p>Each georeferenced terrain goes through <code>render_clouds(datetime = ...)</code> with package defaults. The ground camera is 2 m above the centre, looking up under a sky computed for that place and scan midpoint. The second camera views the same volume from the GOES direction. The matched north-up maps show the central 78% of the scene width. Perspective and parallax make the ground image a different view.</p>
+<p>GOES cover is the fractional footprint on the full reconstruction grid. The red band shows visible brightness, including the surface. HRRR clouds can appear outside the satellite mask. A clear scene may use the red image only as a reference.</p>
+<p>The HRRR labels use the largest above-ground liquid-plus-ice value at native cell centres across the map. The viewer groups peaks below 0.000001 g/kg as trace or zero. This display threshold separates tiny positive values from larger signals without changing the renderer. The source report preserves the original API status, which can say “used” even for trace values. A cropped image can also miss stronger cells near the boundary.</p>
+<p>Each preview uses 4 samples per pixel and a physical daylight sky. Sky exposure is metered separately for every site. Use these for structure and placement. Sampling noise, tone mapping, simplified surface colours and finite map edges can affect appearance. Run times include archive lookups and cache reads. Select a site to flag it or add a note. Use the arrow keys to move through filtered results and Escape to return. Export notes to keep a portable copy.</p>
+</details>
+<div id="cards"></div><p id="empty" hidden>No sites match. Try a broader filter or reset the view.</p>
+</main>
+<footer>GOES-16 and GOES-18 ABI · NOAA HRRR CONUS · Mapzen Terrarium elevation · Natural Earth land and lakes · State boundaries from spData · All images are embedded for offline review.</footer>
+<dialog id="detail" aria-labelledby="place">
+<div class="bar top"><div><h2 id="place"></h2><p id="time"></p></div><div class="row"><button id="prev">← Prev</button><button id="next">Next →</button><button id="close">Close</button></div></div>
+<div class="detail"><div id="frames">
+<div id="skyspot"><figure><figcaption>Ground view · Rayrender</figcaption><img id="sky" alt="Ground sky">
+<div class="inspect-light"><label for="brightness">Display brightness</label><input type="range" id="brightness" min="-2" max="2" step=".25" value="0"><output id="brightnessValue" for="brightness">1.0×</output><button id="normal">Reset</button></div></figure>
+<div><div id="facts"></div>
+<div id="review"><div class="bar"><label><input type="checkbox" id="flag"> Flag issue</label>
+<select id="reason" aria-label="Issue category"><option value="">Choose issue</option><option>Missing cloud</option><option>Extra cloud</option><option>Blocky edge</option><option>Flat structure</option><option>Lighting</option><option>Terrain or framing</option><option>Other</option></select></div>
+<textarea id="note" aria-label="Review note" placeholder="What stands out in this scene?"></textarea><small id="saved">Changes save on this device. Export to share.</small></div></div></div>
+<div id="maps" class="row4"></div></div>
+<details id="boundary" class="panel" hidden><summary>Check the edge with a wider map · 40 vs 80 km</summary>
+<p>The observer, weather scan, camera angles and 31.2 km satellite crop are fixed. All three reference images match pixel for pixel. The larger map supplies extra clouds beyond the original boundary and can change the reconstruction grid and red-band guidance. Both versions use the default cloud call.</p>
+<p id="boundaryFacts"></p>
+<div id="contextImages" class="pair"></div></details>
+<details id="twin" class="panel"><summary>Slide between the satellite render and an input</summary>
+<figure id="compare"><figcaption class="bar"><span>Rayrender</span><select id="compareInput" aria-label="Reference layer"><option value="red">GOES red</option><option value="mask">GOES mask</option><option value="hrrr">HRRR condensate</option></select></figcaption>
+<div id="wipe"><img alt="Reference layer" id="after"><img alt="Satellite render" id="before"></div>
+<input type="range" id="slider" min="0" max="100" value="50" aria-label="Reveal satellite render"></figure></details>
+<details class="panel" id="report"><summary>Source report and timings</summary><div id="sources"></div></details>
+</div></dialog>
+<script>
+/* SURVEY */
+"use strict";
+const $ = id => document.getElementById(id);
+const rows = survey.rows;
+const byId = new Map(rows.map(r => [r.site.id, r]));
+const storageKey = "rayshader.fifty-skies.20261219.v1";
+const fmt = (v, decimals=1) => Number(v).toFixed(decimals);
+const pct = v => fmt(v * 100) + "%";
+const utc = value => value.replace("T"," ").replace("Z"," UTC");
+const label = r => r.site.id + " · " + r.site.region;
+const offsetSeconds = r => Math.round((Date.parse(r.scan)-Date.parse(r.site.datetime))/1000);
+const layerNames = { orbit:"Satellite view · Rayrender", red:"GOES · red band", mask:"GOES · cloud mask", hrrr:"HRRR · peak condensate" };
+const metric = (value,title) => '<div class="stat"><strong>'+value+'</strong>'+title+'</div>';
+const defaultLabel = '<span class="legend"></span> HRRR above trace &nbsp; <span class="legend clear"></span> Trace or zero &nbsp; · &nbsp; Select a site';
+const peakLabel = value => value === 0 ? "0" : value<.001 ? value.toExponential(1) : String(Number(value.toPrecision(3)));
+const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let current, visible, flaggedOnly = false, notes = {};
+let canSave = true;
+try { notes = JSON.parse(localStorage.getItem(storageKey)) || {}; }
+catch { canSave = false; }
+function save() {
+  try { localStorage.setItem(storageKey, JSON.stringify(notes)); canSave = true; }
+  catch { canSave = false; }
+  $("saved").textContent = canSave ? "Saved on this device. Export to share." : "Browser storage unavailable. Export before closing.";
+}
+function saveNote() {
+  const id = current.site.id;
+  const note = {flag: $("flag").checked, reason: $("reason").value, text: $("note").value};
+  if (note.flag || note.reason || note.text.trim()) notes[id] = note;
+  else delete notes[id];
+  cards.set(current, card(current));
+  save();
+}
+$("note").oninput = $("flag").onchange = saveNote;
+$("reason").onchange = () => { if ($("reason").value) $("flag").checked = true; saveNote(); };
+$("export").onclick = () => {
+  const reviews = rows.filter(r => notes[r.site.id]).map(r => ({
+    ...r.site, scan:r.scan, cycle:r.cycle, satellite:r.satellite, ...notes[r.site.id]
+  }));
+  const data = {survey:storageKey, exported:new Date().toISOString(), reviews};
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)], {type:"application/json"}));
+  a.download = "fifty-skies-notes.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  $("notice").textContent = "Exported " + reviews.length + " reviews.";
+};
+$("import").onclick = () => $("upload").click();
+$("upload").onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.survey !== storageKey || !Array.isArray(data.reviews)) throw Error();
+    const added = {};
+    for (const entry of data.reviews) {
+      if (!byId.has(entry.id) || byId.get(entry.id).scan !== entry.scan ||
+          typeof entry.flag !== "boolean" || typeof entry.text !== "string" ||
+          ![...$("reason").options].some(o => o.value === entry.reason)) throw Error();
+      added[entry.id] = {flag:entry.flag, reason:entry.reason, text:entry.text};
+    }
+    if (Object.keys(added).some(id => notes[id]) && !confirm("Replace your local notes for the matching sites?")) return;
+    Object.assign(notes, added);
+    for (const id of Object.keys(added)) cards.set(byId.get(id), card(byId.get(id)));
+    save();
+    refresh();
+    $("notice").textContent = "Imported " + data.reviews.length + " reviews." + (canSave ? "" : " Export before closing.");
+  } catch { $("notice").textContent = "Choose a notes JSON exported from this survey."; }
+  finally { event.target.value = ""; }
+};
+$("counts").innerHTML = metric(rows.length + (rows.length===50?"":"/50"),"sites rendered") +
+  metric(rows.filter(r=>r.signal==="present").length,"with HRRR above trace") +
+  metric(rows.filter(r=>r.cloud_fraction<.05).length,"under 5% GOES cover") +
+  metric(rows.filter(r=>r.overcast).length,"using overcast contrast");
+$("map").setAttribute("viewBox", "0 0 "+survey.width+" "+survey.height);
+$("map").innerHTML = survey.states.map(d => '<path d="'+d+'"/>').join("") + rows.map(r =>
+  '<circle role="button" aria-label="'+escapeHTML(label(r))+'" id="dot-'+r.site.id+'" class="'+(r.signal==="trace"?"clear":"")+'" cx="'+r.xy[0]+'" cy="'+r.xy[1]+'" r="11"/>').join("");
+$("maplabel").innerHTML = defaultLabel;
+for (const r of rows) {
+  const dot = $("dot-"+r.site.id);
+  dot.onmouseenter = dot.onfocus = () => $("maplabel").textContent = label(r) + " · " + pct(r.cloud_fraction) + " GOES cover";
+  dot.onmouseleave = dot.onblur = () => $("maplabel").innerHTML = defaultLabel;
+  dot.onclick = () => openSite(r);
+  dot.onkeydown = e => { if (e.key==="Enter" || e.key===" ") { e.preventDefault(); openSite(r); } };
+}
+function badges(r) {
+  return '<div class="badges"><span class="badge">GOES '+pct(r.cloud_fraction)+'</span><span class="badge">' +
+    (r.signal==="present" ? "HRRR "+peakLabel(r.peak)+" g/kg" : "HRRR trace or zero")+'</span>' +
+    (r.signal==="present" && r.crop_peak<1e-6 ? '<span class="badge attn">Peak outside crop</span>' : "")+
+    (r.context?'<span class="badge attn">Wider map comparison</span>':"")+
+    (r.overcast ? '<span class="badge">Overcast contrast</span>' : "") +
+    (!r.volume ? '<span class="badge">Clear sky</span>' : "") +
+    (r.estimated>0 ? '<span class="badge attn">Depth estimated in part</span>' : "")+
+    (Math.abs(offsetSeconds(r))>300 ? '<span class="badge attn">Scan '+fmt(Math.abs(offsetSeconds(r))/60)+' min '+(offsetSeconds(r)>0?'late':'early')+'</span>' : "")+'</div>';
+}
+function card(r) {
+  const s = r.site, note = notes[s.id];
+  const picture = (key,title) => '<button data-id="'+s.id+'" class="open" aria-label="Inspect '+escapeHTML(s.region)+' · '+title+'"><img alt="'+title+'" src="'+r.images[key]+'"><span class="stamp">'+title+'</span></button>';
+  const article = document.createElement("article");
+  article.classList.toggle("flagged", !!note?.flag);
+  article.dataset.id = s.id;
+  article.innerHTML = '<div class="head"><div class="overline">'+s.id+' &nbsp; / &nbsp; '+r.surface+' &nbsp; / &nbsp; '+s.width_km+' km</div>'+
+    '<h3>'+escapeHTML(s.region)+'</h3><small>'+utc(r.scan).slice(0,16)+' UTC · Sun '+fmt(r.sun)+'°</small></div>'+
+    picture("sky","Ground · "+s.bearing+"°")+'<div class="twins">'+picture("orbit","Satellite render")+picture("red","GOES red")+'</div>'+
+    '<div class="bottom">'+badges(r)+'<div class="bar"><span class="'+(note?"mark":"muted")+'">'+
+    (note?.flag ? "⚑ "+escapeHTML(note.reason||"Flagged") : note ? "Note saved" : r.satellite)+' </span><button data-id="'+s.id+'">Inspect &amp; review →</button></div></div>';
+  article.onmouseenter = () => $("dot-"+s.id).classList.add("active");
+  article.onmouseleave = () => $("dot-"+s.id).classList.remove("active");
+  return article;
+}
+const cards = new Map(rows.map(r => [r,card(r)]));
+$("cards").onclick = event => {
+  const button = event.target.closest("button");
+  if (button) openSite(byId.get(button.dataset.id));
+};
+const filters = ["surface","cover","model","width","light","sort","query"];
+for (const width of [...new Set(rows.map(r=>r.site.width_km))].sort((a,b)=>a-b)) $("width").add(new Option(width+" km",width));
+const sortBy = {id:(a,b)=>a.site.id.localeCompare(b.site.id), cover:(a,b)=>b.cloud_fraction-a.cloud_fraction,
+  sun:(a,b)=>a.sun-b.sun, lat:(a,b)=>b.site.lat-a.site.lat, runtime:(a,b)=>b.seconds.total-a.seconds.total};
+function refresh() {
+  const query = $("query").value.trim().toLowerCase();
+  const matches = (id, value) => !$(id).value || $(id).value === String(value);
+  visible = rows.filter(r => {
+    const c = r.cloud_fraction;
+    const show = (label(r)+" "+r.scan+" "+r.satellite).toLowerCase().includes(query) &&
+      (!flaggedOnly || notes[r.site.id]?.flag) && matches("surface",r.surface) && matches("width",r.site.width_km) &&
+      matches("model",r.signal) && matches("light",r.sun<20?"low":r.sun<=45?"mid":"high") &&
+      matches("cover",c<.05?"clear":c<.5?"broken":c<.95?"mostly":"full");
+    const dot = $("dot-"+r.site.id);
+    dot.classList.toggle("inactive",!show);
+    dot.classList.remove("active");
+    dot.setAttribute("tabindex",show?"0":"-1");
+    dot.setAttribute("aria-disabled",String(!show));
+    return show;
+  }).sort(sortBy[$("sort").value]);
+  $("cards").replaceChildren(...visible.map(r=>cards.get(r)));
+  $("number").textContent = visible.length+" of "+rows.length+" sites";
+  $("flagged").textContent = "Flagged ("+rows.filter(r=>notes[r.site.id]?.flag).length+")";
+  $("flagged").setAttribute("aria-pressed",String(flaggedOnly));
+  $("empty").hidden = visible.length>0;
+}
+for (const id of filters) $(id).oninput = refresh;
+$("flagged").onclick = () => {flaggedOnly = !flaggedOnly; refresh();};
+$("reset").onclick = () => {
+  for (const id of filters) $(id).value = id==="sort"?"id":"";
+  flaggedOnly = false;
+  refresh();
+};
+function report(r) {
+  const table = r.sources.map(a=>'<tr>'+[a.source,a.product,a.status,a.detail].map(v=>'<td>'+escapeHTML(v)+'</td>').join("")+'</tr>').join("");
+  const t = r.seconds;
+  return '<p>Requested '+utc(r.site.datetime)+' · GOES midpoint '+utc(r.scan)+' ('+(offsetSeconds(r)>0?'+':'')+offsetSeconds(r)+' s) · HRRR cycle '+utc(r.cycle)+'</p>'+
+    '<table><thead><tr><th>Source</th><th>Product</th><th>Status</th><th>Contribution</th></tr></thead><tbody>'+table+'</tbody></table>'+
+    '<p>'+r.inputs.hrrr_records+' HRRR pressure-level records. Peak liquid plus ice is <b>'+peakLabel(r.peak)+' g/kg</b> on the full map and <b>'+peakLabel(r.crop_peak)+' g/kg</b> in the crop, measured at native cell centres. The scale runs from dark (0) to white (1 g/kg or more). The viewer labels peaks below 0.000001 g/kg as trace or zero. The renderer receives the original values.</p>'+
+    '<p>White mask cells are cloudy. The mask shows good-quality classifications. Ochre denotes missing or excluded values. The red band and condensate use a square-root stretch.</p>'+
+    '<p>GOES red '+(r.red_guidance>0?'guided '+pct(r.red_guidance)+' of cloudy columns.':'is shown only for reference.')+' Sky gain '+fmt(r.sky_gain,2)+'× · satellite gain '+fmt(r.orbit_gain,2)+'× · '+r.samples+' samples per pixel.</p>'+
+    '<p>Cloud lookup and reconstruction '+fmt(t.lookup)+' s · sky '+fmt(t.sky)+' s · satellite '+fmt(t.orbit)+' s · total including references '+fmt(t.total)+' s.</p>'+
+    '<p><a href="'+escapeHTML(r.scan_url)+'" target="_blank" rel="noopener noreferrer">NOAA mask file</a></p>'+
+    [r.inputs.mask,r.inputs.red,r.inputs.depth,r.inputs.height].filter(Boolean).map(v=>'<div><code>'+escapeHTML(v)+'</code></div>').join("");
+}
+function openSite(r) {
+  if (!visible.includes(r)) return;
+  current = r;
+  const s = r.site, n = notes[s.id] || {};
+  $("place").textContent = label(r);
+  $("time").textContent = utc(r.scan)+" · "+fmt(s.lat,3)+"°N "+fmt(-s.lon,3)+"°W · "+r.satellite;
+  $("sky").src = r.images.sky;
+  $("sky").alt = "Ground view at "+s.region;
+  resetBrightness();
+  $("facts").innerHTML = '<b>'+r.surface+' · '+s.width_km+' km scene · '+Math.round(r.ground_m)+' m terrain</b><br>'+
+    'Camera '+s.bearing+'° clockwise from north · '+s.pitch+'° up · '+s.fov+'° FOV<br>Sun '+fmt(r.sun_azimuth)+'° azimuth · '+fmt(r.sun)+'° elevation'+badges(r)+
+    '<small>Maps face north and span '+fmt(r.display_km)+' km. The arrow shows where the ground camera is looking.</small>';
+  $("maps").innerHTML = Object.entries(layerNames).map(([key,title]) =>
+    '<figure><figcaption>'+title+'</figcaption><div class="mapframe"><img alt="'+title+'" src="'+r.images[key]+'">'+
+    '<svg class="arrow" style="--az:'+s.bearing+'deg" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1L18 22L10 17L2 22Z" stroke="white" stroke-width="1.7" fill="#ce591b"/></svg></div></figure>').join("");
+  $("sources").innerHTML = report(r);
+  $("boundary").hidden = !r.context;
+  $("contextImages").replaceChildren();
+  if (r.context) {
+    $("boundaryFacts").textContent = "Red-band guidance covers "+pct(r.red_guidance)+" of cloudy columns on the 40 km map and "+pct(r.context.red_guidance)+" on the 80 km map. The ground views use "+fmt(r.sky_gain,2)+"× and "+fmt(r.context.sky_gain,2)+"× gain. Both satellite views use "+fmt(r.orbit_gain,2)+"×.";
+    for (const layer of ["sky","orbit"]) for (const view of [r,r.context]) {
+      const caption = (layer==="sky"?"Ground":"Satellite")+" · "+view.site.width_km+" km map";
+      const figure = document.createElement("figure");
+      figure.innerHTML = '<figcaption>'+caption+'</figcaption><img alt="'+caption+'" src="'+view.images[layer]+'">';
+      $("contextImages").append(figure);
+    }
+  }
+  $("flag").checked = !!n.flag;
+  $("reason").value = n.reason || "";
+  $("note").value = n.text || "";
+  $("saved").textContent = canSave ? "Changes save on this device. Export to share." : "Export your notes before closing.";
+  $("prev").disabled = $("next").disabled = visible.length<2;
+  $("before").src = r.images.orbit;
+  $("after").src = r.images[$("compareInput").value];
+  if (!$("detail").open) $("detail").showModal();
+  $("detail").scrollTop = 0;
+}
+function advance(d) {
+  openSite(visible[(visible.indexOf(current)+d+visible.length)%visible.length]);
+}
+function resetBrightness() {
+  $("brightness").value = 0;
+  $("brightness").oninput();
+}
+$("brightness").oninput = () => {
+  const gain = 2 ** Number($("brightness").value);
+  $("sky").style.filter = gain===1 ? "" : "brightness("+gain+")";
+  $("brightnessValue").textContent = fmt(gain,2)+"×";
+};
+$("normal").onclick = resetBrightness;
+$("prev").onclick = () => advance(-1);
+$("next").onclick = () => advance(1);
+$("close").onclick = () => $("detail").close();
+$("detail").onclose = refresh;
+$("detail").onkeydown = e => {
+  if (e.target.matches("input,select,textarea")) return;
+  if (["ArrowLeft","ArrowRight"].includes(e.key)) {e.preventDefault(); advance(e.key==="ArrowLeft"?-1:1);}
+};
+$("compareInput").onchange = () => $("after").src = current.images[$("compareInput").value];
+$("slider").oninput = () => $("wipe").style.setProperty("--split",$("slider").value+"%");
+function slide(event) {
+  const rect = $("wipe").getBoundingClientRect();
+  $("slider").value = 100*(event.clientX-rect.left)/rect.width;
+  $("slider").oninput();
+}
+$("wipe").onpointerdown = e => {$("wipe").setPointerCapture(e.pointerId); slide(e);};
+$("wipe").onpointermove = e => {if ($("wipe").hasPointerCapture(e.pointerId)) slide(e);};
+refresh();
+</script>
+</body>
+</html>

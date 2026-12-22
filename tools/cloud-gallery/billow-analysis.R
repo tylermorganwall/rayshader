@@ -38,7 +38,7 @@ for (id in c("ozarks", "midwest", "illinois")) {
     ext(center[1] + c(-19500, 19500), center[2] + c(-16500, 16500))
   )
   reference = gallery_billow_reference(case, scene, cache, gallery)
-  sample = do.call(estimate_cloud_texture, reference)
+  sample = do.call(rayshader:::estimate_cloud_texture, reference)
   v = values(sample)
   regions[[id]] = do.call(
     rbind,

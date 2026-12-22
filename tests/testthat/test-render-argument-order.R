@@ -5,6 +5,17 @@ render_formal_names = function(function_name) {
   )
 }
 
+test_that("package functions put ... last", {
+  ns = asNamespace("rayshader")
+  functions = Filter(is.function, mget(ls(ns, all.names = TRUE), envir = ns))
+  for (function_name in names(functions)) {
+    args = names(formals(functions[[function_name]]))
+    if ("..." %in% args) {
+      expect_identical(tail(args, 1L), "...", info = function_name)
+    }
+  }
+})
+
 test_that("scene-aware render functions put their primary input first", {
   primary_arguments = c(
     render_beveled_polygons = "polygon",
@@ -41,7 +52,7 @@ test_that("scene-aware render functions put their primary input first", {
   }
 })
 
-test_that("scene-aware render functions put shared scene inputs last", {
+test_that("scene-aware render functions preserve the order of trailing options", {
   cache_suffixes = list(
     render_beveled_polygons = c(
       "extent",
@@ -66,7 +77,14 @@ test_that("scene-aware render functions put shared scene inputs last", {
       "datetime",
       "cloud_source",
       "cloud_source_type",
-      "billow_texture"
+      "billow_texture",
+      "cloud_structure",
+      "hrrr",
+      "cloud_reflectance",
+      "billow_amplitude",
+      "verbose",
+      "billow_window",
+      "cirrus_optical_depth"
     ),
     render_compass = c("zscale", "vertical_exaggeration"),
     render_contours = c("zscale", "vertical_exaggeration", "heightmap"),
@@ -81,13 +99,20 @@ test_that("scene-aware render functions put shared scene inputs last", {
       "vertical_exaggeration",
       "heightmap"
     ),
-    render_highquality = c("cache_scene", "reset_scene_cache"),
+    render_highquality = c(
+      "cache_scene",
+      "reset_scene_cache",
+      "fov",
+      "panel",
+      "cloud_view"
+    ),
     render_multipolygonz = c(
       "extent",
       "panel",
       "zscale",
       "vertical_exaggeration",
-      "heightmap"
+      "heightmap",
+      "verbose"
     ),
     render_obj = c(
       "extent",
@@ -108,7 +133,8 @@ test_that("scene-aware render functions put shared scene inputs last", {
       "panel",
       "zscale",
       "vertical_exaggeration",
-      "heightmap"
+      "heightmap",
+      "simple_rgl"
     ),
     render_points = c(
       "extent",
@@ -131,7 +157,13 @@ test_that("scene-aware render functions put shared scene inputs last", {
       "vertical_exaggeration",
       "heightmap"
     ),
-    render_roads = c("zscale", "vertical_exaggeration", "heightmap"),
+    render_roads = c(
+      "zscale",
+      "vertical_exaggeration",
+      "heightmap",
+      "terrain_grading",
+      "bridge"
+    ),
     render_snapshot = c("cache_scene", "reset_scene_cache"),
     render_streams = c("zscale", "vertical_exaggeration", "heightmap"),
     render_trails = c("zscale", "vertical_exaggeration", "heightmap"),
@@ -140,9 +172,17 @@ test_that("scene-aware render functions put shared scene inputs last", {
       "panel",
       "zscale",
       "vertical_exaggeration",
-      "heightmap"
+      "heightmap",
+      "load_normals"
     ),
-    render_water = c("zscale", "vertical_exaggeration", "heightmap"),
+    render_water = c(
+      "zscale",
+      "vertical_exaggeration",
+      "heightmap",
+      "water_elevation",
+      "water_surface_tolerance",
+      "parallel"
+    ),
     render_zaxis = c(
       "extent",
       "panel",

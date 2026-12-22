@@ -1,0 +1,19 @@
+"id","surface","latitude_band","region","zoom","width_km","phase","lon","lat","datetime","sun_deg","land_fraction"
+"L01","Land","Low","Mato Grosso","Near",40,"Noon",-55.61766,-13.02058,"2024-08-31T15:34:00Z",68.6,1
+"L02","Land","Low","Yucatan","Far",192,"Dawn",-89.16667,20.28106,"2024-05-04T11:41:00Z",2.9,1
+"L03","Land","Mid","Great Plains","Near",32,"Morning",-99.73067,38.80101,"2024-04-11T16:04:00Z",44.1,1
+"L04","Land","Mid","Appalachian Plateau","Far",216,"Noon",-80.81614,38.68243,"2024-04-26T17:32:00Z",65,1
+"L05","Land","High","Central Yukon","Near",32,"Dusk",-136.46375,63.82009,"2024-11-02T23:59:00Z",3,1
+"L06","Land","High","Santa Cruz Patagonia","Far",144,"Afternoon",-70.12042,-49.91409,"2024-09-23T20:06:00Z",23,1
+"C01","Coast","Low","Texas Gulf","Near",28,"Morning",-97.38828,27.85651,"2024-05-14T14:54:00Z",41,0.6327
+"C02","Coast","Low","Ecuador Pacific","Far",120,"Noon",-80.55316,-1.00098,"2024-10-26T17:15:00Z",78,0.6323
+"C03","Coast","Mid","Oregon Pacific","Near",32,"Dusk",-124.14585,44.27559,"2024-03-27T02:15:00Z",3,0.3945
+"C04","Coast","Mid","North Carolina Atlantic","Far",120,"Afternoon",-76.51139,35.06105,"2024-09-26T19:35:00Z",37.9,0.4609
+"C05","Coast","High","Strait of Magellan","Near",32,"Noon",-71.48284,-52.71456,"2024-03-02T17:04:00Z",44.1,0.7982
+"C06","Coast","High","Gulf of Alaska","Far",192,"Dawn",-145.32977,59.94779,"2024-05-12T13:47:00Z",3,0.1896
+"S01","Sea","Low","Western Gulf","Near",28,"Dusk",-94.51329,26.66107,"2024-04-22T00:28:00Z",3,0
+"S02","Sea","Low","Eastern Pacific","Far",120,"Afternoon",-105.29791,9.03619,"2024-09-30T22:12:00Z",38.3,0
+"S03","Sea","Mid","California Current","Near",28,"Noon",-123.8806,36.66867,"2024-02-18T20:18:00Z",41.7,0
+"S04","Sea","Mid","Western Atlantic","Far",168,"Dawn",-73.28079,34.32042,"2024-10-24T11:26:00Z",3.1,0
+"S05","Sea","High","Labrador Sea","Near",28,"Morning",-53.61231,58.12095,"2024-04-15T12:03:00Z",27.6,0
+"S06","Sea","High","South Atlantic","Far",216,"Noon",-59.29826,-54.76805,"2024-09-21T15:38:00Z",34.8,0

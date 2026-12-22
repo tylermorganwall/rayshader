@@ -162,11 +162,11 @@ generate_cloud_layer = function(
 
 #'@title Render Clouds
 #'
-#'@description Render a 3D floating cloud layer of the map.
-#'
-#'Cache fallback messages are disabled by default. Set `options(rayshader.verbose_scene_cache = TRUE)` to print when cached metadata is reused.
-#'
-#'Note: Underlying layers with transparency can cause rendering issues in rgl.
+#' @description Add clouds to the active 3D map. Supply a datetime to look up
+#' GOES imagery and the hourly CONUS HRRR analysis using the map's cached
+#' extent and CRS. The call reports the inputs it found and used. Add a
+#' georeferenced cloud mask or fine reflectance band for local detail.
+#' Without a datetime, the call generates procedural clouds.
 #'
 #'@param start_altitude Default `1000`. The bottom of the cloud layer.
 #'@param end_altitude Default `2000`. The top of the cloud layer.
@@ -174,8 +174,7 @@ generate_cloud_layer = function(
 #'@param sun_angle Default `315` (NW). The angle, in degrees, around the matrix from which the light originates. Zero degrees is North, increasing clockwise
 #'@param time Default `0`. Advance this to make the clouds evolve and change in shape.
 #'@param cloud_cover Default `0.5`. The percentage of cloud cover.
-#'@param layers Default `10`. The number of layers to render the cloud layer.
-#'The default is `layers/(start_altitude - end_altitude)`.
+#'@param layers Default `10`. Number of vertical layers. Automatic dated clouds use 48 when omitted.
 #'@param offset_x Default `0`. Change this to move the cloud layer sideways.
 #'@param offset_y Default `0`. Change this to move the cloud layer backwards and forwards.
 #'@param scale_x Default `1`. Scale the fractal pattern in the x direction.
@@ -193,7 +192,8 @@ generate_cloud_layer = function(
 #'the cloud layers. If omitted, this is taken from the cached scene set by
 #'[plot_3d()] or [plot_gg()]. Pass explicitly to override the cached value.
 #'@param datetime Default `NULL`. Supply one POSIXct/POSIXlt instant or an ISO
-#' date-time string to use observed GOES cloud cover. Strings without an offset
+#' date-time string to select the closest GOES scan by its midpoint over the
+#' active map. Each call searches for its own time. Strings without an offset
 #' use UTC. A single date-time can also be supplied as the first argument.
 #' @param cloud_source Default `NULL`. Optional single-band georeferenced raster
 #' or raster file path supplying finer cloud cover for `datetime`. Supply a
@@ -201,58 +201,176 @@ generate_cloud_layer = function(
 #' @param cloud_source_type Default `"fraction"`. Use `"fraction"` for a binary
 #' mask or fractional cover from 0 (clear) to 1 (cloudy), with `NA` for unknown.
 #' Use `"sen2cor"` for a Sentinel-2 Scene Classification Layer (SCL).
-#' @param billow_texture Default `"uniform"`. Horizontal distribution of cloud-top
-#' relief in satellite mode. Use `"clustered"` to group smooth and rough areas
-#' with a seeded multi-scale field, or pass a texture map returned by
-#' [estimate_cloud_texture()] (or its three-band raster file) to place them
-#' using matched satellite imagery. `"uniform"` uses the original two noise scales.
-#'@return Satellite mode invisibly returns the satellite, product, scan interval,
-#' requested time, cached NetCDF paths, billow texture mode, and fraction of cloudy render columns
+#' @param billow_texture Default `"auto"`. With both `cloud_source` and a
+#' suitable `cloud_reflectance` band, measure the texture inside clouds.
+#' Otherwise use `"uniform"` for the same distribution of relief across the
+#' scene. Set `"uniform"` or `"clustered"` to override measurement. The latter
+#' groups smooth and rough areas using `seed`. Use `"measured"` to require
+#' a suitable red band or to use a pre-masked band without a separate mask.
+#' A saved texture raster is also accepted.
+#' @param cloud_structure Default `"auto"`. Combine available same-scan GOES
+#' height, daytime red reflectance, optical depth, and a model profile. Use
+#' `"nominal"` for the earlier nominal layer, or `"goes_red"` for its red-guided variant.
+#' @param hrrr Default `"auto"`. In automatic mode, retrieve the nearest hourly
+#' CONUS HRRR analysis to the scan midpoint (or requested time without GOES). Supply `NULL` to skip the model,
+#' or a georeferenced SpatRaster or raster path with bands named
+#' `height_<hPa>`, `liquid_<hPa>` and `ice_<hPa>` for at least two pressure
+#' levels. Heights are metres above sea level and mixing ratios are kg/kg.
+#' @param cloud_reflectance Default `NULL`. Optional georeferenced single-band
+#' fine red reflectance raster or path in physical reflectance units, usually
+#' 0 to 1, for automatic cloud structure. Use an acquisition matched to
+#' `cloud_source`. Bright enclosed gaps may retain cloud where this band
+#' agrees with surrounding cloud. For texture measurement, supply projected,
+#' square pixels. To measure texture without `cloud_source`, mask clear sky,
+#' ground and cloud edges to `NA` first and set `billow_texture = "measured"`.
+#' @param billow_amplitude Default `1`. Multiplier for fine vertical relief in
+#' automatic mode. Zero gives the broad envelope alone at the same column extinction.
+#' @param verbose Default `TRUE`. Report archive lookup and a source summary
+#' for dated scenes. Use `FALSE` to suppress these messages.
+#' @param billow_window Default `3000`. Width in metres of each square of
+#' imagery used to measure billow texture. Smaller windows follow
+#' local changes more closely. Larger windows include more cloud pixels
+#' for a steadier estimate. Each side must span at least 12 reflectance pixels.
+#' @param cirrus_optical_depth Default `0`. Peak vertical optical depth of a fully
+#' covered Sen2Cor thin cirrus pixel (class 10). Try `0.35` for a translucent
+#' layer. Requires `datetime`, `cloud_source_type = "sen2cor"`, a scene
+#' classification raster and automatic cloud structure.
+#' @return A dated call invisibly returns a list. Its `sources` data frame
+#' lists the product, source, status, UTC acquisition time where known,
+#' applicable coverage fraction, and a description. Mask fractions cover
+#' active terrain. GOES height, optical depth, and red fractions cover cloudy
+#' footprint columns. When GOES depth is used, its report includes the selection
+#' rule returned in `optical_depth_rule`. The scan midpoint applies to all matching GOES bands.
+#' Additional fields include the satellite, product, scan interval,
+#' requested time, cached NetCDF paths, billow texture mode, the requested
+#' `billow_window` when measuring texture, and fraction of cloudy render columns
 #' with measured optical depth. With an additional source, `cloud_source`
 #' records its type, backing file(s) if available, and `coverage_fraction`, the
 #' fraction of the active terrain covered by valid source observations.
+#' When cirrus is enabled, it also records `cirrus_fraction` over the active
+#' terrain, the requested `cirrus_optical_depth`, and whether fine red
+#' reflectance shaped the layer in `cirrus_red_guided`.
+#' In automatic and `"goes_red"` modes, `reflectance_file` and `reflectance_guided_fraction`
+#' record the red-band file and fraction of cloudy columns receiving guidance.
+#' `overcast_contrast` indicates whether the red band supplied relative
+#' contrast within an overcast deck.
+#' Automatic mode also returns the height file, HRRR cycle and usage, count of
+#' softened mask cells, fine reflectance files, billow amplitude, and acquisition
+#' lighting and viewing angles. A supplied HRRR raster also records its backing files.
 #' Procedural mode adds layers invisibly.
 #'@export
-#'@details With `datetime`, the active scene must have a georeferenced extent
+#' @details Automatic mode can use GOES alone, HRRR alone, or a supplied footprint
+#' when an archive is unavailable. If all sources lack usable coverage the
+#' function reports the failure before replacing clouds. An observed clear
+#' scene can succeed with no volume. With `datetime`, the active scene must have a georeferenced extent
 #' and CRS. Rayshader selects the operational GOES-East or GOES-West satellite
 #' with the better view, and compares regional and full-disk ABI clear sky mask
 #' scans by midpoint in the [NOAA GOES archive](https://registry.opendata.aws/noaa-goes/).
 #' It prefers the earlier midpoint on a tie. Archived
 #' files are reused from `tools::R_user_dir("rayshader", "cache")`; override
 #' the GOES cache directory with `options(rayshader.goes_cache = path)`.
+#' For a cloudy scene, the default lookup requests matching GOES optical
+#' depth, cloud-top height and, in daylight, C02 red reflectance. It also
+#' looks for HRRR pressure-level heights, cloud water and ice over the CONUS
+#' domain. The 0.64 micrometre GOES red band (C02) guides broad cloud shape.
+#' It samples roughly 500 m at nadir and coarser areas away from nadir.
+#' The GOES cloud mask sets the footprint at a coarser scale, so isolated
+#' subpixel clouds can be absent from the volume. Finer imagery such as a
+#' Sentinel-2 classification and red band must be supplied separately.
 #' Good-quality cloudy pixels guide illustrative puffs with up to 2 km of
-#' horizontal edge noise. A good optical-depth retrieval from the same scan
-#' sets the opacity of a cloudy column. Other cloudy columns use a nominal
-#' optical depth of 6. Missing cloud-mask observations remain transparent.
+#' horizontal edge noise. Every finite, nonnegative GOES optical depth from
+#' the same scan contributes within the cloudy footprint, regardless of its
+#' data quality flag (DQF). A depth of zero contributes no satellite extinction.
+#' Fill values and negative depths are treated as missing. In automatic mode, gaps can use a
+#' same-cloud estimate from red reflectance. The fallback optical depth is 6.
+#' Automatic mode retains model condensate independently
+#' of satellite coverage. Model mixing ratio is a visual extinction proxy.
 #'
 #' The optional source controls the cloud footprint wherever it has data.
 #' Clear pixels remove GOES clouds and cloudy pixels can add puffs in GOES-clear
 #' areas. Within each render cell, cover is averaged by area and GOES supplies
-#' the uncovered fraction. Areas missing in both sources stay transparent.
+#' the uncovered fraction. Missing satellite data adds no satellite condensate.
 #' GOES horizontal edge noise applies only to the GOES contribution. The render
 #' grid samples finer sources down to their pixel spacing, up to 512 cells on
-#' its longest side. The extra source supplies horizontal cover only.
+#' its longest side. The extra source supplies horizontal cover and can
+#' mask the red band for texture measurement.
 #'
 #' The Sen2Cor puff mask uses classes 8 and 9 (medium- and high-probability
 #' cloud). Classes 0, 1, and 7 (no data, defective, and unclassified) fall back
-#' to GOES. The remaining classes, including thin cirrus (10) and snow/ice
-#' (11), are clear for this puff layer. To include cirrus or use another
-#' classification, recode the desired classes to a binary raster, keeping unknowns
-#' as `NA`, and use `cloud_source_type = "fraction"`.
-#' Billow texture changes the depth of each cloudy column while preserving its
+#' to GOES. Snow/ice (11) and thin cirrus (10) stay out of the puff layer.
+#' A positive `cirrus_optical_depth` adds class 10 separately at 9 to 10 km
+#' above sea level. The height and optical depth are illustrative. Depth
+#' scales with coverage and tapers at the edges. With sufficient contrast
+#' in `cloud_reflectance`, darker cirrus thins to 30 percent of the peak
+#' before tapering. Existing HRRR extinction above 6 km counts toward the
+#' target. With only `datetime`, GOES cloud detections and HRRR ice already
+#' contribute regardless of cloud type. No separate cirrus band is fetched.
+#'
+#' Billow texture changes the thickness of each cloudy column while preserving its
 #' integrated optical depth and footprint. The clustered preset uses rounded
 #' texture quantiles from three matched Sentinel scenes in Arkansas, Missouri,
-#' and Illinois. A measured map controls local contrast, correlation distance,
-#' and fine-scale roughness. At gaps and outer tile edges the estimates blend
-#' into the clustered preset.
+#' and Illinois. With suitable paired inputs or `"measured"`, rayshader measures local contrast,
+#' correlation distance and fine-scale roughness in windows of the red
+#' band before resampling to the render grid. With a supplied mask, only fully
+#' cloudy pixels (cover 1 or Sen2Cor classes 8 and 9) contribute, excluding a
+#' one-pixel rim. Each window needs at least 64 cloudy pixels covering at
+#' least 10% of the window after aggregation to at most 128 pixels per side.
+#' With `"auto"`, a geographic, non-square or too coarse red band still
+#' guides gap correction and the source report explains why texture was
+#' skipped. Missing estimates blend into the clustered preset. If no window has enough
+#' cloudy pixels, the returned `billow_texture` is `"clustered"`.
+#' An existing georeferenced raster or file with bands named `contrast`,
+#' `range_m` and `hurst` can also be passed directly to `billow_texture`.
+#' Automatic mode adds locally modulated 240 m detail when the grid resolves it.
 #' The conversion from brightness contrast to vertical relief is illustrative.
+#'
+#' With `cloud_structure = "goes_red"`, the cloud footprint sets the local
+#' clear-surface reference. Quality-screened C02 reflectance redistributes
+#' optical depth within each measured native pixel, preserving its total.
+#' The brighter cores can rise by up to 700 m or 70% of nominal thickness,
+#' whichever is smaller. Height is inferred. Where optical depth is missing,
+#' reflectance guides height at nominal column opacity. A missing red band,
+#' an entirely overcast footprint without a clear-surface reference, or
+#' insufficient brightness variation leaves the nominal cloud structure in place.
+#'
+#' In automatic mode, a map with less than one square kilometre of usable
+#' clear reference can use relative red-band contrast. This applies when
+#' the sun is at least 10 degrees above the horizon and the
+#' 5th to 95th percentile reflectance spread exceeds 0.03. This adjusts
+#' the top by up to 210 m and redistributes measured depth within native
+#' pixels. Without a clear reference, missing depths retain their nominal value.
+#'
+#' Automatic mode interpolates optical depth within each connected cloud,
+#' retaining measured column budgets where HRRR permits. In daylight it can
+#' estimate missing depth from the relationship between red brightness and
+#' accepted retrievals in the same connected cloud. This requires at least 12
+#' independent retrieval pixels with a positive rank correlation of at least
+#' 0.5 and a spread of at least 0.05 in normalized red brightness. Estimates
+#' are bounded by the fitted depths and reported separately from measurements.
+#' Automatic mode anchors the top to quality-screened ABI heights. At the edge
+#' of a valid retrieval it blends neighboring heights into the nominal layer
+#' according to their bilinear weight. It adds
+#' satellite extinction above the HRRR contribution. The nominal heights fill
+#' missing observations. Fine billows vary at fixed column depth. A 375 m
+#' exterior taper shortens around small enclosed openings (up to 0.25 square kilometres).
+#' Only matched fine reflectance can soften the inside of such an opening.
+#' Optional archive failures produce a warning and the other available inputs
+#' are used. HRRR records are cached under the GOES cache's `hrrr` directory
+#' or `options(rayshader.hrrr_cache = path)`. The initial model download
+#' retrieves pressure-level GRIB records for the domain. Local scenes reuse them.
+#' [NOAA HRRR archive](https://registry.opendata.aws/noaa-hrrr-pds/)
 #'
 #' In satellite mode `start_altitude` and `end_altitude` are nominal heights
 #' in metres above terrain or sea level, whichever is higher. Terrain elevations
 #' should be in metres. `layers` sets the
 #' number of vertical slices and `seed` controls billow texture. Lighting in
-#' [render_highquality()] acts on the resulting scattering volume. The other
-#' procedural noise and shading controls apply to procedural mode.
+#' [render_highquality()] acts on the resulting scattering volume. In scenes
+#' with these volumes it allows up to 600 scattering or surface interactions
+#' per light path and starts Russian roulette after 20. Long paths return light
+#' from thick cloud interiors and can increase render time. Supply `max_depth`
+#' and `roulette_active_depth` to [render_highquality()] to adjust these limits.
+#' The other procedural noise and shading controls apply to procedural mode.
+#' Cache fallback messages can be enabled with `options(rayshader.verbose_scene_cache = TRUE)`. Transparent layers in rgl can affect preview rendering.
 #'@examplesIf interactive() || identical(Sys.getenv("IN_PKGDOWN"), "true")
 #'#Render a cloud layer over Monterey Bay
 #'montereybay_spatial  |>
@@ -260,14 +378,24 @@ generate_cloud_layer = function(
 #'  plot_3d(background="brown", vertical_exaggeration = 4)
 #'
 #'if (interactive()) {
-#'  # Use the closest archived scan over the active Monterey Bay map.
-#'  scan = render_clouds(datetime = "2024-06-01T17:03:00Z")
-#'  # Group billows into smooth and rough regions from the same scan.
-#'  render_clouds(scan$requested, billow_texture = "clustered", clear_clouds = TRUE)
-#'  # Refine the footprint if a matching local Sentinel-2 SCL tile is available.
+#'  # A datetime is sufficient once the terrain has a CRS and extent.
+#'  clouds = render_clouds("2024-06-01T17:03:00Z")
+#'  clouds$sources
+#'  # Inspect the actual scan time and the optical-depth quality rule.
+#'  clouds$midpoint
+#'  clouds$optical_depth_rule
+#'  # Add a local footprint and a translucent upper layer for thin cirrus.
 #'  if (file.exists("SCL.tif")) {
-#'    scan = render_clouds(scan$requested, cloud_source = "SCL.tif",
-#'                         cloud_source_type = "sen2cor", clear_clouds = TRUE)
+#'    render_clouds(clouds$requested, cloud_source = "SCL.tif",
+#'                  cloud_source_type = "sen2cor", cirrus_optical_depth = 0.35,
+#'                  clear_clouds = TRUE)
+#'  }
+#'  # Pair the mask with fine red reflectance to measure billows automatically.
+#'  if (file.exists("SCL.tif") && file.exists("red_reflectance.tif")) {
+#'    fine = render_clouds(clouds$requested, cloud_source = "SCL.tif",
+#'                         cloud_source_type = "sen2cor", cloud_reflectance = "red_reflectance.tif",
+#'                         clear_clouds = TRUE)
+#'    fine$billow_texture
 #'  }
 #'  render_highquality()
 #'  render_floating_overlay(clear_layers = TRUE)
@@ -348,7 +476,14 @@ render_clouds = function(
   datetime = NULL,
   cloud_source = NULL,
   cloud_source_type = "fraction",
-  billow_texture = "uniform"
+  billow_texture = "auto",
+  cloud_structure = "auto",
+  hrrr = "auto",
+  cloud_reflectance = NULL,
+  billow_amplitude = 1,
+  verbose = TRUE,
+  billow_window = 3000,
+  cirrus_optical_depth = 0
 ) {
   if (
     is.null(datetime) &&
@@ -363,10 +498,100 @@ render_clouds = function(
       call. = FALSE
     )
   }
+  # A red band alone may include bright ground. Only measure it without
+  # an independent cloud mask when the caller explicitly requests it.
+  if (
+    identical(billow_texture, "auto") &&
+      (is.null(cloud_source) || is.null(cloud_reflectance))
+  ) {
+    billow_texture = "uniform"
+  }
   if (is.null(datetime) && !identical(billow_texture, "uniform")) {
     stop("Supply `datetime` to use satellite billow textures.", call. = FALSE)
   }
+  if (
+    identical(billow_texture, "auto") || identical(billow_texture, "measured")
+  ) {
+    if (is.null(cloud_reflectance)) {
+      stop(
+        "Supply `cloud_reflectance` to measure billow texture from a fine red band.",
+        call. = FALSE
+      )
+    }
+    if (
+      !is.numeric(billow_window) ||
+        length(billow_window) != 1L ||
+        !is.finite(billow_window) ||
+        billow_window <= 0
+    ) {
+      stop(
+        "Supply one positive finite `billow_window` in metres.",
+        call. = FALSE
+      )
+    }
+  }
   cloud_source_type = match.arg(cloud_source_type, c("fraction", "sen2cor"))
+  cloud_structure = match.arg(cloud_structure, c("auto", "nominal", "goes_red"))
+  if (
+    !is.numeric(cirrus_optical_depth) ||
+      length(cirrus_optical_depth) != 1L ||
+      !is.finite(cirrus_optical_depth) ||
+      cirrus_optical_depth < 0
+  ) {
+    stop("Supply one nonnegative finite `cirrus_optical_depth`.", call. = FALSE)
+  }
+  if (
+    cirrus_optical_depth > 0 &&
+      (is.null(datetime) ||
+        is.null(cloud_source) ||
+        cloud_source_type != "sen2cor" ||
+        cloud_structure != "auto")
+  ) {
+    stop(
+      'Use `cirrus_optical_depth` with datetime, a Sen2Cor cloud_source, cloud_source_type = "sen2cor" and cloud_structure = "auto".',
+      call. = FALSE
+    )
+  }
+  if (!is.null(datetime) && cloud_structure == "auto" && missing(layers)) {
+    layers = 48L
+  }
+  if (is.null(datetime) && cloud_structure == "goes_red") {
+    stop(
+      "Supply `datetime` to use GOES red-band cloud structure.",
+      call. = FALSE
+    )
+  }
+  if (
+    !is.numeric(billow_amplitude) ||
+      length(billow_amplitude) != 1L ||
+      !is.finite(billow_amplitude) ||
+      billow_amplitude < 0
+  ) {
+    stop("Supply one nonnegative finite billow_amplitude.", call. = FALSE)
+  }
+  if (
+    (!is.null(cloud_reflectance) ||
+      !identical(hrrr, "auto") ||
+      billow_amplitude != 1) &&
+      (is.null(datetime) || cloud_structure != "auto")
+  ) {
+    stop(
+      "Use datetime and automatic cloud structure for HRRR, fine reflectance, or billow amplitude.",
+      call. = FALSE
+    )
+  }
+  if (
+    !is.null(hrrr) &&
+      !identical(hrrr, FALSE) &&
+      !identical(hrrr, "auto") &&
+      !inherits(hrrr, "SpatRaster") &&
+      !(is.character(hrrr) && length(hrrr) == 1L && !is.na(hrrr))
+  ) {
+    stop(
+      "Supply hrrr as 'auto', NULL, or a georeferenced pressure-level raster or path.",
+      call. = FALSE
+    )
+  }
   sun_angle_missing = missing(sun_angle)
   if (all(length(find.package("ambient", quiet = TRUE)) == 0)) {
     stop("`render_clouds()` requires the `ambient` package to be installed")
@@ -410,6 +635,9 @@ render_clouds = function(
     )
   }
   if (!is.null(datetime)) {
+    if (!is.logical(verbose) || length(verbose) != 1L || is.na(verbose)) {
+      stop("Supply TRUE or FALSE for verbose.", call. = FALSE)
+    }
     return(invisible(render_goes_clouds(
       datetime,
       heightmap,
@@ -421,7 +649,14 @@ render_clouds = function(
       clear_clouds,
       cloud_source,
       cloud_source_type,
-      billow_texture
+      billow_texture,
+      cloud_structure,
+      hrrr,
+      cloud_reflectance,
+      billow_amplitude,
+      verbose,
+      billow_window,
+      cirrus_optical_depth
     )))
   }
   time = -time

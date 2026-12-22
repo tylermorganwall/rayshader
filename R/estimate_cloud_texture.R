@@ -1,97 +1,45 @@
-#' Estimate the spatial texture of cloudy satellite pixels
-#'
-#' Measure how strongly brightness varies within clouds and how that variation
-#' changes with distance. Pass the resulting map to [render_clouds()] to place
-#' smooth and billowy regions in the same parts of the scene as the image.
-#'
-#' @param reflectance Single-band georeferenced raster or file path containing
-#' linear positive reflectance. Supply a cloud mask or set ground, clear sky,
-#' cloud edges and invalid retrievals to `NA` before analysis. Use a projected CRS with
-#' square pixels. Reflectance and reflectance multiplied by a constant give the
-#' same estimates.
-#' @param window_size Default `3000`. Approximate width of each square analysis
-#' window in metres. Each window needs at least 12 pixels per side. Very fine
-#' imagery is averaged to at most about 128 pixels per window.
-#' @param cloud_mask Default `NULL`. Optional single-band georeferenced binary
-#' cloud mask or file path. A value of 1 or TRUE identifies cloud. The mask is
-#' aligned to reflectance by area and a one-pixel cloud-edge margin is removed.
-#' For Sen2Cor use `scl == 8 | scl == 9` to select medium- and high-probability cloud.
-#' @return A georeferenced three-band `SpatRaster`. `contrast` is the standard
-#' deviation of detrended reflectance divided by mean reflectance. `range_m` is
-#' the first estimated 1/e decorrelation distance in metres. `hurst` is half
-#' the log-log slope of squared brightness increments at short lags. A missing
-#' band value indicates that its statistic could not be estimated in that window.
-#' @export
-#' @details Each window needs at least 64 cloudy pixels covering at least 10%
-#' of its area. After removing a brightness plane, horizontal and vertical
-#' pairs contribute to the semivariogram only if the entire segment is cloudy.
-#' Lags extend to one third of the shorter window side and need at least 32
-#' pairs. The range requires a resolved crossing of the local variance times
-#' `1 - exp(-1)`. The exponent requires at least three lags below that range
-#' and a log-log fit with R-squared of at least 0.8. These are statistics of
-#' image texture. Illumination and optical thickness also affect brightness.
-#' @examples
-#' # A projected reflectance image with clear areas already masked.
-#' if (file.exists("cloudy_red.tif")) {
-#'   texture = estimate_cloud_texture("cloudy_red.tif")
-#'   print(terra::global(texture, "mean", na.rm = TRUE))
-#' }
+#' @param reflectance Projected red band with square pixels, masked to cloud
+#' interiors when no separate mask is supplied.
+#' @param window_size Default `3000`. Width of each analysis window in metres.
+#' @param cloud_mask Default `NULL`. Native cloud cover with 1 for fully cloudy pixels.
+#' @return Three raster bands of relative contrast, correlation range in metres
+#' and Hurst exponent. Unresolved estimates are `NA`.
+#' @keywords internal
+#' @noRd
 estimate_cloud_texture = function(
   reflectance,
   window_size = 3000,
   cloud_mask = NULL
 ) {
-  if (is.character(reflectance) && length(reflectance) == 1L) {
-    reflectance = terra::rast(reflectance, guessCRS = FALSE)
-  }
-  if (
-    !inherits(reflectance, "SpatRaster") ||
-      terra::nlyr(reflectance) != 1L ||
-      !terra::hasValues(reflectance) ||
-      !nzchar(terra::crs(reflectance)) ||
-      terra::is.lonlat(reflectance)
-  ) {
-    stop(
-      "Supply one projected reflectance raster with cloud-free pixels masked.",
-      call. = FALSE
-    )
-  }
+  # Only these geometry constraints are optional in automatic mode. Raster
+  # read errors and other failures must still reach the caller.
   metres = terra::res(reflectance) * terra::linearUnits(reflectance)
-  if (
-    any(!is.finite(metres)) ||
+  reason = if (
+    terra::is.lonlat(reflectance) ||
+      any(!is.finite(metres)) ||
       min(metres) <= 0 ||
       max(metres) / min(metres) > 1.01
   ) {
-    stop("Use square projected pixels with known linear units.", call. = FALSE)
-  }
-  if (
-    !is.numeric(window_size) ||
-      length(window_size) != 1L ||
-      !is.finite(window_size) ||
-      window_size < 12 * mean(metres)
-  ) {
-    stop(
-      "Supply a finite window_size spanning at least 12 pixels.",
-      call. = FALSE
+    "Measured billows need projected, square reflectance pixels with known linear units."
+  } else if (window_size < 12 * mean(metres)) {
+    sprintf(
+      "Measured billows need at least 12 pixels per window. Set `billow_window` to at least %g metres for this red band.",
+      ceiling(12 * mean(metres))
     )
+  }
+  if (!is.null(reason)) {
+    stop(errorCondition(reason, class = "cloud_texture_resolution_error"))
   }
   # Limit pair counts and keep partial cloud/clear blocks out of the analysis.
   window_pixels = min(
     window_size / mean(metres),
     max(nrow(reflectance), ncol(reflectance))
   )
-  if (!is.null(cloud_mask)) {
-    if (is.character(cloud_mask) && length(cloud_mask) == 1L) {
-      cloud_mask = terra::rast(cloud_mask, guessCRS = FALSE)
-    }
-    if (
-      !inherits(cloud_mask, "SpatRaster") ||
-        terra::nlyr(cloud_mask) != 1L ||
-        !nzchar(terra::crs(cloud_mask)) ||
-        !terra::hasValues(cloud_mask)
-    ) {
-      stop("Supply one georeferenced binary cloud_mask.", call. = FALSE)
-    }
+  # No window is estimable on a narrower crop. Skip the 3x3 focal filter,
+  # which also requires more than one row, and leave its statistics missing.
+  if (!is.null(cloud_mask) && min(nrow(reflectance), ncol(reflectance)) >= 12) {
+    # Reject partial cover and a one-pixel rim so that clear ground and
+    # cloud edges do not inflate the measured contrast inside the cloud.
     cloudy = terra::ifel(is.na(cloud_mask), 0, cloud_mask == 1)
     fraction = if (terra::same.crs(cloudy, reflectance)) {
       terra::resample(cloudy, reflectance, method = "average")
@@ -204,6 +152,8 @@ cloud_window_variogram = function(image, pixel) {
     },
     numeric(1)
   )
+  # Interpolate the first resolved 1/e decorrelation distance. Estimate H
+  # only below that range, with at least three lags and R-squared >= 0.8.
   target = sill * (1 - exp(-1))
   cross = which(is.finite(gamma) & gamma >= target)[1]
   if (is.na(cross) || cross == 1L || !is.finite(gamma[cross - 1])) {
@@ -228,10 +178,37 @@ cloud_window_variogram = function(image, pixel) {
 
 #' @param texture Preset name, measured texture raster, or path to a saved map.
 #' @param template Render grid geometry.
+#' @param reflectance Default `NULL`. Native red band for measured billows.
+#' @param cloud_mask Default `NULL`. Decoded cloud cover at its native resolution.
+#' @param window_size Default `3000`. Width of each texture window in metres.
 #' @return Preset name or six columns of weighted statistics and support in raster order.
 #' @keywords internal
 #' @noRd
-cloud_billow_on_grid = function(texture, template) {
+cloud_billow_on_grid = function(
+  texture,
+  template,
+  reflectance = NULL,
+  cloud_mask = NULL,
+  window_size = 3000
+) {
+  measure = identical(texture, "measured")
+  if (measure) {
+    # Limit work to the scene, but measure before downsampling to the render
+    # grid so that small structures in the satellite band still contribute.
+    bounds = terra::ext(template)
+    if (!terra::same.crs(template, reflectance)) {
+      bounds = terra::project(
+        bounds,
+        terra::crs(template),
+        terra::crs(reflectance)
+      )
+    }
+    texture = estimate_cloud_texture(
+      terra::crop(reflectance, bounds, snap = "out"),
+      window_size = window_size,
+      cloud_mask = cloud_mask
+    )
+  }
   if (is.character(texture) && length(texture) == 1L && !is.na(texture)) {
     if (texture %in% c("uniform", "clustered")) {
       return(texture)
@@ -245,7 +222,7 @@ cloud_billow_on_grid = function(texture, template) {
       !nzchar(terra::crs(texture))
   ) {
     stop(
-      "Use 'uniform', 'clustered', or a georeferenced map from estimate_cloud_texture() for billow_texture.",
+      "Use 'auto', 'uniform', 'clustered', 'measured', or a raster with contrast, range_m and hurst bands for billow_texture.",
       call. = FALSE
     )
   }
@@ -279,6 +256,10 @@ cloud_billow_on_grid = function(texture, template) {
   v = terra::values(aligned)
   v[!is.finite(v)] = 0
   if (!any(v[, 4] > 0)) {
+    # A valid scene can be clear or have only small, isolated clouds.
+    if (measure) {
+      return("clustered")
+    }
     stop(
       "The billow texture has no measured contrast on this map.",
       call. = FALSE

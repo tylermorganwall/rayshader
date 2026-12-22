@@ -56,9 +56,9 @@ test_that("a selective query does not fetch unrelated materials", {
   original = rgl::material3d
   queried = integer()
   local_mocked_bindings(
-    material3d = function(..., id) {
-      queried <<- c(queried, id)
-      original(..., id = id)
+    material3d = function(...) {
+      queried <<- c(queried, list(...)[["id"]])
+      original(...)
     },
     .package = "rgl"
   )
@@ -80,9 +80,9 @@ test_that("ID snapshots and ID filters avoid unrelated material queries", {
   original = rgl::material3d
   queried = integer()
   local_mocked_bindings(
-    material3d = function(..., id) {
-      queried <<- c(queried, id)
-      original(..., id = id)
+    material3d = function(...) {
+      queried <<- c(queried, list(...)[["id"]])
+      original(...)
     },
     .package = "rgl"
   )
@@ -117,9 +117,9 @@ test_that("mesh conversion skips preview materials and accepts untextured surfac
   original = rgl::material3d
   queried = integer()
   local_mocked_bindings(
-    material3d = function(..., id) {
-      queried <<- c(queried, id)
-      original(..., id = id)
+    material3d = function(...) {
+      queried <<- c(queried, list(...)[["id"]])
+      original(...)
     },
     .package = "rgl"
   )

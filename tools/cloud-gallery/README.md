@@ -199,3 +199,9 @@ any ray leaves the width missing. These widths depend on the detection scale.
 [Per-crest measurements](texture-examples/matched-cover/ozarks/billows/bright-crests.csv) ·
 [Window statistics for three scenes](texture-examples/matched-cover/ozarks/billows/image-texture-ranges.csv) ·
 [Generated relief by mode](texture-examples/matched-cover/ozarks/billows/relief-by-mode.csv)
+
+### Fifty skies
+
+Run `Rscript tools/cloud-gallery/survey.R` from the rayshader root with the current development packages installed. It regenerates the same 50 observers, caches terrain and archive files, resumes missing renders, and embeds the previews in a single HTML file. Use `Rscript tools/cloud-gallery/survey.R --redo G03 G05` to replace selected sites. Set `CLOUD_VALIDATION_CACHE` to reuse an existing terrain and weather cache. A fresh run needs network access to the NOAA, Natural Earth and Terrarium archives. The viewer only needs the HTML file.
+
+Each observer has a seeded displacement from a regional anchor and a predetermined bearing and pitch. The sample includes five map widths on each of ten dates in 2024. It is a visual check of the default pipeline with shared weather files, not a representative estimate of forecast accuracy or uncached download speed. The only cloud argument is `datetime`. The viewer shows the actual GOES midpoint, HRRR analysis time, camera direction, source contributions and timings. Select a scene to flag an issue or write a note. Export notes as JSON before moving the viewer or switching browsers.

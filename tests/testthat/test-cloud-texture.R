@@ -49,8 +49,146 @@ test_that("cloud texture recovers the scale of correlated brightness", {
   )
   expect_equal(terra::values(a), terra::values(b))
   expect_true(all(is.na(terra::values(a)[c(2, 4), ])))
+  # A pre-masked image needs no second mask. Even a one-row overlap with
+  # a tile is valid coverage, but cannot support a texture measurement.
+  masked = terra::ifel(cloud, red, NA)
+  expect_equal(
+    cloud_billow_on_grid("measured", red, masked),
+    cloud_billow_on_grid(estimate_cloud_texture(masked), red)
+  )
+  strip = terra::crop(red, terra::ext(red, cells = seq_len(ncol(red))))
+  expect_identical(
+    cloud_billow_on_grid("measured", strip, red, cloud),
+    "clustered"
+  )
   expect_equal(cloud_window_variogram(matrix(.8, 40, 40), 30), c(0, NA, NA))
   expect_true(all(is.na(cloud_window_variogram(matrix(NA_real_, 40, 40), 30))))
+})
+
+test_that("render_clouds measures billows directly from matching red and Sen2Cor rasters", {
+  skip_if_not_installed("ambient")
+  local_rgl_use_null()
+  on.exit(rgl::close3d(), add = TRUE)
+  local_mocked_bindings(goes_cloud_observation = function(...) stop("offline"))
+  # The red image has four 1.5 km windows. Only the two western windows
+  # contain cloud. Sampling on the coarser terrain would lose this pattern.
+  red = terra::rast(
+    nrows = 100,
+    ncols = 100,
+    xmin = 300000,
+    xmax = 303000,
+    ymin = 4100000,
+    ymax = 4103000,
+    crs = "EPSG:32615",
+    vals = withr::with_seed(48, runif(10000, .3, .8))
+  )
+  terrain = terra::rast(terra::aggregate(red, 5), vals = 100)
+  scl = terra::ifel(terra::init(terrain, "x") < 301500, 9, 11)
+  red_file = tempfile(fileext = ".tif")
+  terra::writeRaster(red, red_file, datatype = "FLT8S")
+  plot_3d(
+    height_shade(terrain),
+    heightmap = terrain,
+    solid = FALSE,
+    shadow = FALSE
+  )
+  render = function(
+    texture = "auto",
+    cover = scl,
+    window = 1500,
+    band = red_file
+  ) {
+    render_clouds(
+      "2024-06-01T17:03:00Z",
+      hrrr = NULL,
+      layers = 12,
+      cloud_source = cover,
+      cloud_source_type = "sen2cor",
+      cloud_reflectance = band,
+      billow_texture = texture,
+      billow_window = window,
+      clear_clouds = TRUE,
+      verbose = FALSE
+    )
+  }
+  expect_error(render("measured", window = NA_real_), "billow_window")
+  expect_error(render(window = 0), "billow_window")
+  expect_error(render("measured", window = 300), "12 pixels")
+  expect_error(
+    render_clouds("2024-06-01T17:03Z", billow_texture = "measured"),
+    "cloud_reflectance"
+  )
+
+  measured = render("measured")
+  expect_identical(measured$billow_texture, "measured")
+  expect_equal(measured$billow_window, 1500)
+  expect_equal(measured$softened_cells, 0)
+  red_row = startsWith(measured$sources$product, "fine red")
+  expect_identical(measured$sources$status[red_row], "used")
+  expect_match(measured$sources$detail[red_row], "1500 m")
+  density = get_scene_context_value("goes_cloud_volumes")[[1]]$density
+  # Call the public entry point without a texture preset. The mask and red
+  # file alone should select the same texture and cloud volume.
+  paired = render_clouds(
+    "2024-06-01T17:03:00Z",
+    hrrr = NULL,
+    layers = 12,
+    cloud_source = scl,
+    cloud_source_type = "sen2cor",
+    cloud_reflectance = red_file,
+    billow_window = 1500,
+    clear_clouds = TRUE,
+    verbose = FALSE
+  )
+  expect_identical(paired$billow_texture, "measured")
+  expect_equal(paired$sources, measured$sources)
+  expect_equal(
+    get_scene_context_value("goes_cloud_volumes")[[1]]$density,
+    density
+  )
+
+  # A fractional mask also enables the default with the standard 3 km window.
+  fractional = render_clouds(
+    "2024-06-01T17:03:00Z",
+    hrrr = NULL,
+    cloud_source = scl == 9,
+    cloud_reflectance = red,
+    clear_clouds = TRUE,
+    verbose = FALSE
+  )
+  expect_identical(fractional$billow_texture, "measured")
+  expect_equal(fractional$billow_window, 3000)
+  map = estimate_cloud_texture(red, window_size = 1500, cloud_mask = scl == 9)
+  render(map)
+  expect_equal(
+    get_scene_context_value("goes_cloud_volumes")[[1]]$density,
+    density
+  )
+  uniform = render("uniform")
+  expect_identical(uniform$billow_texture, "uniform")
+  expect_null(uniform$billow_window)
+  expect_false(identical(
+    get_scene_context_value("goes_cloud_volumes")[[1]]$density,
+    density
+  ))
+  expect_identical(render("clustered")$billow_texture, "clustered")
+  expect_identical(render(band = NULL)$billow_texture, "uniform")
+  # A coarse or geographic band can still correct pinholes. It must not
+  # invalidate the whole scene just because auto measurement is unsuitable.
+  coarse = render(window = 300)
+  expect_identical(coarse$billow_texture, "uniform")
+  expect_match(coarse$sources$detail[red_row], "12 pixels")
+  expect_identical(coarse$sources$status[red_row], "unused")
+  geographic = terra::project(red, "EPSG:4326")
+  expect_match(render(band = geographic)$sources$detail[red_row], "projected")
+  expect_error(render("measured", band = geographic), "projected")
+  expect_error(render(band = red * 10000), "reflectance units")
+
+  clear = render(cover = terra::setValues(scl, 11))
+  expect_identical(clear$billow_texture, "clustered")
+  expect_match(clear$sources$detail[red_row], "insufficient cloudy pixels")
+  expect_identical(clear$sources$status[red_row], "unused")
+  expect_length(get_scene_context_value("goes_cloud_volumes"), 0L)
 })
 
 test_that("billow distributions preserve optical depth and use local texture statistics", {

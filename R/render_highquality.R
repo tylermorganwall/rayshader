@@ -220,7 +220,14 @@ new_render_highquality_progress_bar = function(verbose, label, total) {
 #' When omitted, sky inference uses `camera_lookat$panel`, then
 #' `camera_location$panel`. Faceted maps require a selection when inferring
 #' latitude or longitude. Explicit `lat` and `long` bypass this inference.
-#'@param ... Additional parameters to pass to `rayrender::render_scene()`.
+#' @param cloud_view Default `"scene"`. Use `"satellite"` to view the most
+#' recently added live automatic cloud volume from the nominal GOES direction
+#' at the scene centre with an orthographic camera. Set `ortho_dimensions` to
+#' control framing. Daytime automatic clouds supply the acquisition solar
+#' angles when the directional light uses its defaults. The default sunlight turns
+#' off below the horizon. Explicit light angles
+#' and custom sky lighting take precedence.
+#' @param ... Additional parameters to pass by name to `rayrender::render_scene()`.
 #' Deprecated argument spellings are accepted with a warning and forwarded to their current names.
 #'
 #'@export
@@ -417,6 +424,7 @@ render_highquality = function(
   reset_scene_cache = FALSE,
   fov = NULL,
   panel = NULL,
+  cloud_view = "scene",
   ...
 ) {
   deprecated_call = deprecated_argument_call(
@@ -443,6 +451,8 @@ render_highquality = function(
   ) {
     stop("`fov` must be NULL or a single finite number.", call. = FALSE)
   }
+  cloud_view = match.arg(cloud_view, c("scene", "satellite"))
+  light_altitude_missing = missing(light_altitude)
   light_direction_missing = missing(light_direction)
   sky_haze_supplied = !missing(sky_haze)
   sky_query_altitude_supplied = !missing(sky_query_altitude)
@@ -1204,6 +1214,91 @@ render_highquality = function(
     function(v) all(v$ids %in% rgl_object_ids$id),
     get_scene_context_value("goes_cloud_volumes", list())
   )
+  # Short paths lose multiply scattered light preferentially in optically
+  # thick columns. Let rayrender sample the long tail with roulette.
+  if (length(cloud_volumes)) {
+    if (!"max_depth" %in% names(dot_args)) {
+      dot_args$max_depth = 600L
+    }
+    if (!"roulette_active_depth" %in% names(dot_args)) {
+      dot_args$roulette_active_depth = 20L
+    }
+  }
+  acquisitions = Filter(function(v) !is.null(v$acquisition), cloud_volumes)
+  if (cloud_view == "satellite") {
+    acquisitions = Filter(
+      function(v) !is.null(v$acquisition$toward),
+      acquisitions
+    )
+  }
+  acquired_cloud = if (length(acquisitions)) {
+    acquisitions[[length(acquisitions)]]
+  }
+  acquisition = acquired_cloud$acquisition
+  if (!is.null(acquisition) && !use_sky && isTRUE(light)) {
+    if (light_direction_missing) {
+      light_direction = acquisition$sun_direction
+    }
+    if (light_altitude_missing) {
+      if (acquisition$sun_elevation > 0) {
+        light_altitude = acquisition$sun_elevation
+      } else {
+        light = FALSE
+      }
+    }
+  }
+  if (cloud_view == "satellite") {
+    if (is.null(acquisition)) {
+      stop(
+        "The satellite camera requires a live automatic GOES volume.",
+        call. = FALSE
+      )
+    }
+    if (!is.null(camera_location) || !is.null(animation_camera_coords)) {
+      stop(
+        "Choose the satellite camera or supply custom camera positions.",
+        call. = FALSE
+      )
+    }
+    toward = acquisition$toward
+    # Fit the actual terrain and volume in the satellite image plane. The rgl
+    # bounding box can include large padding or an offset from panning.
+    cloud = acquired_cloud
+    bounds = list(
+      x = cloud$center[1] + c(-.5, .5) * cloud$size[1],
+      y = range(surfacerange, cloud$center[2] + c(-.5, .5) * cloud$size[2]),
+      z = cloud$center[3] + c(-.5, .5) * cloud$size[3]
+    )
+    corners = sweep(as.matrix(expand.grid(bounds)), 2, bbox_center, "-")
+    corners = sweep(corners, 2, scalevals * c(-1, 1, -1), "*")
+    if (is.null(camera_lookat)) {
+      camera_lookat = colMeans(corners)
+    }
+    offset = sweep(corners, 2, camera_lookat, "-")
+    camera_location = camera_lookat +
+      toward *
+        max(observer_radius, 2 * sqrt(max(rowSums(offset^2))))
+    fov = 0
+    if (is.null(dot_args$camera_up)) {
+      dot_args$camera_up = c(0, 0, 1)
+    }
+    up = dot_args$camera_up - toward * sum(dot_args$camera_up * toward)
+    if (sqrt(sum(up^2)) < 1e-8) {
+      stop("camera_up is parallel to the satellite view.", call. = FALSE)
+    }
+    up = up / sqrt(sum(up^2))
+    dot_args$camera_up = up
+    if (is.null(ortho_dimensions_override)) {
+      right = c(
+        up[2] * toward[3] - up[3] * toward[2],
+        up[3] * toward[1] - up[1] * toward[3],
+        up[1] * toward[2] - up[2] * toward[1]
+      )
+      aspect = width / height
+      span = 2.02 * max(abs(offset %*% up), abs(offset %*% right) / aspect)
+      ortho_dimensions = span * c(aspect, 1)
+    }
+  }
   cloud_preview_ids = unlist(
     lapply(cloud_volumes, "[[", "ids"),
     use.names = FALSE
@@ -2057,12 +2152,16 @@ render_highquality = function(
   for (cloud in cloud_volumes) {
     center = cloud$center - bbox_center
     size = cloud$size
+    # A model cloud can reach the same flat plane as the terrain or ocean.
+    # Separate the invisible boundary from that surface so tied intersections
+    # cannot hide terrain. Keep the density grid at its original bounds.
+    vertical_margin = 1e-4 * max(size)
     box = rayrender::cube(
       x = center[1],
       y = center[2],
       z = center[3],
       xwidth = size[1],
-      ywidth = size[2],
+      ywidth = size[2] + 2 * vertical_margin,
       zwidth = size[3]
     )
     medium = rayrender::grid_medium(
@@ -2070,7 +2169,7 @@ render_highquality = function(
       bounds = rbind(-size / 2, size / 2),
       sigma_s = .999,
       sigma_a = .001,
-      g = .65,
+      g = if (is.null(cloud$phase_g)) .65 else cloud$phase_g,
       haze = FALSE
     )
     scene = rayrender::add_object(scene, rayrender::set_medium(box, medium))

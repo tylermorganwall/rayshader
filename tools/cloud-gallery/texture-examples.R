@@ -319,7 +319,7 @@ if (matched_cover) {
 }
 if (billow_comparison) {
   reference = gallery_billow_reference(case, fine, cache, gallery)
-  measurements = do.call(estimate_cloud_texture, reference)
+  measurements = do.call(rayshader:::estimate_cloud_texture, reference)
   writeRaster(
     measurements,
     file.path(out, "cloud-texture.tif"),
