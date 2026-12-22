@@ -78,23 +78,7 @@ gallery_puff_layer = function(
 #' @keywords internal
 gallery_puff_profile = function(depth, fine, base, billows) {
   if (billows) {
-    # Illustrative unresolved relief. Vary height at two scales inside the
-    # existing footprints. Per-column optical depth is identical in both views.
-    coord = terra::xyFromCell(fine, seq_len(terra::ncell(fine)))
-    broad = ambient::gen_perlin(
-      coord[, 1],
-      coord[, 2],
-      frequency = 1 / 1250,
-      seed = 73
-    )
-    small = ambient::gen_perlin(
-      coord[, 1],
-      coord[, 2],
-      frequency = 1 / 480,
-      seed = 37
-    )
-    relief = pmin(.8, pmax(-.8, 1.5 * broad + .8 * small))
-    depth = depth * (1 + .8 * relief)
+    depth = depth * gallery_billow_multiplier(fine)
   }
   # F(u) is the integral of a tapered vertical density 6u(1-u), for normalized
   # height u in [0,1]. Each voxel gets its exact share of the column even when
@@ -104,6 +88,29 @@ gallery_puff_profile = function(depth, fine, base, billows) {
     u^2 * (3 - 2 * u)
   }
   fraction_below
+}
+
+#' @param fine Projected horizontal rendering grid in metres.
+#' @return Fixed-seed multiplier for the original two-scale cloud-top relief.
+#' @keywords internal
+gallery_billow_multiplier = function(fine) {
+  # Illustrative unresolved relief. Vary height at two scales inside the
+  # existing footprints. Per-column optical depth is identical in both views.
+  coord = terra::xyFromCell(fine, seq_len(terra::ncell(fine)))
+  broad = ambient::gen_perlin(
+    coord[, 1],
+    coord[, 2],
+    frequency = 1 / 1250,
+    seed = 73
+  )
+  small = ambient::gen_perlin(
+    coord[, 1],
+    coord[, 2],
+    frequency = 1 / 480,
+    seed = 37
+  )
+  relief = pmin(.8, pmax(-.8, 1.5 * broad + .8 * small))
+  1 + .8 * relief
 }
 
 #' @param file Path to a GOES-R ABI Clear Sky Mask NetCDF (ACM product).

@@ -10,3 +10,30 @@
 !/operational-masks/*.png
 !/texture-examples/*.png
 !/texture-examples/*/*.png
+!/sky-survey/images/G*.png
+
+# Generated survey pages, tables and reports
+/sky-survey/index.html
+/sky-survey/profiles.csv
+/sky-survey/results.csv
+/sky-survey/sites.csv
+/sky-survey/reports/
+
+# Local validation runs
+/datetime-validation/imagery/
+/datetime-validation/images/
+/datetime-validation/index.html
+/datetime-validation/observations/
+/datetime-validation/review/
+/datetime-validation/time-series/
+
+# Local experiments and their outputs. Keep the shared survey helpers.
+/feedback-*
+!/feedback-satellite-view.R
+/ground-*
+/resolution-*
+/goes-resolution/
+/patagonia-transport/
+/validation-*
+!/validation-reference.R
+!/validation-terrain.R

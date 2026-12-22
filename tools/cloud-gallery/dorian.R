@@ -14,9 +14,16 @@ cache = Sys.getenv(
 )
 mode = match.arg(
   if (length(commandArgs(TRUE))) commandArgs(TRUE)[1] else "original",
-  c("original", "--opacity", "--fusion")
+  c("original", "--opacity", "--fusion", "--review-storm", "--review-fusion")
 )
 study = mode != "original"
+review = mode %in% c("--review-storm", "--review-fusion")
+if (review) {
+  out = file.path(gallery_dir, "feedback-gallery", "images")
+  dir.create(out, recursive = TRUE, showWarnings = FALSE)
+  options(cores = as.integer(Sys.getenv("RAYSHADER_REVIEW_CORES", "4")))
+}
+
 levels = seq(1000, 100, -25)
 weather = read_gallery_hrrr(cache, levels, cycle = "20190901-18")
 
@@ -175,8 +182,17 @@ views = switch(
     "opacity-4x" = 4,
     "opacity-16x" = 16
   ),
-  `--fusion` = c("aligned-hrrr" = 1, "hrrr-goes" = 1)
+  `--fusion` = c("aligned-hrrr" = 1, "hrrr-goes" = 1),
+  `--review-storm` = c(D03 = 8),
+  `--review-fusion` = c(D05 = 8, D06 = 4, D07 = 8, D08 = 16)
 )
+if (review) {
+  ids = Sys.getenv("RAYSHADER_REVIEW_IDS", "")
+  if (nzchar(ids)) {
+    views = views[names(views) %in% strsplit(ids, ",", fixed = TRUE)[[1]]]
+    stopifnot(length(views) > 0)
+  }
+}
 if (mode == "--opacity") {
   in_frame = abs(offset_km[, 1]) <= 187.5 & abs(offset_km[, 2]) <= 125
   tau = rowSums(profiles[in_frame, , drop = FALSE]) * 8 * dz / 1000
@@ -188,7 +204,7 @@ if (mode == "--opacity") {
     ))
   }
 }
-if (mode == "--fusion") {
+if (mode %in% c("--fusion", "--review-fusion")) {
   source(file.path(gallery_dir, "dorian-fusion.R"), local = TRUE)
   fusion = build_dorian_fusion(
     weather,
@@ -200,18 +216,27 @@ if (mode == "--fusion") {
     satellite_weight = 0.65,
     layer_depth_m = 1200
   )
-  png::writePNG(fusion$reference, file.path(out, "goes-visible.png"))
-  draw_dorian_fusion_section(
-    fusion,
-    weather[["terrain"]],
-    fix_xy,
-    altitude,
-    file.path(out, "fusion-section.png")
-  )
+  if (!review) {
+    png::writePNG(fusion$reference, file.path(out, "goes-visible.png"))
+    draw_dorian_fusion_section(
+      fusion,
+      weather[["terrain"]],
+      fix_xy,
+      altitude,
+      file.path(out, "fusion-section.png")
+    )
+  }
 }
 for (view in names(views)) {
   overhead = view != "eyewall"
-  field = if (mode == "--fusion") fusion[[view]] else density
+  field = switch(
+    mode,
+    `--fusion` = fusion[[view]],
+    `--review-fusion` = fusion[[
+      if (view == "D05") "aligned-hrrr" else "hrrr-goes"
+    ]],
+    density
+  )
   cloud = rayrender::set_medium(
     box,
     rayrender::grid_medium(
@@ -237,9 +262,27 @@ for (view in names(views)) {
     camera_up = if (overhead) c(0, 0, 1) else c(0, 1, 0),
     fov = 0,
     ortho_dimensions = width_km * 1000 / cell_m * c(1, 2 / 3),
-    width = if (study) 720 else 900,
-    height = if (study) 480 else 600,
-    samples = if (study) 32 else 48,
+    width = if (mode == "--review-fusion") {
+      432
+    } else if (study) {
+      720
+    } else {
+      900
+    },
+    height = if (mode == "--review-fusion") {
+      288
+    } else if (study) {
+      480
+    } else {
+      600
+    },
+    samples = if (mode == "--review-fusion") {
+      24
+    } else if (study) {
+      32
+    } else {
+      48
+    },
     integrator_type = "nee",
     light_direction = 285,
     light_altitude = 30,

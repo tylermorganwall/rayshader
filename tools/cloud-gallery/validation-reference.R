@@ -55,3 +55,27 @@ write_cloud_reference = function(values, frame, palette, path) {
   }
   png::writePNG(image, path)
 }
+
+#' @param fields List of red, near-infrared and blue ABI reflectance vectors in raster order.
+#' @param frame North-up grid shared by the bands.
+#' @return RGB array using the gallery's fixed visible-color scale.
+#' @keywords internal
+abi_visible_rgb = function(fields, frame) {
+  # Unidata's ABI true-color recipe gamma-corrects red, near-IR and blue
+  # reflectance (2.2), then approximates green (45% red, 10% near-IR, 45% blue).
+  daylight = lapply(fields, function(x) pmin(1, pmax(0, x))^(1 / 2.2))
+  channels = list(
+    daylight[[1]],
+    .45 * daylight[[1]] + .10 * daylight[[2]] + .45 * daylight[[3]],
+    daylight[[3]]
+  )
+  known = Reduce("&", lapply(channels, is.finite))
+  stopifnot(any(known))
+  rgb = array(0, c(nrow(frame), ncol(frame), 3))
+  for (k in 1:3) {
+    v = channels[[k]]
+    v[!known] = c(185, 130, 83)[k] / 255
+    rgb[,, k] = matrix(v, nrow(frame), byrow = TRUE)
+  }
+  rgb
+}

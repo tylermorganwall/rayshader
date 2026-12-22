@@ -1,5 +1,7 @@
 # Cloud rendering examples
 
+[Review 78 cloud render panels](feedback-gallery/index.html) across seven acquisitions, including the Ozarks billow experiments, matched HRRR/GOES/Sen2Cor scenes, and Hurricane Dorian at 1×, 4×, 8× and 16× extinction. [1×, 2× and 3× fine relief](feedback-gallery/st-louis-relief-amplitude.png) · [Automatic reconstruction and its inputs](feedback-gallery/st-louis-automatic-quartet.png) · [H04, H10 and H12 at the southern cloud bank](feedback-gallery/st-louis-hybrid-detail.png) · [St. Louis core contrast before and after](feedback-gallery/st-louis-cores-before-after.png) · [Matched satellite viewpoints](feedback-gallery/st-louis-satellite-views.png) · [St. Louis broad 3D shape experiments](feedback-gallery/st-louis-broad-shape.png) · [Contact sheets and reproduction instructions](feedback-gallery/README.md)
+
 [Open the nine-render gallery](gallery.png) or [compare the three Gulf Coast inputs in vertical cross-section](gulf-cross-section.png).
 
 [See all nine scenes at sunset](sunset/gallery.png), [compare the original and sunset views side by side](sunset/README.md), or [look toward the horizon from inside the Great Lakes scene](sunset/great-lakes-horizon.png).
@@ -200,7 +202,111 @@ any ray leaves the width missing. These widths depend on the detection scale.
 [Window statistics for three scenes](texture-examples/matched-cover/ozarks/billows/image-texture-ranges.csv) ·
 [Generated relief by mode](texture-examples/matched-cover/ozarks/billows/relief-by-mode.csv)
 
+## Datetime-only field review
+
+The [review gallery](datetime-validation/index.html) embeds all images and works offline. Each render is paired with the measured GOES visible-color composite or thermal infrared image. Open a pair to switch bands, compare the original cloud mask and HRRR profile, and access the NOAA NetCDF files. Flags and notes save in the current browser. **Export review** saves a JSON file with the scene IDs, acquisition times, source reports and annotations. Attach that file to the review conversation. **Import review** restores its entries in another browser.
+
+The [sampling manifest](datetime-validation/scenes.csv) fixes the coordinates, solar periods and map widths before any weather lookup. To reproduce the gallery, run the commands below from the repository root. The sampler regenerates the same manifest with seed 726118. Set `CLOUD_VALIDATION_CACHE` to reuse a chosen terrain and NOAA archive cache. The render script processes one scene at a time using eight cores, 32 samples per pixel, a maximum path depth of 600, and Russian roulette from interaction 20. It also accepts individual scene IDs. Set `CLOUD_RENDER_CORES` to choose a different thread count.
+
+```sh
+Rscript tools/cloud-gallery/validation-sample.R
+Rscript tools/cloud-gallery/validation-terrain.R
+Rscript tools/cloud-gallery/validation-render.R --strict
+Rscript tools/cloud-gallery/validation-imagery.R
+Rscript tools/cloud-gallery/validation-review.R
+Rscript tools/cloud-gallery/validation-build.R
+```
+
+Open C02 to compare the original Ecuador image with the revised volume, the mask of accepted optical-depth retrievals, and the actual GOES color image. The gallery uses a fixed linear exposure. To set it, a white diffuse surface was rendered under the same 78° Ecuador sun and sky settings. At ISO 1.82 its linear RGB was 1.06, 0.99, 0.88. This exposure is shared across all times and regions.
+
+S02 compares the previous stepped cloud-top field with the new transition at partially observed GOES height pixels. L04 and L06 include maps of edge taper, red-band guidance, fitted top height and integrated optical depth. C03 includes an additional 144 km view at the same time and center. Run `Rscript tools/cloud-gallery/validation-review.R` before the gallery build to regenerate these diagnostics.
+
+The [optical-depth comparison](datetime-validation/optical-depth-comparison.png) pairs the previous DQF = 0 rule with the current default, which uses every finite, nonnegative COD value. S06, L06, S02, C03 and C02 also show the result of accepting good and degraded retrievals in the gallery. The comparison uses the flag definitions from these 2024 files. If two rules accept the same cells across the full reconstructed volume, the gallery reuses their common image. The original review cards and their source reports use the previous rule. The `--all-optical-depths` gallery command calls the package default and writes the comparison panel.
+
+```sh
+Rscript tools/cloud-gallery/validation-quality-diagnostics.R
+Rscript tools/cloud-gallery/validation-render.R --all-optical-depths S06 L06 S02 C03 C02
+Rscript tools/cloud-gallery/validation-render.R --good-degraded L06
+Rscript tools/cloud-gallery/validation-build.R
+```
+
+### GOES time series
+
+The [cloud animations](datetime-validation/time-series/index.html) pair the ray-traced South Atlantic, Ecuador coast, and Patagonia scenes with 13 consecutive GOES-16 full-disk observations apiece. Each frame calls `render_clouds()` for its scan, using the cloud mask, cloud-top height, red reflectance, and all finite, nonnegative optical depths. All three locations are outside HRRR coverage. Within a loop the terrain, map extent, camera orientation, billow seed, and exposure stay fixed. Sun position follows the scan midpoint. In the satellite-perspective series, the central frame is the original all-depths render. Select **GOES visible + optical depth** to inspect the two satellite fields at the same playback position. The [scan manifest](datetime-validation/time-series/scans.csv) records the times in UTC and links to the NOAA files for the visible bands and optical depth.
+
+The **Ground level** view uses a fixed perspective camera 2 m above the nearest terrain vertex or the ocean surface. The three [observer positions and bearings](datetime-validation/time-series/observers.csv) are specified in metres east and north of each scene center. A wide field of view includes the horizon and the cloud undersides. The sun follows the observer’s location and each scan’s midpoint. The reconstructions use the same input volumes as the satellite views. Near-ground atmosphere is rendered with a 65 km visibility setting. Each frame is a separate ten-minute observation, and the shape of the cloud base is inferred from the available satellite data.
+
+To regenerate the loops, run the following after preparing the datetime validation terrain and imagery. The scripts share `CLOUD_VALIDATION_CACHE`. The renderer resumes from completed PNGs in the cache’s `time-series` directory and accepts scene IDs after `--time-series`. Set `GDAL_TRANSLATE` to a GDAL executable with HDF5 and HTTPS range-read support. The encoder uses Pillow and FFmpeg with H.264 and VP9 support.
+
+```sh
+Rscript tools/cloud-gallery/validation-time-series.R
+python3 tools/cloud-gallery/validation-time-series.py
+Rscript tools/cloud-gallery/validation-render.R --time-series
+python3 tools/cloud-gallery/validation-time-series.py --renders
+Rscript tools/cloud-gallery/validation-render.R --ground
+python3 tools/cloud-gallery/validation-time-series.py --ground
+```
+
+### GOES resolution, finer masks and cirrus
+
+Open the [standalone gallery](goes-resolution/index.html) locally. Select **Near nadir** to see the finest GOES C02 sampling in the set. E01 and E02 share the same centre and scan and span 48 and 180 km respectively. **Ocean trial** compares the defaults with a fractional mask made from the same C02 scene. **Previous fit** compares the two overcast scenes with their archived renders. Click any image to choose two layers independently. Export notes as JSON to preserve a review across browsers.
+
+The [ocean trial](goes-resolution/ocean.jpg) uses `cloud_source` with the default fractional interpretation. A cubic smoothstep between reflectances of 0.095 and 0.25 was chosen from this scan's dark water background and the brighter puffs in the small crop. Both crops use the same thresholds. This experiment assumes dark ocean and near-nadir viewing. Sun glint, land and snow can produce misleading results.
+
+In E03 the median retrieved cloud top is about 555 m above sea level across the padded reconstruction grid. The **Low base** trial moves the nominal layer from 1,000–2,000 m to 100–1,100 m while retaining the same thickness, GOES products, camera, sun and seed. The lower base is a hypothesis. GOES does not measure it here.
+
+The 17 dated examples use the public `render_clouds(datetime = ...)` defaults. Ground spacing is the projected length of each native scan-axis step at the map centre. The map crop excludes the margin used to render clouds that extend across the edges. Each source report gives the contributing products and times for the full reconstruction. The C04 channel and cloud-top phase are additional gallery diagnostics. The fraction with ice at cloud top and optical depth in (0, 1] is a screening statistic. It cannot identify all cirrus or separate layers in a column.
+
+The four 40 km Sentinel-2 scenes use a fixed overhead view and a flat surface. Cu1 and Sc1 retain automatic GOES and HRRR. Compare the 20 m scene classification alone with the same mask plus a co-registered 10 m red band. The source resolution exceeds the horizontal volume resolution. Ci1 and Ci2 isolate Sen2Cor class 10 by disabling the archives. The uniform control uses a peak optical depth of 1 with no taper or red guidance. The other positive settings use a tapered 9–10 km layer with red guidance where available. Both the height and peak optical depth are rendering choices.
+
+To rebuild, first prepare the datetime validation terrain, imagery and observations described above. Keep the archived C04 and S03 all-depths images in `datetime-validation/images` for the previous fit. Set `CLOUD_VALIDATION_CACHE` to the same cache and `CLOUD_STUDY_DIR` to the folder containing `Cloud_study.zip` and `Red_and_masks.zip` (default `~/Downloads`). Run from the package root using a current Node.js installation.
+
+```sh
+export CLOUD_RENDER_CORES=8
+Rscript tools/cloud-gallery/resolution-sources.R
+Rscript tools/cloud-gallery/resolution-audit.R
+Rscript tools/cloud-gallery/resolution-phase.R
+Rscript tools/cloud-gallery/resolution-heights.R
+Rscript tools/cloud-gallery/validation-render.R C02 C03 C05 C06 L04 L05 L06 S01 S02 S04 S06
+CLOUD_COMPARISON_DIR=tools/cloud-gallery/goes-resolution Rscript tools/cloud-gallery/validation-render.R L01 C04 S03 E01 E02 E03
+CLOUD_COMPARISON_DIR=tools/cloud-gallery/goes-resolution Rscript tools/cloud-gallery/validation-render.R --ocean E01 E02
+CLOUD_COMPARISON_DIR=tools/cloud-gallery/goes-resolution Rscript tools/cloud-gallery/validation-render.R --low-base E03
+Rscript tools/cloud-gallery/resolution-detail.R
+Rscript tools/cloud-gallery/resolution-masks.R
+Rscript tools/cloud-gallery/resolution-sheet.R
+Rscript tools/cloud-gallery/resolution-check.R
+node tools/cloud-gallery/resolution-build.cjs
+```
+
+The optional [structure check](goes-resolution/structure.csv) compares block-averaged image luminance with the displayed red band using 40 blocks across each image. It records Pearson correlation and the standard deviation of rendered block means. Treat it as a check on broad spatial patterns within a scene. Terrain, shadows, solar angle and display curves affect the values, and the red band can also be a fitting input.
+
+### Ground views of cirrus, C02 and Pacific breaks
+
+Open [Clouds from below](ground-comparisons/index.html) locally. Click a frame to compare any two settings with a slider. Open **Satellite imagery and sources** for an overhead reference with the observer marked. Each view can be flagged or annotated. Exporting the notes saves one JSON file for all three tabs.
+
+* [Cirrus](ground-comparisons/cirrus.jpg) isolates the Sentinel-2 scenes from the preceding gallery. Two Lake Erie views and one North Sea view use nominal class 10 optical depths of 0, 0.35 and 1. The positive settings put the same red-guided layer at 9–10 km. Classes 8 and 9 remain enabled. When class 10 is enabled, the lower layer also excludes those pixels from its enclosed-gap treatment. The 40 km scene is sampled at about 78 m horizontally, so fine streaks in the 10 m red image can disappear. The layer height and thickness are assumptions.
+* [GOES C02](ground-comparisons/red.jpg) holds the scene, input scan, sun, camera, exposure and seed fixed within each pair. The control suppresses the red guidance inside the reconstruction. S03 and C04 have no clear reference area, so the comparison isolates the relative contrast added for overcast skies. Both use HRRR. In the Ecuador and Pacific scenes, removing C02 also disables its contribution to estimates of missing optical depth.
+* [Pacific breaks](ground-comparisons/pacific.jpg) includes the same observer at two reconstruction scales and another under a nearly solid deck. **Fractional mask** uses the dark-ocean test from the overhead gallery. **Softened depth** uses the standard cloud mask and red guidance. The trial divides Gaussian-weighted column depth by Gaussian-weighted shape (cover, edge taper and red contrast), then multiplies by local shape. The Gaussian standard deviation is 700 m. Each connected cloud regains its original total depth. This relaxes the separate budgets for individual native cells. The experiment only runs on these GOES-only scenes and leaves package defaults unchanged.
+
+The [paired ocean trial](ground-comparisons/ocean.jpg) compares current C02, the fractional mask and the same mask with softened optical depth. The last two panels use identical coverage. Both use a reflectance calibration specific to dark water in this scan.
+
+The **Brightness differences** panels show signed changes in displayed luma after averaging each 8 × 8 block. They use a common scale across scenes and include residual sampling noise. These display values depend on tone mapping and exposure.
+
+The **Local depth maps** cover 16 × 12 km centred on the observer at both zooms. The first two maps show the reconstruction inputs after sampling, including the fallback for missing depth. The next two vertically integrate the actual scattering volumes. The counts in the diagnostic files use unique native depth pixels intersecting cloudy columns across the padded volume. The audit reads the original COD and DQF variables separately to distinguish zero from missing data. Flags 6 and 14 mean clear conditions and missing or bad inputs respectively for this daytime file. The all-finite rule retains both.
+
+After preparing the preceding gallery, reuse its cache and source archives. Each final render uses eight cores, 32 samples per pixel and a maximum path depth of 600. The sky uses the observer location and acquisition time. The camera is two metres above the surface. Atmospheric visibility is fixed at 65 km. The ocean and land surfaces are illustrative. The display gain is constant within each comparison. Use `--preview` for smaller tests in the cache and `--redo` to replace completed outputs.
+
+```sh
+Rscript tools/cloud-gallery/ground-clouds.R
+Rscript tools/cloud-gallery/ground-diagnostics.R
+Rscript tools/cloud-gallery/ground-differences.R
+Rscript tools/cloud-gallery/ground-sheet.R
+node tools/cloud-gallery/ground-build.cjs
+```
+
 ### Fifty skies
+
+[Open the offline viewer](sky-survey/index.html) · [Ground views](sky-survey/skies.jpg) · [Run data](sky-survey/results.csv)
 
 Run `Rscript tools/cloud-gallery/survey.R` from the rayshader root with the current development packages installed. It regenerates the same 50 observers, caches terrain and archive files, resumes missing renders, and embeds the previews in a single HTML file. Use `Rscript tools/cloud-gallery/survey.R --redo G03 G05` to replace selected sites. Set `CLOUD_VALIDATION_CACHE` to reuse an existing terrain and weather cache. A fresh run needs network access to the NOAA, Natural Earth and Terrarium archives. The viewer only needs the HTML file.
 
