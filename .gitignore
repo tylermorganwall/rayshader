@@ -288,3 +288,9 @@ tests/testthat/fixtures/spatial/DC_Trees.geojson
 README_cache/**/*
 .Rprofile
 road-profile-screen-inputs/*
+
+# Local notes exported from cloud gallery viewers
+/cloud-review-*.json
+/fifty-skies-notes.json
+/ground-cloud-notes.json
+/cloud-render-feedback.txt
