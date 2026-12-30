@@ -2,6 +2,7 @@
 
 ## New features
 
+- `render_roads()` and `render_trails()` now add fine surface relief in `render_highquality()` while preserving colors and lane markings. Adjust `bump_intensity` to change its strength or set it to `0` for smooth shading.
 - `render_clouds(datetime = ...)` uses the active map to find the closest GOES cloud mask and matching optical depth, preview the clouds in 3D, and add a scattering volume to `render_highquality()`.
 - `render_clouds()` accepts a georeferenced `cloud_source` to refine GOES footprints with a Sen2Cor scene classification layer or a 0–1 cloud-cover raster. GOES fills gaps in the supplied observations.
 - Set `cirrus_optical_depth` in `render_clouds()` to include Sen2Cor class 10 as a translucent upper layer. Existing high clouds from HRRR count toward the requested depth.
@@ -13,6 +14,8 @@
 
 ## Bugfixes
 
+- `render_roads()` now honors its documented `lane_texture = TRUE` default. Set `lane_texture = FALSE` for unmarked roads.
+- `render_clouds(datetime = ...)` uses available HRRR cloud-base, ceiling and visibility estimates to leave air under low clouds while retaining possible surface fog. The source report shows how much of the scene uses these estimates.
 - `render_clouds()` uses the native GOES optical-depth grid when its resolution differs from the cloud mask, including 4 km full-disk retrievals.
 - `render_clouds(datetime = ...)` uses all finite, nonnegative optical depths from the matched GOES scan, including flagged values and zero. Each requested time is matched independently by scan midpoint.
 - `render_clouds()` estimates missing daytime optical depth when red reflectance tracks measured depth within the same cloud, reducing straight-edged gaps in cloud banks. The source report identifies estimated columns.

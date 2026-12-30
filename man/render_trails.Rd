@@ -19,7 +19,8 @@ render_trails(
   parallel = TRUE,
   zscale = 1,
   vertical_exaggeration = 1,
-  heightmap = NULL
+  heightmap = NULL,
+  bump_intensity = 1
 )
 }
 \arguments{
@@ -67,6 +68,12 @@ visual relief. If omitted, rayshader uses the active scene value.}
 
 \item{heightmap}{Default \code{NULL}. Height matrix or spatial raster for the
 current scene. If omitted, rayshader uses the active scene heightmap.}
+
+\item{bump_intensity}{Default \code{1}. Strength of fine surface relief in
+\code{\link[=render_highquality]{render_highquality()}}. Set to \code{0} for smooth trails. Relief changes only
+the shading. Crossing trails sample the same pattern at the same ground
+position, regardless of width or direction. An \code{rgl_materials} override
+replaces the entire surface finish.}
 }
 \value{
 Invisibly returns the independently meshed trail coordinates.

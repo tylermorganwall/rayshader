@@ -30,7 +30,7 @@
 ^todo.txt$
 ^.+\.exr$
 ^pkgdown$
-^.+\.png$
+^(?!inst/textures/(road|trail)-height\.png$).+\.png$
 ^.+\.obj$
 ^.+\.mtl$
 ^Rplots[.]pdf$

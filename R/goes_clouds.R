@@ -387,6 +387,7 @@ render_goes_clouds = function(
   }
   if (auto) {
     grid$height_weight = height_weight
+    grid$floor_agl = weather$floor_agl
     # Relative contrast within an overcast deck has no clear-sky baseline
     # for inferring missing optical depth.
     inferred = if (overcast) {
@@ -522,6 +523,17 @@ render_goes_clouds = function(
     result["height_file"] = list(height_file)
     result["hrrr_cycle"] = list(weather$cycle)
     result$hrrr_cloud_used = !is.null(model)
+    if (!is.null(weather$floor_agl)) {
+      result$hrrr_floor = list(
+        fields = weather$floor_fields,
+        fraction = if (is.null(cloud)) 0 else cloud$floor_fraction,
+        cell_height_m = if (is.null(cloud)) {
+          NA_real_
+        } else {
+          diff(cloud$altitude) / layers
+        }
+      )
+    }
     result$billow_amplitude = billow_amplitude
     if (!is.null(cloud_reflectance)) {
       files = terra::sources(red_r)
@@ -759,6 +771,26 @@ cloud_source_report = function(
         weather$cycle
       )
     )
+    if (!is.null(result$hrrr_floor)) {
+      fraction = result$hrrr_floor$fraction
+      fields = gsub("_", " ", result$hrrr_floor$fields, fixed = TRUE)
+      rows = rbind(
+        rows,
+        row(
+          "HRRR",
+          "cloud floor",
+          if (fraction > 0) "used" else "unused",
+          paste0(
+            paste(fields, collapse = ", "),
+            " guide ",
+            percent(fraction),
+            " of cloudy columns"
+          ),
+          weather$cycle,
+          fraction
+        )
+      )
+    }
   }
   if (!is.null(result$product)) {
     # A cached product can contain no usable measurements on this footprint.

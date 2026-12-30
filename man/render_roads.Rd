@@ -39,6 +39,7 @@ render_roads(
   heightmap = NULL,
   terrain_grading = FALSE,
   bridge = NULL,
+  bump_intensity = 1,
   ...
 )
 }
@@ -208,6 +209,13 @@ solver even without a layer column or an intersecting road. Explicit layer
 values retain their ordering; missing bridge layers infer layer \code{1}, while
 ordinary missing layers remain \code{0}. Pass \verb{layer = NULL, bridge = NULL} to
 disable automatic structure profiles and use terrain-following roads.}
+
+\item{bump_intensity}{Default \code{1}. Strength of fine surface relief in
+\code{\link[=render_highquality]{render_highquality()}}. Set to \code{0} for smooth pavement. Relief follows the
+road's texture coordinates and changes only the shading. It also applies
+when \code{lane_texture = FALSE}. A custom \code{lane_texture_file} gets relief only
+if you explicitly supply a positive strength. An \code{rgl_materials} override
+replaces the entire surface finish.}
 
 \item{...}{Deprecated argument spellings are accepted with a warning and forwarded to their current names.}
 }

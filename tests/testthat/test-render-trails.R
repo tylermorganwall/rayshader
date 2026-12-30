@@ -128,6 +128,25 @@ test_that("render_trails builds independent solid terrain-following meshes", {
     parallel = FALSE
   )
   expect_equal(sum(high_quality_scene$shape == "mesh3d"), 2L)
+  for (i in which(high_quality_scene$shape == "mesh3d")) {
+    mesh = high_quality_scene$shape_info[[i]]$mesh_info[[1L]]
+    expect_identical(mesh$texture, "")
+    expect_true(file.exists(mesh$bump_texture))
+    # The same ground position has the same UV on both sides of the join.
+    tile_size = 3 / get_scene_geographic_aspect()$mean_cell_meters
+    expect_equal(mesh$texcoords, mesh$vertices[, c(1L, 3L)] / tile_size)
+    expect_equal(mesh$bump_intensity, 0.032 * tile_size)
+  }
+  overridden = render_highquality(
+    return_scene = TRUE,
+    light = FALSE,
+    rgl_materials = list(trail_path = rayrender::metal())
+  )
+  for (i in which(overridden$shape == "mesh3d")) {
+    mesh = overridden$shape_info[[i]]$mesh_info[[1L]]
+    expect_identical(mesh$bump_texture, "")
+  }
+  expect_error(render_trails(trails, bump_intensity = Inf), "bump_intensity")
 
   expect_no_condition(render_trails(
     trails,
@@ -137,8 +156,17 @@ test_that("render_trails builds independent solid terrain-following meshes", {
     densify = FALSE,
     height = 0.1,
     preview = "mesh",
+    bump_intensity = 0,
     parallel = FALSE
   ))
+  smooth = make_render_highquality_cached_trail_meshes(
+    get_scene_trail_meshes(),
+    bbox_center = c(0, 0, 0)
+  )
+  expect_identical(
+    smooth[[1L]]$shape_info[[1L]]$mesh_info[[1L]]$bump_texture,
+    ""
+  )
   mesh_preview_ids = get_ids_with_labels(typeval = "trail_mesh_preview")
   expect_equal(nrow(mesh_preview_ids), 2L)
   expect_true(all(vapply(

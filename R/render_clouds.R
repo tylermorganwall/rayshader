@@ -216,6 +216,10 @@ generate_cloud_layer = function(
 #' or a georeferenced SpatRaster or raster path with bands named
 #' `height_<hPa>`, `liquid_<hPa>` and `ice_<hPa>` for at least two pressure
 #' levels. Heights are metres above sea level and mixing ratios are kg/kg.
+#' For a local estimate of cloud clearance, include `surface_height` and
+#' `cloud_base` or `cloud_ceiling` in metres above sea level. An optional
+#' `visibility` band in metres helps preserve fog. Automatic lookup requests
+#' these fields when available.
 #' @param cloud_reflectance Default `NULL`. Optional georeferenced single-band
 #' fine red reflectance raster or path in physical reflectance units, usually
 #' 0 to 1, for automatic cloud structure. Use an acquisition matched to
@@ -257,6 +261,9 @@ generate_cloud_layer = function(
 #' Automatic mode also returns the height file, HRRR cycle and usage, count of
 #' softened mask cells, fine reflectance files, billow amplitude, and acquisition
 #' lighting and viewing angles. A supplied HRRR raster also records its backing files.
+#' With HRRR height diagnostics, `hrrr_floor` reports the input `fields`,
+#' the `fraction` of cloudy columns with a supported positive clearance and
+#' the vertical cell size in metres (`cell_height_m`, or `NA` for clear scenes).
 #' Procedural mode adds layers invisibly.
 #'@export
 #' @details Automatic mode can use GOES alone, HRRR alone, or a supplied footprint
@@ -354,6 +361,24 @@ generate_cloud_layer = function(
 #' missing observations. Fine billows vary at fixed column depth. A 375 m
 #' exterior taper shortens around small enclosed openings (up to 0.25 square kilometres).
 #' Only matched fine reflectance can soften the inside of such an opening.
+#'
+#' Automatic reconstruction uses the HRRR cloud base and ceiling as alternative
+#' estimates of the underside of the lowest cloud. It subtracts HRRR terrain
+#' height before applying clearance to the scene. The rendering rule uses a
+#' higher ceiling up to 300 m above a positive base, gradually reducing its
+#' influence to zero at a difference of 600 m. Larger separations can indicate
+#' distinct decks. A single available estimate can be used on its own.
+#' Visibility of 1 km or less prevents lifting the cloud. Missing heights or
+#' estimates at or above the first model deck's top or a valid GOES cloud top
+#' leave the existing reconstruction in place.
+#'
+#' The adjustment redistributes optical depth within the lowest continuous
+#' model deck and guides added satellite cloud. Clearance is approximate at
+#' the resolution of the density grid. Increase `layers` to resolve thin
+#' gaps in scenes with both high and low clouds. To preserve resolution,
+#' the model profile omits trailing layers with a combined optical depth
+#' no greater than 0.000001 in any column.
+#'
 #' Optional archive failures produce a warning and the other available inputs
 #' are used. HRRR records are cached under the GOES cache's `hrrr` directory
 #' or `options(rayshader.hrrr_cache = path)`. The initial model download

@@ -35,6 +35,11 @@
 #' visual relief. If omitted, rayshader uses the active scene value.
 #' @param heightmap Default `NULL`. Height matrix or spatial raster for the
 #' current scene. If omitted, rayshader uses the active scene heightmap.
+#' @param bump_intensity Default `1`. Strength of fine surface relief in
+#' [render_highquality()]. Set to `0` for smooth trails. Relief changes only
+#' the shading. Crossing trails sample the same pattern at the same ground
+#' position, regardless of width or direction. An `rgl_materials` override
+#' replaces the entire surface finish.
 #'
 #' @return Invisibly returns the independently meshed trail coordinates.
 #' @seealso [render_streams()], [render_roads()]
@@ -81,7 +86,8 @@ render_trails = function(
   parallel = TRUE,
   zscale = 1,
   vertical_exaggeration = 1,
-  heightmap = NULL
+  heightmap = NULL,
+  bump_intensity = 1
 ) {
   clear_trail_layer = function() {
     trail_ids = get_ids_with_labels(
@@ -158,6 +164,11 @@ render_trails = function(
     resolve_render_scalar(offset, FALSE, 0, "offset", lower = 0)
   }
   height = resolve_render_positive_number(height, "height")
+  bump_intensity = resolve_render_positive_number(
+    bump_intensity,
+    "bump_intensity",
+    allow_zero = TRUE
+  )
   verbose = resolve_render_scalar(
     verbose,
     missing(verbose),
@@ -357,10 +368,11 @@ render_trails = function(
     verbose = verbose,
     parallel = parallel
   )
-  trail_meshes = draw_render_trail_mesh_previews(
+  trail_meshes = prepare_render_trail_meshes(
     trail_meshes,
     color = color,
-    preview = preview
+    preview = preview,
+    bump_intensity = bump_intensity
   )
   cache_scene_trail_meshes(
     trail_meshes,
@@ -419,15 +431,24 @@ convert_render_trail_width_to_scene_units = function(
   width / meters_per_scene_unit
 }
 
-#' Draw solid trail mesh previews
+#' Prepare trail meshes for caching and optional rgl display
 #'
 #' @param meshes Absolute-coordinate trail `mesh3d` objects.
 #' @param color Trail color.
-#' @param preview Trail preview type.
+#' @param preview Draw the meshes in rgl when set to `"mesh"`.
+#' @param bump_intensity Multiplier for the trail surface relief.
 #'
-#' @return The meshes with their rgl identifiers registered.
+#' @return Meshes with trail geometry, material, and surface relief settings
+#' for `render_highquality()`.
 #' @keywords internal
-draw_render_trail_mesh_previews = function(meshes, color, preview) {
+prepare_render_trail_meshes = function(
+  meshes,
+  color,
+  preview,
+  bump_intensity
+) {
+  # Three metres per repeat, or three scene units on non-spatial maps.
+  tile_size = 3 * resolve_scene_distance_multiplier("auto")
   for (index in seq_along(meshes)) {
     mesh = meshes[[index]]
     if (!inherits(mesh, "mesh3d")) {
@@ -448,6 +469,8 @@ draw_render_trail_mesh_previews = function(meshes, color, preview) {
       color = color,
       width = stream_specification$width,
       height = stream_specification$height,
+      tile_size = tile_size,
+      bump_intensity = bump_intensity * 0.032 * tile_size,
       material = stream_specification$material
     )
     attr(mesh, "render_stream_mesh_specification") = NULL
@@ -474,6 +497,12 @@ make_render_highquality_cached_trail_meshes = function(
   if (length(bbox_center) != 3L || any(!is.finite(bbox_center))) {
     stop("Cached trail meshes require a finite scene center.", call. = FALSE)
   }
+  bump_texture = system.file(
+    "textures",
+    "trail-height.png",
+    package = "rayshader",
+    mustWork = TRUE
+  )
   models = lapply(meshes, function(mesh) {
     if (!inherits(mesh, "mesh3d")) {
       return(NULL)
@@ -500,6 +529,13 @@ make_render_highquality_cached_trail_meshes = function(
     )
     if (is.null(material)) {
       material = specification$material
+      if (isTRUE(specification$bump_intensity > 0)) {
+        # Project before recentering so adjacent meshes agree at junctions.
+        mesh$texcoords = mesh$vb[c(1L, 3L), , drop = FALSE] /
+          specification$tile_size
+        mesh$material$bump_texture = bump_texture
+        mesh$material$bump_intensity = specification$bump_intensity
+      }
     }
     if (is.null(material)) {
       material = rayrender::diffuse(

@@ -142,6 +142,12 @@
 #' values retain their ordering; missing bridge layers infer layer `1`, while
 #' ordinary missing layers remain `0`. Pass `layer = NULL, bridge = NULL` to
 #' disable automatic structure profiles and use terrain-following roads.
+#' @param bump_intensity Default `1`. Strength of fine surface relief in
+#' [render_highquality()]. Set to `0` for smooth pavement. Relief follows the
+#' road's texture coordinates and changes only the shading. It also applies
+#' when `lane_texture = FALSE`. A custom `lane_texture_file` gets relief only
+#' if you explicitly supply a positive strength. An `rgl_materials` override
+#' replaces the entire surface finish.
 #' @param ... Deprecated argument spellings are accepted with a warning and forwarded to their current names.
 #' @return Invisibly returns the rendered road coordinates. When `layer` or
 #' `bridge` metadata is used, the result has `terrain_following`, `profile_diagnostics`, and
@@ -184,6 +190,7 @@ render_roads = function(
   heightmap = NULL,
   terrain_grading = FALSE,
   bridge = NULL,
+  bump_intensity = 1,
   ...
 ) {
   deprecated_call = deprecated_argument_call(
@@ -308,7 +315,7 @@ render_roads = function(
   lane_texture = resolve_render_scalar(
     lane_texture,
     missing(lane_texture),
-    FALSE,
+    TRUE,
     "lane_texture",
     type = "logical"
   )
@@ -402,6 +409,14 @@ render_roads = function(
   continuation_grade_tolerance = assert_render_road_profile_setting(
     continuation_grade_tolerance,
     "continuation_grade_tolerance",
+    allow_zero = TRUE
+  )
+  if (!is.null(lane_texture_file) && missing(bump_intensity)) {
+    bump_intensity = 0
+  }
+  bump_intensity = resolve_render_positive_number(
+    bump_intensity,
+    "bump_intensity",
     allow_zero = TRUE
   )
   if (!is.null(lane_texture_file)) {
@@ -991,6 +1006,18 @@ render_roads = function(
     verbose = verbose,
     parallel = parallel
   )
+  if (bump_intensity > 0) {
+    # A chain can contain several material sections of different widths.
+    # One U repeat spans each section, so scale height with its own width
+    # to keep the same surface slopes at different map resolutions.
+    for (i in seq_along(road_meshes)) {
+      mesh = road_meshes[[i]]
+      specification = attr(mesh, "render_road_mesh_specification")
+      info = get_render_road_path_info(specification$rgl_id)
+      specification$bump_intensity = 0.032 * info$width * bump_intensity
+      attr(road_meshes[[i]], "render_road_mesh_specification") = specification
+    }
+  }
   if (terrain_grading && length(road_meshes)) {
     # Path features refer to the normalized input roads. Explicit tunnels keep
     # their cover; only above-ground pavement participates in terrain cuts.
@@ -9801,6 +9828,12 @@ make_render_highquality_cached_road_meshes = function(
   if (length(bbox_center) != 3L || any(!is.finite(bbox_center))) {
     stop("Cached road meshes require a finite scene center.", call. = FALSE)
   }
+  bump_texture = system.file(
+    "textures",
+    "road-height.png",
+    package = "rayshader",
+    mustWork = TRUE
+  )
   models = lapply(meshes, function(mesh) {
     if (!inherits(mesh, "mesh3d")) {
       return(NULL)
@@ -9838,6 +9871,11 @@ make_render_highquality_cached_road_meshes = function(
     if (!is.null(material_override)) {
       mesh$material$texture = NULL
       texture_file = NULL
+    } else if (
+      !is.null(specification$bump_intensity) && !is.null(mesh$texcoords)
+    ) {
+      mesh$material$bump_texture = bump_texture
+      mesh$material$bump_intensity = specification$bump_intensity
     }
     rayrender::mesh3d_model(
       mesh,

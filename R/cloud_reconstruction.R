@@ -319,7 +319,7 @@ reconstruct_cloud_volume = function(
   support = ifelse(is.finite(footprint) & is.finite(grid$ground), footprint, 0)
   model_tau = if (is.null(model)) numeric(n) else model$tau
   nominal = top - base
-  # Keep model condensate at its original heights. Add only the residual
+  # Keep the model condensate budget. Add only the residual
   # optical depth, preserving native measured totals where the model permits.
   target = opacity$tau * support
   weight = support * edge$gain^2
@@ -366,6 +366,15 @@ reconstruct_cloud_volume = function(
     use = which(model_tau > .15)
     bottom[use] = grid$ground[use] +
       pmax(60, model$mean_asl[use] - grid$source_ground[use] - nominal / 2)
+  }
+  # Estimate the lower boundary in physical metres before binning, so the
+  # same correction applies to the model and any added satellite extinction.
+  floor_fit = cloud_floor_fit(grid, model, height, added)
+  if (length(floor_fit$use)) {
+    use = floor_fit$use
+    lower = grid$ground[use] + grid$floor_agl[use]
+    # A higher, separate satellite layer can sit well above the lowest deck.
+    bottom[use] = ifelse(model_tau[use] > .15, pmax(bottom[use], lower), lower)
   }
   broad = rep(nominal, n)
   anchored = which(is.finite(height) & height > grid$source_ground)
@@ -463,6 +472,15 @@ reconstruct_cloud_volume = function(
     use = which(slabs[[k]] > 0)
     lo = pmax(bounds[k, 1], grid$source_ground[use]) + shift[use]
     hi = bounds[k, 2] + shift[use]
+    if (length(floor_fit$use) && k <= length(model$slabs)) {
+      # Affinely compress only the first continuous deck toward its own
+      # top. The overlap fractions below still integrate to one per slab.
+      cap = floor_fit$cap[use]
+      move = which(hi <= cap & floor_fit$scale[use] < 1)
+      scale = floor_fit$scale[use[move]]
+      lo[move] = cap[move] - (cap[move] - lo[move]) * scale
+      hi[move] = cap[move] - (cap[move] - hi[move]) * scale
+    }
     rows = (use - 1L) %% grid$nx + 1L
     cols = (use - 1L) %/% grid$nx + 1L
     for (j in which(
@@ -474,17 +492,92 @@ reconstruct_cloud_volume = function(
       density[index] = density[index] + slabs[[k]][use] * fraction / dz
     }
   }
+  if (length(floor_fit$use) && layers > 1) {
+    # rayrender interpolates between cell centres. Clear both samples
+    # bracketing the ground, including on slopes where the second sample
+    # may be in the cell above the one containing the diagnosed floor.
+    use = floor_fit$use
+    step = dz * zscale
+    ground = (grid$ground[use] - limits[1]) / step
+    base_cell = ground + grid$floor_agl[use] / step
+    first = floor(base_cell) + 1L
+    empty = floor(base_cell + .5)
+    inside = which(ground >= 0)
+    empty[inside] = pmax(empty[inside], ceiling(ground[inside] + .5))
+    # At most two partially supported cells can be affected. Reassign their
+    # integral to the next sample, keeping the last cell in a coarse grid.
+    for (j in 0:1) {
+      move = which(first + j <= empty & first + j < layers & first >= 1L)
+      if (!length(move)) {
+        next
+      }
+      index = cbind(
+        (use[move] - 1L) %% grid$nx + 1L,
+        first[move] + j,
+        (use[move] - 1L) %/% grid$nx + 1L
+      )
+      above = index
+      above[, 2] = above[, 2] + 1L
+      density[above] = density[above] + density[index]
+      density[index] = 0
+    }
+  }
   size = c(grid$width[1], diff(limits) / zscale, grid$width[2])
+  cloudy = model_tau > 0 | added > 0
+  if (length(cirrus_tau)) {
+    cloudy = cloudy | cirrus_tau > 0
+  }
   list(
     density = density,
     size = size,
     center = c(0, mean(limits) / zscale, 0),
     altitude = limits,
+    floor_fraction = length(floor_fit$use) / max(1, sum(cloudy)),
     phase_g = .85,
     measured_relief_used = is.matrix(texture) &&
       amplitude > 0 &&
       any(texture[active, 4:6, drop = FALSE] > 0)
   )
+}
+
+#' @param grid Scene terrain and optional HRRR clearance in metres.
+#' @param model HRRR extinction profile or NULL.
+#' @param height GOES cloud-top height in metres ASL.
+#' @param added Satellite optical depth remaining after the model contribution.
+#' @return Supported columns and the vertical compression of the lowest model deck.
+#' @keywords internal
+#' @noRd
+cloud_floor_fit = function(grid, model, height, added) {
+  agl = grid$floor_agl
+  if (is.null(agl)) {
+    return(NULL)
+  }
+  top_agl = height - grid$source_ground
+  valid = is.finite(agl) &
+    agl > 0 &
+    is.finite(grid$ground) &
+    (!is.finite(top_agl) | top_agl <= 0 | agl < top_agl)
+  # Stop at the first clear gap. A column mean can lie between two decks.
+  n = length(agl)
+  low = cap = rep(NA_real_, n)
+  for (k in seq_along(model$slabs)) {
+    lo = model$bounds[k, 1]
+    hi = model$bounds[k, 2]
+    wet = valid & model$slabs[[k]] > 0
+    first = which(wet & is.na(low))
+    low[first] = pmax(grid$source_ground[first], lo)
+    contiguous = which(wet & (is.na(cap) | cap == lo))
+    cap[contiguous] = hi
+  }
+  # A proposed floor above the first deck may refer to a higher cloud.
+  # Retain the original vertical profile in that case, even with a high ABI top.
+  floor_asl = grid$source_ground + agl
+  supported = ifelse(is.finite(cap), floor_asl < cap, added > 0)
+  use = which(valid & supported)
+  scale = rep(1, n)
+  lift = use[which(low[use] < floor_asl[use])]
+  scale[lift] = (cap[lift] - floor_asl[lift]) / (cap[lift] - low[lift])
+  list(use = use, cap = cap + (grid$ground - grid$source_ground), scale = scale)
 }
 
 #' @param ll Longitude and latitude of the scene centre in degrees.

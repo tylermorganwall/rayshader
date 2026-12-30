@@ -21,6 +21,7 @@ cloud_model_source = function(hrrr, time, grid, cache) {
     return(source)
   }
   automatic = identical(hrrr, "auto")
+  diagnostics = NULL
   if (automatic) {
     source$status = "unavailable"
     attempt = tryCatch(
@@ -41,11 +42,15 @@ cloud_model_source = function(hrrr, time, grid, cache) {
       return(source)
     }
     hrrr = attempt$weather
+    diagnostics = attempt$diagnostics
     source$cycle = attempt$cycle
   } else if (!inherits(hrrr, "SpatRaster")) {
     hrrr = terra::rast(hrrr)
   }
   files = terra::sources(hrrr)
+  if (!automatic && "surface_height" %in% names(hrrr)) {
+    diagnostics = hrrr
+  }
   source$files = unique(files[nzchar(files)])
   profile = if (automatic) {
     tryCatch(cloud_model_profile(hrrr, grid), error = identity)
@@ -63,6 +68,27 @@ cloud_model_source = function(hrrr, time, grid, cache) {
     return(source)
   }
   source$available = TRUE
+  if (!is.null(diagnostics)) {
+    source$floor_agl = tryCatch(
+      cloud_floor_grid(diagnostics, grid),
+      error = function(e) {
+        warning(
+          "HRRR cloud heights unavailable: ",
+          conditionMessage(e),
+          call. = FALSE
+        )
+        NULL
+      }
+    )
+    if (!is.null(source$floor_agl)) {
+      files = c(files, terra::sources(diagnostics))
+      source$files = unique(files[nzchar(files)])
+      source$floor_fields = intersect(
+        c("cloud_base", "cloud_ceiling", "visibility"),
+        names(diagnostics)
+      )
+    }
+  }
   if (length(profile$slabs)) {
     source$model = profile
     source$status = "used"
@@ -77,7 +103,7 @@ cloud_model_source = function(hrrr, time, grid, cache) {
 #' @param instant Matched ABI scan midpoint.
 #' @param grid Scene sampling grid.
 #' @param cache Model cache directory.
-#' @return Named HRRR pressure-level raster or NULL outside the CONUS archive.
+#' @return Pressure profiles, optional surface diagnostics and cycle, or NULL outside coverage.
 #' @keywords internal
 #' @noRd
 cloud_hrrr_analysis = function(instant, grid, cache) {
@@ -139,12 +165,13 @@ cloud_hrrr_analysis = function(instant, grid, cache) {
     return(NULL)
   }
   records = unlist(lapply(cols, function(x) x[keep]), use.names = FALSE)
-  paths = file.path(directory, paste0(records, ".grib2"))
-  for (i in seq_along(paths)) {
-    row = records[i]
+  # Keep diagnostics separate. A missing optional record must never discard
+  # a usable pressure stack, including a previously cached offline analysis.
+  fetch = function(row) {
+    path = file.path(directory, paste0(row, ".grib2"))
     size = tab$V2[row + 1] - tab$V2[row]
-    if (file.exists(paths[i]) && file.size(paths[i]) == size) {
-      next
+    if (file.exists(path) && file.size(path) == size) {
+      return(path)
     }
     utils::download.file(
       url,
@@ -159,15 +186,54 @@ cloud_hrrr_analysis = function(instant, grid, cache) {
     if (file.size(tmp) != size) {
       stop("Incomplete HRRR range response.")
     }
-    if (!file.rename(tmp, paths[i]) && !file.exists(paths[i])) {
+    if (!file.rename(tmp, path) && !file.exists(path)) {
       stop("Cannot cache HRRR record.")
     }
+    path
   }
-  r = terra::rast(paths)
+  r = terra::rast(vapply(records, fetch, character(1)))
   names(r) = unlist(lapply(c("height", "liquid", "ice"), function(n) {
     paste(n, levels[keep], sep = "_")
   }))
-  list(weather = r, cycle = cycle)
+  fields = c(
+    surface_height = "HGT surface",
+    cloud_base = "HGT cloud base",
+    cloud_ceiling = "HGT cloud ceiling",
+    visibility = "VIS surface"
+  )
+  rows = match(fields, paste(tab$V4, tab$V5))
+  available = !is.na(rows) & rows < nrow(tab)
+  diagnostics = NULL
+  if (available[1] && any(available[2:3])) {
+    for (i in which(available)) {
+      band = tryCatch(
+        {
+          layer = terra::rast(fetch(rows[i]))
+          names(layer) = names(fields)[i]
+          if (!terra::compareGeom(r, layer, stopOnError = FALSE)) {
+            stop("grid differs from the pressure levels")
+          }
+          layer
+        },
+        error = function(e) {
+          warning(
+            "HRRR ",
+            fields[i],
+            " unavailable: ",
+            conditionMessage(e),
+            call. = FALSE
+          )
+          NULL
+        }
+      )
+      if (!is.null(band)) {
+        diagnostics = if (is.null(diagnostics)) band else c(diagnostics, band)
+      } else if (i == 1L) {
+        break
+      }
+    }
+  }
+  list(weather = r, cycle = cycle, diagnostics = diagnostics)
 }
 
 #' @param weather Supplied pressure-level raster or its path.
@@ -289,8 +355,24 @@ cloud_model_profile = function(weather, grid) {
     }
     slabs[[length(slabs) + 1L]] = col
     ranges[[length(ranges) + 1L]] = c(lo, hi)
-    tau = tau + col
-    moment = moment + col * (bottom + hi) / 2
+  }
+  # Numerical ice traces aloft can stretch a shallow scene across the whole
+  # atmosphere. Trim only a contiguous tail whose total optical depth is
+  # bounded by 1e-6 in every column, including over a genuinely clear scene.
+  if (length(slabs)) {
+    tail_depth = cumsum(rev(vapply(slabs, max, numeric(1))))
+    drop = sum(tail_depth <= 1e-6)
+    if (drop > 0) {
+      keep = seq_len(length(slabs) - drop)
+      slabs = slabs[keep]
+      ranges = ranges[keep]
+    }
+  }
+  for (k in seq_along(slabs)) {
+    bottom = pmax(ranges[[k]][1], grid$source_ground)
+    bottom[!is.finite(bottom)] = ranges[[k]][2]
+    tau = tau + slabs[[k]]
+    moment = moment + slabs[[k]] * (bottom + ranges[[k]][2]) / 2
   }
   if (!length(slabs)) {
     # A clear model analysis is usable even without a satellite scan. Require
@@ -315,4 +397,92 @@ cloud_model_profile = function(weather, grid) {
     tau = tau,
     mean_asl = moment / pmax(tau, 1e-30)
   )
+}
+
+#' @param diagnostics HRRR surface and cloud heights in metres ASL, optionally visibility in metres.
+#' @param grid Scene sampling grid with geographic coordinates.
+#' @return Estimated cloud clearance in metres, NA outside support, or NULL without the required bands.
+#' @keywords internal
+#' @noRd
+cloud_floor_grid = function(diagnostics, grid) {
+  fields = intersect(
+    c("surface_height", "cloud_base", "cloud_ceiling", "visibility"),
+    names(diagnostics)
+  )
+  if (
+    !"surface_height" %in% fields ||
+      !any(c("cloud_base", "cloud_ceiling") %in% fields)
+  ) {
+    return(NULL)
+  }
+  xy = terra::project(grid$ll, "EPSG:4326", terra::crs(diagnostics))
+  valid = which(
+    is.finite(grid$ground) & is.finite(terra::cellFromXY(diagnostics, xy))
+  )
+  if (!length(valid)) {
+    return(NULL)
+  }
+  xy = xy[valid, , drop = FALSE]
+  pad = 2 * terra::res(diagnostics)
+  local = terra::crop(
+    diagnostics[[fields]],
+    terra::ext(
+      range(xy[, 1]) + c(-1, 1) * pad[1],
+      range(xy[, 2]) + c(-1, 1) * pad[2]
+    )
+  )
+  # Diagnose on the native grid. Subtracting the scene DEM instead of the
+  # model terrain would create gaps or bury clouds on slopes and coasts.
+  values = terra::values(local, mat = TRUE)
+  agl = function(name) {
+    if (!name %in% fields) {
+      return(rep(NA_real_, nrow(values)))
+    }
+    clearance = values[, name] - values[, "surface_height"]
+    clearance[
+      !is.finite(clearance) | clearance < 0 | clearance > 22000
+    ] = NA_real_
+    clearance
+  }
+  base = agl("cloud_base")
+  ceiling = agl("cloud_ceiling")
+  visibility = if ("visibility" %in% fields) {
+    values[, "visibility"]
+  } else {
+    NA_real_
+  }
+  estimate = cloud_floor_estimate(base, ceiling, visibility)
+  # Bilinear interpolation is useful within the cloud, but terra can also
+  # extrapolate across missing cells. Retain the native support and fog veto.
+  field = terra::setValues(local[[1]], estimate)
+  nearest = estimate[terra::cellFromXY(field, xy)]
+  sampled = terra::extract(field, xy, method = "bilinear")[[1]]
+  sampled[!is.finite(nearest)] = NA_real_
+  sampled[which(nearest == 0)] = 0
+  result = rep(NA_real_, length(grid$ground))
+  result[valid] = sampled
+  result
+}
+
+#' @param base Model cloud base above ground in metres.
+#' @param ceiling Independent model ceiling above ground in metres.
+#' @param visibility Surface visibility in metres, or NA.
+#' @return Estimated lower boundary in metres above ground, with NA where unsupported.
+#' @keywords internal
+#' @noRd
+cloud_floor_estimate = function(base, ceiling, visibility) {
+  # HRRRv4 uses different diagnostics for these two estimates of cloud
+  # underside (NOAA Technical Memorandum, Diag-vars, pp. 31-32). A broken
+  # deck's ceiling may be far above the lowest scattered cloud. Correct a
+  # low bias only within about one to two low-level 25 hPa intervals.
+  result = base
+  result[!is.finite(base)] = ceiling[!is.finite(base)]
+  gap = ceiling - base
+  use = which(is.finite(gap) & base > 0 & gap > 0 & gap < 600)
+  result[use] = base[use] + gap[use] * pmin(1, (600 - gap[use]) / 300)
+  # Ceiling can deliberately omit shallow surface fog. Poor visibility
+  # vetoes lifting existing density, but cannot create cloud by itself.
+  obscured = is.finite(visibility) & visibility >= 0 & visibility <= 1000
+  result[obscured & is.finite(result)] = 0
+  result
 }

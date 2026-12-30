@@ -275,6 +275,8 @@ README_cache/gfm/skymnodelr2_dca448c9c0bbde34a93f5aa7da93f9fe.rdx
 build_gh_pages_rayshader.R
 build_gh_pages_rayshader.R
 *\.png
+!inst/textures/road-height.png
+!inst/textures/trail-height.png
 !man/figures/README_streams-mammoth-1.png
 !tools/readme/smallhobart-demo/sky-*.png
 !tests/testthat/_snaps/

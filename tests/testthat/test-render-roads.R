@@ -38,8 +38,7 @@ test_that("render_roads caches road metadata by rgl id", {
       roads,
       heightmap = height_raster,
       road_color = "#303030",
-      width = 0.5,
-      lane_texture = TRUE
+      width = 0.5
     )
   )
 
@@ -82,6 +81,11 @@ test_that("render_roads caches road metadata by rgl id", {
   )
 
   scene = render_highquality(return_scene = TRUE, light = FALSE)
+  road_mesh = scene$shape_info[[which(scene$shape == "mesh3d")]]$mesh_info[[1L]]
+  expect_identical(road_mesh$texture, road_info$texture_file)
+  expect_true(file.exists(road_mesh$bump_texture))
+  expect_equal(road_mesh$bump_intensity, 0.032 * road_info$width)
+  expect_equal(road_mesh$texcoords, t(cached_road_meshes[[1L]]$texcoords))
   expect_true(any(vapply(
     scene$material,
     function(material) {
@@ -98,6 +102,10 @@ test_that("render_roads caches road metadata by rgl id", {
   overridden_road_materials = overridden_scene$material[
     overridden_scene$shape == "mesh3d"
   ]
+  overridden_mesh = overridden_scene$shape_info[[which(
+    overridden_scene$shape == "mesh3d"
+  )]]$mesh_info[[1L]]
+  expect_identical(overridden_mesh$bump_texture, "")
   expect_true(any(vapply(
     overridden_road_materials,
     function(material) {
@@ -147,6 +155,53 @@ test_that("render_roads caches road metadata by rgl id", {
   expect_identical(get_scene_road_meshes(), cached_road_meshes)
 })
 
+test_that("road relief is independent of lane paint and respects custom textures", {
+  skip_if_not_installed("sf")
+  skip_if_not_installed("terra")
+  skip_if_not_installed("rayrender")
+  local_rgl_use_null()
+  on.exit(rgl::close3d(), add = TRUE)
+
+  dem = terra::rast(
+    nrows = 20,
+    ncols = 20,
+    xmin = 0,
+    xmax = 20,
+    ymin = 0,
+    ymax = 20,
+    crs = "EPSG:3857"
+  )
+  terra::values(dem) = 0
+  road = sf::st_sfc(sf::st_linestring(rbind(c(2, 5), c(18, 5))), crs = 3857)
+  plot_3d_test(constant_shade(dem), dem, solid = FALSE, shadow = FALSE)
+  road_mesh = function(...) {
+    render_roads(road, width = 2, road_color = "#CBB693", ...)
+    models = make_render_highquality_cached_road_meshes(
+      get_scene_road_meshes(),
+      c(0, 0, 0)
+    )
+    models[[1L]]$shape_info[[1L]]$mesh_info[[1L]]
+  }
+
+  plain = road_mesh(lane_texture = FALSE)
+  expect_identical(plain$texture, "")
+  expect_true(file.exists(plain$bump_texture))
+  expect_equal(nrow(plain$texcoords), nrow(plain$vertices))
+  smooth = road_mesh(lane_texture = FALSE, bump_intensity = 0)
+  expect_identical(smooth$bump_texture, "")
+  expect_identical(smooth$vertices, plain$vertices)
+  expect_identical(smooth$texcoords, plain$texcoords)
+
+  custom = make_road_lane_texture()
+  painted = road_mesh(lane_texture_file = custom)
+  expect_identical(painted$texture, custom)
+  expect_identical(painted$bump_texture, "")
+  textured = road_mesh(lane_texture_file = custom, bump_intensity = 0.5)
+  expect_identical(textured$texture, custom)
+  expect_equal(textured$bump_intensity, plain$bump_intensity / 2)
+  expect_error(road_mesh(bump_intensity = -1), "bump_intensity")
+})
+
 test_that("render_roads can preview the exact cached road meshes", {
   skip_if_not_installed("sf")
   skip_if_not_installed("terra")
@@ -185,6 +240,7 @@ test_that("render_roads can preview the exact cached road meshes", {
     roads,
     heightmap = height_raster,
     width = 0.75,
+    lane_texture = FALSE,
     preview = "mesh"
   ))
 
