@@ -541,7 +541,8 @@ NumericMatrix water_mesh_values_to_matrix(const std::vector<double>& values) {
 
 // [[Rcpp::export]]
 List make_water_mesh_cpp(NumericMatrix& heightmap,
-                         NumericMatrix& waterheight) {
+                         NumericMatrix& waterheight,
+                         bool interpolate_mask = false) {
   int rows = heightmap.nrow();
   int cols = heightmap.ncol();
   if(waterheight.nrow() != rows || waterheight.ncol() != cols) {
@@ -567,10 +568,11 @@ List make_water_mesh_cpp(NumericMatrix& heightmap,
         water_mesh_finite(heightmap(row, col + 1)) &&
         water_mesh_finite(heightmap(row + 1, col + 1)) &&
         water_mesh_finite(heightmap(row + 1, col)) &&
-        water_mesh_finite(waterheight(row, col)) &&
-        water_mesh_finite(waterheight(row, col + 1)) &&
-        water_mesh_finite(waterheight(row + 1, col + 1)) &&
-        water_mesh_finite(waterheight(row + 1, col));
+        (interpolate_mask ||
+          (water_mesh_finite(waterheight(row, col)) &&
+           water_mesh_finite(waterheight(row, col + 1)) &&
+           water_mesh_finite(waterheight(row + 1, col + 1)) &&
+           water_mesh_finite(waterheight(row + 1, col))));
     }
   }
 
@@ -614,7 +616,7 @@ List make_water_mesh_cpp(NumericMatrix& heightmap,
       int wet_count = 0;
       for(int i = 0; i < 4; i++) {
         diff[i] = corners[i].terrain_height - corners[i].water_height;
-        wet[i] = diff[i] < 0;
+        wet[i] = water_mesh_finite(corners[i].water_height) && diff[i] < 0;
         if(wet[i]) {
           wet_count++;
         }
@@ -625,6 +627,27 @@ List make_water_mesh_cpp(NumericMatrix& heightmap,
       WaterMeshVertex intersections[4];
       for(int edge = 0; edge < 4; edge++) {
         int next = (edge + 1) % 4;
+        if(wet[edge] == wet[next]) {
+          continue;
+        }
+        // Missing water marks the footprint boundary. Carry the adjacent
+        // sample to the half-cell edge, stopping earlier on rising ground.
+        // Work on copies: the other edge of this dry corner may border a
+        // disconnected lake at a completely different level.
+        if(interpolate_mask && (!water_mesh_finite(corners[edge].water_height) ||
+                                !water_mesh_finite(corners[next].water_height))) {
+          WaterMeshVertex shore = corners[wet[edge] ? edge : next];
+          const WaterMeshVertex& dry = corners[wet[edge] ? next : edge];
+          double rise = dry.terrain_height - shore.terrain_height;
+          double depth = shore.water_height - shore.terrain_height;
+          double t = rise > 2 * depth ? depth / rise : 0.5;
+          shore.row += t * (dry.row - shore.row);
+          shore.col += t * (dry.col - shore.col);
+          shore.terrain_height = std::min(shore.water_height, shore.terrain_height + t * rise);
+          shore.edge_mask = 1 << edge;
+          intersections[edge] = shore;
+          continue;
+        }
         intersections[edge] = water_mesh_interpolate_vertex(
           corners[edge],
           corners[next],
@@ -785,15 +808,19 @@ List make_water_mesh_cpp(NumericMatrix& heightmap,
       }
       water_mesh_append_vertex_values(line_values, first, false, row_center, col_center);
       water_mesh_append_vertex_values(line_values, second, false, row_center, col_center);
-      if(shared_grid_edge && !neighbor_valid) {
-        WaterMeshVertex first_bottom = first;
-        WaterMeshVertex second_bottom = second;
-        water_mesh_append_vertex_values(values, first, false, row_center, col_center);
-        water_mesh_append_vertex_values(values, first_bottom, true, row_center, col_center);
-        water_mesh_append_vertex_values(values, second, false, row_center, col_center);
-        water_mesh_append_vertex_values(values, second, false, row_center, col_center);
-        water_mesh_append_vertex_values(values, first_bottom, true, row_center, col_center);
-        water_mesh_append_vertex_values(values, second_bottom, true, row_center, col_center);
+      // Mask edges can end above the terrain. Only close exposed ends,
+      // avoiding zero-area faces where the surface meets the ground.
+      if((shared_grid_edge && !neighbor_valid) || (interpolate_mask && !shared_grid_edge)) {
+        if(!interpolate_mask || first.water_height > first.terrain_height + WATER_MESH_EPS) {
+          water_mesh_append_vertex_values(values, first, false, row_center, col_center);
+          water_mesh_append_vertex_values(values, first, true, row_center, col_center);
+          water_mesh_append_vertex_values(values, second, false, row_center, col_center);
+        }
+        if(!interpolate_mask || second.water_height > second.terrain_height + WATER_MESH_EPS) {
+          water_mesh_append_vertex_values(values, second, false, row_center, col_center);
+          water_mesh_append_vertex_values(values, first, true, row_center, col_center);
+          water_mesh_append_vertex_values(values, second, true, row_center, col_center);
+        }
       }
     }
   }

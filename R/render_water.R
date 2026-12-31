@@ -20,11 +20,11 @@
 #'@param water_line_color Default `NULL`. Color of the lines around the edges of the water layer.
 #'@param water_line_alpha Default `1`. Water line tranparency.
 #'@param linewidth Default `2`. Width of the edge lines in the scene.
-#'@param water_render_method Default `"polygon"`. Water meshing method. `"raster"` renders water at the supplied elevation and emits sidewalls down to the terrain wherever exposed water floats above the surface; `"polygon"` preserves polygon footprints and holes, extruding from the lowest terrain beneath each part to a flat water level; `"optimized"` fits each spatial water component by matching flooded terrain-triangle area to raster footprint area, then clips the fixed-grid terrain triangles; `"legacy"` uses the previous box/grid renderer.
+#'@param water_render_method Default `"polygon"`. Water meshing method. `"raster"` renders water at the supplied elevation and emits sidewalls down to the terrain wherever exposed water floats above the surface; `"polygon"` preserves polygon footprints and holes, extruding from the lowest terrain beneath each part to a flat water level; `"optimized"` fits each spatial water component by matching flooded terrain-triangle area to raster footprint area, then clips the fixed-grid terrain triangles. `"legacy"` uses the previous box/grid renderer. `"interpolated"` joins adjacent water elevations into a continuous surface. Use it for sloping water levels. At missing water samples the surface ends halfway to the missing sample or where it meets rising terrain, whichever comes first.
 #'With simplified (`triangulate = TRUE`) terrain, raster caps retain the supplied
 #'footprint and the rendered terrain hides buried portions, avoiding holes from
 #'clipping against a different terrain triangulation.
-#'@param water_edge_extension Default `0.5`. For spatial `water_input` inputs, amount in grid cells to expand finite water cells at boundary edges, up to a maximum of half a cell.
+#'@param water_edge_extension Default `0.5`. For spatial `water_input` inputs, amount in grid cells to expand finite water cells at boundary edges, up to a maximum of half a cell. The interpolated surface has a fixed half-cell limit.
 #'@param water_edge_clamp Default `FALSE`. For spatial `water_input` inputs, if `TRUE`, resolves each connected water footprint to a single level, then lowers it by the largest finite exterior sidewall height after edge expansion. Heightmap-boundary and NA-slice edges are ignored when computing the lowering amount.
 #'@param water_polygon_failure Default `"raster"`. Behavior for `"optimized"` water components that cannot be fit to an admissible terrain-triangle flood. `"raster"` renders the failed component with the raster method; `"remove"` omits it.
 #'@param clear_previous Default `TRUE`. If `TRUE`, removes the existing water
@@ -114,7 +114,13 @@ render_water = function(
   water_line_color = NULL,
   water_line_alpha = 1,
   linewidth = 2,
-  water_render_method = c("polygon", "raster", "optimized", "legacy"),
+  water_render_method = c(
+    "polygon",
+    "raster",
+    "optimized",
+    "legacy",
+    "interpolated"
+  ),
   water_edge_extension = 0.5,
   water_edge_clamp = FALSE,
   water_polygon_failure = c("raster", "remove"),

@@ -236,11 +236,11 @@ test_that('polygon parts retain original elevations and alternate input CRSs', {
 test_that('polygon is the public default', {
   expect_identical(
     formals(render_water)$water_render_method,
-    quote(c("polygon", "raster", "optimized", "legacy"))
+    quote(c("polygon", "raster", "optimized", "legacy", "interpolated"))
   )
   expect_identical(
     formals(plot_3d)$water_render_method,
-    quote(c("polygon", "raster", "optimized", "legacy"))
+    quote(c("polygon", "raster", "optimized", "legacy", "interpolated"))
   )
 })
 

@@ -45,8 +45,8 @@ make_water_cpp <- function(heightmap, na_matrix, waterheight) {
     .Call(`_rayshader_make_water_cpp`, heightmap, na_matrix, waterheight)
 }
 
-make_water_mesh_cpp <- function(heightmap, waterheight) {
-    .Call(`_rayshader_make_water_mesh_cpp`, heightmap, waterheight)
+make_water_mesh_cpp <- function(heightmap, waterheight, interpolate_mask = FALSE) {
+    .Call(`_rayshader_make_water_mesh_cpp`, heightmap, waterheight, interpolate_mask)
 }
 
 make_waterlines_cpp <- function(heightmap, na_matrix, water_input) {

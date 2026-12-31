@@ -8,8 +8,8 @@
 #'@param zscale Default `1`. The ratio between the x and y spacing (which are assumed to be equal) and the z axis. For example, if the elevation levels are in units
 #'of 1 meter and the grid values are separated by 10 meters, `zscale` would be 10.
 #'@param water_alpha Default `0.5`. Water transparency.
-#'@param water_render_method Default `"polygon"`. Water meshing method. `"raster"` renders water at the supplied elevation and emits sidewalls down to the terrain wherever exposed water floats above the surface; `"polygon"` preserves polygon footprints and holes, extruding from the lowest terrain beneath each part to a flat water level; `"optimized"` fits each spatial water component by matching flooded terrain-triangle area to raster footprint area, then clips the fixed-grid terrain triangles; `"legacy"` uses the previous box/grid renderer.
-#'@param water_edge_extension Default `0.5`. For spatial `waterheight` inputs, amount in grid cells to expand finite water cells at boundary edges, up to a maximum of half a cell.
+#'@param water_render_method Default `"polygon"`. Water meshing method. `"raster"` renders water at the supplied elevation and emits sidewalls down to the terrain wherever exposed water floats above the surface; `"polygon"` preserves polygon footprints and holes, extruding from the lowest terrain beneath each part to a flat water level; `"optimized"` fits each spatial water component by matching flooded terrain-triangle area to raster footprint area, then clips the fixed-grid terrain triangles. `"legacy"` uses the previous box/grid renderer. `"interpolated"` joins adjacent water elevations into a continuous surface. Use it for sloping water levels. At missing water samples the surface ends halfway to the missing sample or where it meets rising terrain, whichever comes first.
+#'@param water_edge_extension Default `0.5`. For spatial `waterheight` inputs, amount in grid cells to expand finite water cells at boundary edges, up to a maximum of half a cell. The interpolated surface has a fixed half-cell limit.
 #'@param water_edge_clamp Default `FALSE`. For spatial `waterheight` inputs, if `TRUE`, resolves each connected water footprint to a single level, then lowers it by the largest finite exterior sidewall height after edge expansion. Heightmap-boundary and NA-slice edges are ignored when computing the lowering amount.
 #'@param water_polygon_failure Default `"raster"`. Behavior for `"optimized"` water components that cannot be fit to an admissible terrain-triangle flood. `"raster"` renders the failed component with the raster method; `"remove"` omits it.
 #'@param heightmap_extent Default `NULL`. Active scene extent for spatial `waterheight` inputs.
@@ -24,7 +24,13 @@ make_water = function(
   water_color = "lightblue",
   zscale = 1,
   water_alpha = 0.5,
-  water_render_method = c("polygon", "raster", "optimized", "legacy"),
+  water_render_method = c(
+    "polygon",
+    "raster",
+    "optimized",
+    "legacy",
+    "interpolated"
+  ),
   water_edge_extension = 0.5,
   water_edge_clamp = FALSE,
   water_polygon_failure = c("raster", "remove"),
@@ -104,7 +110,7 @@ make_water_raster = function(
   water_color = "lightblue",
   zscale = 1,
   water_alpha = 0.5,
-  water_render_method = c("raster", "optimized"),
+  water_render_method = c("raster", "optimized", "interpolated"),
   water_edge_extension = 0.5,
   water_edge_clamp = FALSE,
   water_polygon_failure = c("raster", "remove"),
@@ -127,7 +133,8 @@ make_water_raster = function(
     heightmap_crs = heightmap_crs
   )
   valid_water = is.finite(heightmap) & is.finite(waterheight)
-  if (waterheight_is_spatial) {
+  interpolate_mask = identical(water_render_method, "interpolated")
+  if (waterheight_is_spatial && !interpolate_mask) {
     return(make_spatial_water_surface(
       waterheight = waterheight,
       heightmap = heightmap,
@@ -158,7 +165,15 @@ make_water_raster = function(
     )))
   }
 
-  water_mesh = make_water_mesh_cpp(heightmap, waterheight)
+  if (interpolate_mask && validate_water_edge_clamp(water_edge_clamp)) {
+    waterheight[!valid_water] = NA_real_
+    waterheight = adjust_spatial_water_surface_to_edge_terrain(
+      water_surface = waterheight,
+      heightmap = heightmap,
+      water_edge_extension = 0
+    )
+  }
+  water_mesh = make_water_mesh_cpp(heightmap, waterheight, interpolate_mask)
   water_mesh$vertices = lapply(
     water_mesh$vertices,
     function(v) curve_scene_primitives(apply_geographic_aspect_to_vertices(v))
@@ -4197,7 +4212,8 @@ clip_spatial_water_side_segments_to_terrain = function(
   z_start,
   x_end,
   z_end,
-  water_height
+  water_height,
+  neighbor_height
 ) {
   if (!length(water_height)) {
     return(list(
@@ -4205,7 +4221,8 @@ clip_spatial_water_side_segments_to_terrain = function(
       z_start = numeric(),
       x_end = numeric(),
       z_end = numeric(),
-      water_height = numeric()
+      water_height = numeric(),
+      neighbor_height = numeric()
     ))
   }
   terrain_start = interpolate_spatial_water_surface_height(
@@ -4228,7 +4245,8 @@ clip_spatial_water_side_segments_to_terrain = function(
       z_start = numeric(),
       x_end = numeric(),
       z_end = numeric(),
-      water_height = numeric()
+      water_height = numeric(),
+      neighbor_height = numeric()
     ))
   }
 
@@ -4278,7 +4296,8 @@ clip_spatial_water_side_segments_to_terrain = function(
     z_start = z_start,
     x_end = x_end,
     z_end = z_end,
-    water_height = water_height
+    water_height = water_height,
+    neighbor_height = neighbor_height[keep]
   )
 }
 
@@ -4663,7 +4682,8 @@ make_spatial_water_side_vertices = function(
     z_start = z_start,
     x_end = x_end,
     z_end = z_end,
-    water_height = water_height
+    water_height = water_height,
+    neighbor_height = clipped_edges$neighbor_height
   )
   if (!length(clipped_to_terrain$water_height)) {
     return(matrix(nrow = 0, ncol = 3))
@@ -4679,7 +4699,8 @@ make_spatial_water_side_vertices = function(
     z_start = z_start,
     x_end = x_end,
     z_end = z_end,
-    water_height = water_height
+    water_height = water_height,
+    neighbor_height = clipped_to_terrain$neighbor_height
   )
 }
 
@@ -4690,7 +4711,8 @@ make_spatial_water_sidewall_vertices = function(
   z_start,
   x_end,
   z_end,
-  water_height
+  water_height,
+  neighbor_height = rep(-Inf, length(water_height))
 ) {
   if (!length(water_height)) {
     return(matrix(nrow = 0, ncol = 3))
@@ -4713,7 +4735,33 @@ make_spatial_water_sidewall_vertices = function(
       segment_x,
       segment_z
     )
-    segment_bottom = pmin(segment_terrain, water_height[segment_index])
+    # A step ends at the lower water surface. Insert the exact crossing
+    # where the terrain rises above that surface before simplifying the wall.
+    lower_level = neighbor_height[segment_index]
+    if (is.finite(lower_level)) {
+      offset = segment_terrain - lower_level
+      crossing = which(offset[-1] * offset[-length(offset)] < 0)
+      if (length(crossing)) {
+        fraction = -offset[crossing] / diff(offset)[crossing]
+        along = order(c(seq_along(offset), crossing + fraction))
+        segment_x = c(
+          segment_x,
+          segment_x[crossing] + fraction * diff(segment_x)[crossing]
+        )[along]
+        segment_z = c(
+          segment_z,
+          segment_z[crossing] + fraction * diff(segment_z)[crossing]
+        )[along]
+        segment_terrain = c(
+          segment_terrain,
+          rep(lower_level, length(crossing))
+        )[along]
+      }
+    }
+    segment_bottom = pmin(
+      pmax(segment_terrain, lower_level),
+      water_height[segment_index]
+    )
     keep_points = simplify_spatial_water_sidewall_points(
       segment_x,
       segment_z,
@@ -4939,6 +4987,7 @@ clip_spatial_water_side_segments = function(
   segment_x_end = numeric()
   segment_z_end = numeric()
   segment_height = numeric()
+  segment_floor = numeric()
 
   for (edge in edge_index) {
     covering_cells = get_spatial_water_covering_cells(
@@ -4951,7 +5000,6 @@ clip_spatial_water_side_segments = function(
       side = side,
       edge = edge,
       covering_cells = covering_cells,
-      edge_water_height = water_height[edge],
       x_start = x_start,
       z_start = z_start,
       x_end = x_end,
@@ -4963,9 +5011,10 @@ clip_spatial_water_side_segments = function(
       all_water_height = all_water_height
     )
     if (identical(side, "left") || identical(side, "right")) {
-      uncovered = subtract_spatial_water_coverage(
+      uncovered = exposed_spatial_water_intervals(
         range(c(z_start[edge], z_end[edge])),
-        coverage
+        coverage,
+        water_height[edge]
       )
       if (!nrow(uncovered)) {
         next
@@ -4982,9 +5031,10 @@ clip_spatial_water_side_segments = function(
         if (reverse_segment) uncovered[, 1] else uncovered[, 2]
       )
     } else {
-      uncovered = subtract_spatial_water_coverage(
+      uncovered = exposed_spatial_water_intervals(
         range(c(x_start[edge], x_end[edge])),
-        coverage
+        coverage,
+        water_height[edge]
       )
       if (!nrow(uncovered)) {
         next
@@ -5001,6 +5051,7 @@ clip_spatial_water_side_segments = function(
       segment_z_start = c(segment_z_start, rep(z_start[edge], nrow(uncovered)))
       segment_z_end = c(segment_z_end, rep(z_end[edge], nrow(uncovered)))
     }
+    segment_floor = c(segment_floor, uncovered[, 3])
     segment_height = c(segment_height, rep(water_height[edge], nrow(uncovered)))
   }
 
@@ -5009,7 +5060,8 @@ clip_spatial_water_side_segments = function(
     z_start = segment_z_start,
     x_end = segment_x_end,
     z_end = segment_z_end,
-    water_height = segment_height
+    water_height = segment_height,
+    neighbor_height = segment_floor
   )
 }
 
@@ -5037,7 +5089,6 @@ get_spatial_water_side_coverage = function(
   side,
   edge,
   covering_cells,
-  edge_water_height,
   x_start,
   z_start,
   x_end,
@@ -5049,7 +5100,7 @@ get_spatial_water_side_coverage = function(
   all_water_height
 ) {
   if (!length(covering_cells)) {
-    return(matrix(nrow = 0, ncol = 2))
+    return(matrix(nrow = 0, ncol = 3))
   }
   eps = sqrt(.Machine$double.eps)
   if (identical(side, "left") || identical(side, "right")) {
@@ -5081,41 +5132,29 @@ get_spatial_water_side_coverage = function(
       pmin(all_x1[covering_cells], edge_range[2])
     )
   }
-  coverage = coverage[
-    spans_edge & all_water_height[covering_cells] >= edge_water_height - eps,
-    ,
-    drop = FALSE
-  ]
+  coverage = cbind(coverage, all_water_height[covering_cells])
+  coverage = coverage[spans_edge, , drop = FALSE]
   coverage[coverage[, 2] > coverage[, 1] + eps, , drop = FALSE]
 }
 
 #'@keywords internal
-subtract_spatial_water_coverage = function(edge_range, coverage) {
-  eps = sqrt(.Machine$double.eps)
+exposed_spatial_water_intervals = function(edge_range, coverage, water_height) {
+  # Split only at changes in coverage. Overlapping extensions can put
+  # several neighboring cells along one edge. The highest hides the rest.
   if (!nrow(coverage)) {
-    return(matrix(edge_range, nrow = 1L))
+    return(matrix(c(edge_range, -Inf), nrow = 1L))
   }
-  coverage = coverage[order(coverage[, 1], coverage[, 2]), , drop = FALSE]
-  uncovered = matrix(nrow = 0, ncol = 2)
-  current_start = edge_range[1]
-  for (coverage_index in seq_len(nrow(coverage))) {
-    coverage_start = max(edge_range[1], coverage[coverage_index, 1])
-    coverage_end = min(edge_range[2], coverage[coverage_index, 2])
-    if (coverage_end <= current_start + eps) {
-      next
-    }
-    if (coverage_start > current_start + eps) {
-      uncovered = rbind(uncovered, c(current_start, coverage_start))
-    }
-    current_start = max(current_start, coverage_end)
-    if (current_start >= edge_range[2] - eps) {
-      break
-    }
+  eps = sqrt(.Machine$double.eps)
+  breaks = sort(unique(c(edge_range, coverage[, 1:2])))
+  start = breaks[-length(breaks)]
+  end = breaks[-1]
+  neighbor = rep(-Inf, length(start))
+  for (i in seq_len(nrow(coverage))) {
+    covered = start >= coverage[i, 1] & end <= coverage[i, 2]
+    neighbor[covered] = pmax(neighbor[covered], coverage[i, 3])
   }
-  if (current_start < edge_range[2] - eps) {
-    uncovered = rbind(uncovered, c(current_start, edge_range[2]))
-  }
-  uncovered
+  exposed = end > start + eps & neighbor < water_height - eps
+  cbind(start, end, neighbor)[exposed, , drop = FALSE]
 }
 
 #'@keywords internal

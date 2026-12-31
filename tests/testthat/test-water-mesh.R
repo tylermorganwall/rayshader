@@ -149,7 +149,8 @@ test_that("compiled high-quality path densification matches the R reference", {
       heightmap = heightmap,
       zscale = 2.5
     )
-    expect_equal(compiled, reference, tolerance = 1e-12)
+    # cbind() names the reference columns after local R variables.
+    expect_equal(compiled, unname(reference), tolerance = 1e-12)
   }
 })
 
@@ -3181,6 +3182,30 @@ test_that("spatial water sidewall bottoms follow terrain breakpoints", {
   expect_equal(bottom_vertices[, 2], terrain, tolerance = 1e-8)
 })
 
+test_that("a water step meets sloping ground at the lower shoreline", {
+  wall = make_spatial_water_sidewall_vertices(
+    heightmap = matrix(rep(c(0, 4, 8), each = 3), nrow = 3),
+    x_start = 0,
+    z_start = 1,
+    x_end = 0,
+    z_end = -1,
+    water_height = 10,
+    neighbor_height = 5
+  )
+  expect_true(any(wall[, 2] == 5 & wall[, 3] == 0.25))
+  expect_true(any(wall[, 2] == 8 & wall[, 3] == 1))
+  expect_equal(range(wall[, 2]), c(5, 10))
+})
+
+test_that("water steps split at partial overlaps and stop at the highest neighbor", {
+  coverage = rbind(c(1, 4, 5), c(2, 3, 7), c(3, 5, 10))
+  exposed = exposed_spatial_water_intervals(c(0, 6), coverage, 10)
+  expect_equal(
+    unname(exposed),
+    rbind(c(0, 1, -Inf), c(1, 2, 5), c(2, 3, 7), c(5, 6, -Inf))
+  )
+})
+
 test_that("spatial water sidewalls are drawn when adjacent water is lower", {
   local_rgl_use_null()
 
@@ -3202,21 +3227,9 @@ test_that("spatial water sidewalls are drawn when adjacent water is lower", {
       abs(triangle_info$centers[, 1] - 0.5) < 1e-8 &
       abs(triangle_info$centers[, 3]) < 0.5
   )
-  reaches_ground = vapply(
-    internal_sidewalls,
-    function(triangle_index) {
-      triangle = vertices[
-        seq.int(3L * triangle_index - 2L, 3L * triangle_index),
-        ,
-        drop = FALSE
-      ]
-      any(abs(triangle[, 2]) < 1e-8) &&
-        any(abs(triangle[, 2] - 10) < 1e-8)
-    },
-    logical(1)
-  )
-
-  expect_true(any(reaches_ground))
+  expect_gt(length(internal_sidewalls), 0)
+  wall_rows = rep(seq_len(nrow(vertices) / 3) %in% internal_sidewalls, each = 3)
+  expect_equal(range(vertices[wall_rows, 2]), c(5, 10))
 
   water_surface[3, 2] = 10
   equal_level_mesh = make_spatial_water_surface(

@@ -11,7 +11,7 @@ render_water(
   water_line_color = NULL,
   water_line_alpha = 1,
   linewidth = 2,
-  water_render_method = c("polygon", "raster", "optimized", "legacy"),
+  water_render_method = c("polygon", "raster", "optimized", "legacy", "interpolated"),
   water_edge_extension = 0.5,
   water_edge_clamp = FALSE,
   water_polygon_failure = c("raster", "remove"),
@@ -48,12 +48,12 @@ Polygon input requires \code{sf} and \code{terra}.}
 
 \item{linewidth}{Default \code{2}. Width of the edge lines in the scene.}
 
-\item{water_render_method}{Default \code{"polygon"}. Water meshing method. \code{"raster"} renders water at the supplied elevation and emits sidewalls down to the terrain wherever exposed water floats above the surface; \code{"polygon"} preserves polygon footprints and holes, extruding from the lowest terrain beneath each part to a flat water level; \code{"optimized"} fits each spatial water component by matching flooded terrain-triangle area to raster footprint area, then clips the fixed-grid terrain triangles; \code{"legacy"} uses the previous box/grid renderer.
+\item{water_render_method}{Default \code{"polygon"}. Water meshing method. \code{"raster"} renders water at the supplied elevation and emits sidewalls down to the terrain wherever exposed water floats above the surface; \code{"polygon"} preserves polygon footprints and holes, extruding from the lowest terrain beneath each part to a flat water level; \code{"optimized"} fits each spatial water component by matching flooded terrain-triangle area to raster footprint area, then clips the fixed-grid terrain triangles. \code{"legacy"} uses the previous box/grid renderer. \code{"interpolated"} joins adjacent water elevations into a continuous surface. Use it for sloping water levels. At missing water samples the surface ends halfway to the missing sample or where it meets rising terrain, whichever comes first.
 With simplified (\code{triangulate = TRUE}) terrain, raster caps retain the supplied
 footprint and the rendered terrain hides buried portions, avoiding holes from
 clipping against a different terrain triangulation.}
 
-\item{water_edge_extension}{Default \code{0.5}. For spatial \code{water_input} inputs, amount in grid cells to expand finite water cells at boundary edges, up to a maximum of half a cell.}
+\item{water_edge_extension}{Default \code{0.5}. For spatial \code{water_input} inputs, amount in grid cells to expand finite water cells at boundary edges, up to a maximum of half a cell. The interpolated surface has a fixed half-cell limit.}
 
 \item{water_edge_clamp}{Default \code{FALSE}. For spatial \code{water_input} inputs, if \code{TRUE}, resolves each connected water footprint to a single level, then lowers it by the largest finite exterior sidewall height after edge expansion. Heightmap-boundary and NA-slice edges are ignored when computing the lowering amount.}
 
